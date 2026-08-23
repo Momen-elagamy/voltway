@@ -1,0 +1,99 @@
+import { useMemo, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { getNavSectionsForRole, getRoleLabel } from '../navigation/roleNavigation';
+import { IconChevronLeft, IconChevronRight, IconClose, IconLogout, IconMenu } from './icons';
+
+export default function WorkspaceLayout({ role }) {
+  const { user, logout } = useAuth();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const location = useLocation();
+  const navSections = useMemo(() => getNavSectionsForRole(role), [role]);
+  const roleLabel = getRoleLabel(role);
+
+  const currentLabel = useMemo(() => {
+    const matchingItems = navSections
+      .flatMap((section) => section.items)
+      .filter((item) => (
+        item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+      ))
+      .sort((a, b) => b.to.length - a.to.length);
+
+    return matchingItems[0]?.label || roleLabel;
+  }, [location.pathname, navSections, roleLabel]);
+
+  const layoutClass = role === 'admin' ? 'vw-admin-layout' : 'vw-admin-layout vw-owner-layout';
+
+  return (
+    <div className={layoutClass}>
+      {mobileNavOpen && <button className="vw-mobile-backdrop vw-workspace-backdrop" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
+
+      <aside className={`vw-sidebar ${collapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`}>
+        <div className="vw-sidebar-header">
+          <span className="vw-sidebar-brand">VoltWay</span>
+          <button className="vw-sidebar-mobile-close" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation">
+            <IconClose size={18} />
+          </button>
+          <button className="vw-sidebar-toggle" onClick={() => setCollapsed(!collapsed)} aria-label="Toggle sidebar">
+            {collapsed ? <IconChevronRight size={16} /> : <IconChevronLeft size={16} />}
+          </button>
+        </div>
+
+        <div className="vw-sidebar-nav">
+          {navSections.map((section) => (
+            <div key={section.label} className="vw-sidebar-section">
+              <div className="vw-sidebar-section-label">{section.label}</div>
+              {section.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => `vw-sidebar-link ${isActive ? 'active' : ''}`}
+                  title={collapsed ? item.label : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <item.icon size={18} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <div className="vw-sidebar-footer">
+          <div className="vw-sidebar-user">
+            <div className="vw-sidebar-user-avatar">
+              {(user?.first_name?.[0] || user?.email?.[0] || roleLabel[0] || 'U').toUpperCase()}
+            </div>
+            <div className="vw-sidebar-user-info">
+              <div className="vw-sidebar-user-name">{user?.first_name || roleLabel}</div>
+              <div className="vw-sidebar-user-email">{user?.email}</div>
+            </div>
+          </div>
+          <button className="vw-sidebar-link" onClick={() => { setMobileNavOpen(false); logout(); }} title="Sign out">
+            <IconLogout size={18} />
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="vw-admin-main">
+        <header className="vw-topbar">
+          <div className="vw-topbar-left">
+            <button className="vw-btn-icon vw-workspace-menu" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation">
+              <IconMenu size={18} />
+            </button>
+            <h2 className="vw-topbar-title">{currentLabel}</h2>
+          </div>
+          <div className="vw-topbar-right">
+            <span className="vw-topbar-role">{roleLabel}</span>
+          </div>
+        </header>
+        <main className="vw-admin-content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

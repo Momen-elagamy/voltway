@@ -1,0 +1,60 @@
+from django.utils import timezone
+from rest_framework import permissions, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
+
+from apps.reviews.models import Review
+from apps.reviews.serializers import ReviewSerializer
+
+
+class CustomerReviewViewSet(ModelViewSet):
+    serializer_class = ReviewSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Review.objects.filter(
+            driver=self.request.user
+        ).select_related("station", "charging_session")
+
+    def perform_create(self, serializer):
+        serializer.save(driver=self.request.user)
+
+
+class AdminReviewViewSet(ReadOnlyModelViewSet):
+    serializer_class = ReviewSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        from apps.accounts.permissions import IsAdmin
+        if not (self.request.user.role == "admin" or self.request.user.is_staff):
+            return Review.objects.none()
+
+        qs = Review.objects.select_related("station", "driver", "charging_session")
+
+        station_filter = self.request.query_params.get("station_id")
+        rating_filter = self.request.query_params.get("rating")
+        driver_filter = self.request.query_params.get("driver_id")
+
+        if station_filter:
+            qs = qs.filter(station_id=station_filter)
+        if rating_filter:
+            qs = qs.filter(rating=rating_filter)
+        if driver_filter:
+            qs = qs.filter(driver_id=driver_filter)
+
+        return qs
+
+    @action(detail=True, methods=["post"], url_path="respond")
+    def respond_to_review(self, request, pk=None):
+        review = self.get_object()
+        response_text = request.data.get("response")
+        if not response_text:
+            return Response(
+                {"detail": "Response text is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        review.owner_response = response_text
+        review.owner_responded_at = timezone.now()
+        review.save(update_fields=["owner_response", "owner_responded_at", "updated_at"])
+        return Response(ReviewSerializer(review).data)

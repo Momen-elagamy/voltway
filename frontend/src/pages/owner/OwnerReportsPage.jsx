@@ -1,0 +1,105 @@
+import { useQuery } from '@tanstack/react-query';
+import { getReport } from '../../api/owner';
+import { LoadingState, EmptyState } from '../../components/ui';
+import { IconReport, IconZap, IconRevenue } from '../../components/icons';
+import { useState } from 'react';
+
+const REPORT_TYPES = [
+  { value: 'revenue', label: 'Revenue Report', icon: <IconRevenue size={14} /> },
+  { value: 'utilization', label: 'Utilization Report', icon: <IconZap size={14} /> },
+  { value: 'maintenance', label: 'Maintenance Report', icon: <IconReport size={14} /> },
+];
+
+export default function OwnerReportsPage() {
+  const [reportType, setReportType] = useState('revenue');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['owner', 'report', reportType],
+    queryFn: () => getReport(reportType).then((r) => r.data),
+  });
+
+  return (
+    <div className="vw-page-container">
+      <div className="vw-page-header">
+        <h1 className="vw-page-title"><IconReport size={20} /> Reports</h1>
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
+        {REPORT_TYPES.map((rt) => (
+          <button key={rt.value} className={`vw-btn vw-btn-sm ${reportType === rt.value ? 'vw-btn-primary' : 'vw-btn-outline'}`} onClick={() => setReportType(rt.value)}>
+            {rt.icon} {rt.label}
+          </button>
+        ))}
+      </div>
+
+      {isLoading ? <LoadingState /> : data ? (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+          <div className="vw-card">
+            <div className="vw-card-body">
+              <div className="vw-stat-label">Total Sessions</div>
+              <div className="vw-stat-value">{data.total_sessions}</div>
+            </div>
+          </div>
+          <div className="vw-card">
+            <div className="vw-card-body">
+              <div className="vw-stat-label">Total Energy</div>
+              <div className="vw-stat-value">{data.total_energy_kwh} kWh</div>
+            </div>
+          </div>
+          <div className="vw-card">
+            <div className="vw-card-body">
+              <div className="vw-stat-label">Total Revenue</div>
+              <div className="vw-stat-value" style={{ color: 'var(--vw-primary)' }}>${Number(data.total_revenue).toFixed(2)}</div>
+            </div>
+          </div>
+
+          {data.by_station && (
+            <div style={{ gridColumn: '1 / -1' }}>
+              <div className="vw-card">
+                <div className="vw-card-header">
+                  <h3 className="vw-card-title">By Station</h3>
+                </div>
+                <div className="vw-card-body">
+                  {data.by_station.map((s) => (
+                    <div key={s.station_id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--vw-border)' }}>
+                      <span>{s.station_name} ({s.sessions} sessions)</span>
+                      <span style={{ fontWeight: 600 }}>${Number(s.revenue).toFixed(2)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {data.by_status && (
+            <div style={{ gridColumn: '1 / -1' }}>
+              <div className="vw-card">
+                <div className="vw-card-header">
+                  <h3 className="vw-card-title">By Status</h3>
+                </div>
+                <div className="vw-card-body">
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+                    {Object.entries(data.by_status).map(([status, count]) => (
+                      <div key={status}>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)' }}>{status}</div>
+                        <div style={{ fontWeight: 600 }}>{count}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div style={{ gridColumn: '1 / -1' }}>
+            <div style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)' }}>Generated at: {data.generated_at}</div>
+          </div>
+        </div>
+      ) : (
+        <div className="vw-card">
+          <EmptyState title="Select a report type" />
+        </div>
+      )}
+    </div>
+  );
+}
