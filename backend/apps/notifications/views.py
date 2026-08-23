@@ -2,6 +2,7 @@ from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.accounts.permissions import IsAdmin
 from apps.notifications.models import Notification
 from apps.notifications.serializers import NotificationCreateSerializer, NotificationSerializer
 
@@ -35,11 +36,9 @@ class NotificationViewSet(viewsets.ModelViewSet):
 
 class AdminNotificationViewSet(viewsets.ModelViewSet):
     serializer_class = NotificationCreateSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
 
     def get_queryset(self):
-        if not (self.request.user.role == "admin" or self.request.user.is_staff):
-            return Notification.objects.none()
         return Notification.objects.select_related("recipient")
 
     def perform_create(self, serializer):

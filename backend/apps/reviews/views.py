@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 
+from apps.accounts.permissions import IsAdmin
 from apps.reviews.models import Review
 from apps.reviews.serializers import ReviewSerializer
 
@@ -23,13 +24,9 @@ class CustomerReviewViewSet(ModelViewSet):
 
 class AdminReviewViewSet(ReadOnlyModelViewSet):
     serializer_class = ReviewSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
 
     def get_queryset(self):
-        from apps.accounts.permissions import IsAdmin
-        if not (self.request.user.role == "admin" or self.request.user.is_staff):
-            return Review.objects.none()
-
         qs = Review.objects.select_related("station", "driver", "charging_session")
 
         station_filter = self.request.query_params.get("station_id")

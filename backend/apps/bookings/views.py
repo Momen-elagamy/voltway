@@ -2,6 +2,7 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.accounts.permissions import IsAdmin
 from apps.bookings.models import Booking
 from apps.bookings.serializers import BookingSerializer, BookingCreateSerializer
 
@@ -59,13 +60,9 @@ class BookingViewSet(viewsets.ModelViewSet):
 
 class AdminBookingViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = BookingSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
 
     def get_queryset(self):
-        from apps.accounts.permissions import IsAdmin
-        if not (self.request.user.role == "admin" or self.request.user.is_staff):
-            return Booking.objects.none()
-
         qs = Booking.objects.select_related(
             "station", "connector", "driver", "vehicle"
         )

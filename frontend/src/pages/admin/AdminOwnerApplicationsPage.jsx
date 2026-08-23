@@ -23,7 +23,7 @@ export default function AdminOwnerApplicationsPage() {
   });
 
   const rejectMutation = useMutation({
-    mutationFn: ({ id, reason }) => client.post(`/auth/admin/owner-applications/${id}/action/`, { action: 'reject', reason }),
+    mutationFn: ({ id, reason }) => client.post(`/auth/admin/owner-applications/${id}/action/`, { action: 'reject', rejection_reason: reason }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin', 'owner-applications'] }); setActionTarget(null); setRejectReason(''); },
   });
 
