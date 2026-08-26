@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getVehicles, deleteVehicle } from '../../api/vehicles';
-import { LoadingState, EmptyState, Badge, ConfirmDialog, PageHeader } from '../../components/ui';
-import { IconPlus, IconEdit, IconTrash } from '../../components/icons';
+import { LoadingState, EmptyState, ErrorState, Badge, ConfirmDialog, PageHeader } from '../../components/ui';
+import { IconPlus, IconEdit, IconTrash, IconVehicle } from '../../components/icons';
 
 const CONNECTOR_LABELS = {
   ccs: 'CCS',
@@ -17,7 +17,7 @@ export default function VehicleListPage() {
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['vehicles'],
     queryFn: () => getVehicles().then((r) => r.data),
   });
@@ -44,11 +44,20 @@ export default function VehicleListPage() {
         }
       />
 
-      {isLoading ? (
+      {deleteMutation.isError && (
+        <div className="vw-alert vw-alert-danger" role="alert">
+          Could not delete this vehicle. Please try again.
+        </div>
+      )}
+
+      {isError ? (
+        <ErrorState message="We couldn't load your vehicles." onRetry={() => refetch()} />
+      ) : isLoading ? (
         <LoadingState />
       ) : vehicles.length === 0 ? (
         <EmptyState
           title="You haven't added any vehicles yet."
+          description="Add your EV to speed up bookings and check connector compatibility."
           action={<Link to="/vehicles/new" className="vw-btn vw-btn-primary">Add Your First Vehicle</Link>}
         />
       ) : (
@@ -56,12 +65,21 @@ export default function VehicleListPage() {
           {vehicles.map((v) => (
             <div key={v.id} className="vw-card vw-vehicle-card">
               <div className="vw-card-body">
-                <h3>{v.make} {v.model_name}</h3>
-                <p className="vw-vehicle-meta">{v.year} &middot; {v.license_plate}</p>
-                <div className="vw-chip-row">
-                  <Badge variant="default">{CONNECTOR_LABELS[v.connector_type] || v.connector_type}</Badge>
+                <div className="vw-vehicle-head">
+                  <span className="vw-vehicle-glyph"><IconVehicle size={20} /></span>
+                  <div className="vw-vehicle-id">
+                    <h3>{v.make} {v.model_name}</h3>
+                    <p className="vw-vehicle-meta">{v.year}</p>
+                  </div>
                   <Badge variant="default">{v.battery_capacity} kWh</Badge>
                 </div>
+
+                <div className="vw-vehicle-plate" title="License plate">{v.license_plate}</div>
+
+                <div className="vw-chip-row">
+                  <Badge variant="default">{CONNECTOR_LABELS[v.connector_type] || v.connector_type}</Badge>
+                </div>
+
                 <div className="vw-row-actions">
                   <Link
                     to={`/vehicles/${v.id}/edit`}
@@ -69,30 +87,13 @@ export default function VehicleListPage() {
                   >
                     <IconEdit size={14} /> Edit
                   </Link>
-                  {confirmDelete === v.id ? (
-                    <>
-                      <button
-                        className="vw-btn vw-btn-danger"
-                        onClick={() => deleteMutation.mutate(v.id)}
-                        disabled={deleteMutation.isPending}
-                      >
-                        Confirm
-                      </button>
-                      <button
-                        className="vw-btn vw-btn-ghost"
-                        onClick={() => setConfirmDelete(null)}
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      className="vw-btn vw-btn-ghost"
-                      onClick={() => setConfirmDelete(v.id)}
-                    >
-                      <IconTrash size={14} />
-                    </button>
-                  )}
+                  <button
+                    className="vw-btn vw-btn-ghost"
+                    aria-label={`Delete ${v.make} ${v.model_name}`}
+                    onClick={() => setConfirmDelete(v.id)}
+                  >
+                    <IconTrash size={14} /> Delete
+                  </button>
                 </div>
               </div>
             </div>

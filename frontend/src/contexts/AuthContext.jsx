@@ -1,8 +1,7 @@
-/* eslint-disable react-hooks/set-state-in-effect, react-refresh/only-export-components */
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getMe } from '../api/auth';
-import client from '../api/client';
+import { login as apiLogin, register as apiRegister, getMe, logout as apiLogout } from '../api/auth';
 import { getHomePathForRole } from '../navigation/roleNavigation';
 
 const AuthContext = createContext(null);
@@ -31,37 +30,54 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- bootstrapping the session from stored tokens requires async state updates
     loadUser();
   }, [loadUser]);
 
-  const login = async (email, password) => {
-    const { data } = await client.post('/auth/login/', { email, password });
-    localStorage.setItem('access_token', data.access);
-    localStorage.setItem('refresh_token', data.refresh);
+  const persistTokens = ({ access, refresh }) => {
+    localStorage.setItem('access_token', access);
+    localStorage.setItem('refresh_token', refresh);
+  };
+
+  const resolvePostLoginPath = (role, redirectTo) => {
+    // Honour "return to intended page" when the guard captured one; the
+    // role guards will bounce wrong-role visits to their own homes anyway.
+    if (redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('/login')) {
+      return redirectTo;
+    }
+    return getHomePathForRole(role);
+  };
+
+  const login = async (email, password, otp, redirectTo) => {
+    const { data } = await apiLogin(email, password, otp);
+    persistTokens(data.tokens || data);
     const { data: me } = await getMe();
     setUser(me);
-    navigate(getHomePathForRole(me.role));
+    navigate(resolvePostLoginPath(me.role, redirectTo));
   };
 
   const register = async (payload) => {
-    await client.post('/auth/register/', payload);
-    const { data } = await client.post('/auth/login/', {
-      email: payload.email,
-      password: payload.password,
-    });
-    localStorage.setItem('access_token', data.access);
-    localStorage.setItem('refresh_token', data.refresh);
+    await apiRegister(payload);
+    const { data } = await apiLogin(payload.email, payload.password);
+    persistTokens(data.tokens || data);
     const { data: me } = await getMe();
     setUser(me);
     navigate(getHomePathForRole(me.role));
   };
 
-  const logout = () => {
+  const logout = useCallback(async () => {
+    const refresh = localStorage.getItem('refresh_token');
+    // Best-effort server-side revocation; local cleanup always happens.
+    try {
+      if (refresh) await apiLogout(refresh);
+    } catch {
+      /* token already invalid or network issue -- nothing to do */
+    }
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     setUser(null);
     navigate('/');
-  };
+  }, [navigate]);
 
   const updateUser = (patch) => {
     setUser((prev) => ({ ...prev, ...patch }));

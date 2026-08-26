@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { getReport } from '../../api/owner';
-import { LoadingState, EmptyState } from '../../components/ui';
 import { IconReport, IconZap, IconRevenue } from '../../components/icons';
 import { useState } from 'react';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 
 const REPORT_TYPES = [
   { value: 'revenue', label: 'Revenue Report', icon: <IconRevenue size={14} /> },
@@ -13,7 +13,7 @@ const REPORT_TYPES = [
 export default function OwnerReportsPage() {
   const [reportType, setReportType] = useState('revenue');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['owner', 'report', reportType],
     queryFn: () => getReport(reportType).then((r) => r.data),
   });
@@ -21,18 +21,24 @@ export default function OwnerReportsPage() {
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
-        <h1 className="vw-page-title"><IconReport size={20} /> Reports</h1>
+        <div className="vw-page-header-row">
+          <h1 className="vw-page-title">
+            <IconReport size={20} /> Reports
+            <span className="vw-map-count">{REPORT_TYPES.find((r) => r.value === reportType)?.label}</span>
+          </h1>
+          <div className="vw-segmented">
+            {REPORT_TYPES.map((rt) => (
+              <button key={rt.value} type="button" className={reportType === rt.value ? 'is-active' : ''} onClick={() => setReportType(rt.value)}>
+                {rt.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
-        {REPORT_TYPES.map((rt) => (
-          <button key={rt.value} className={`vw-btn vw-btn-sm ${reportType === rt.value ? 'vw-btn-primary' : 'vw-btn-outline'}`} onClick={() => setReportType(rt.value)}>
-            {rt.icon} {rt.label}
-          </button>
-        ))}
-      </div>
-
-      {isLoading ? <LoadingState /> : data ? (
+      {isError ? (
+        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+      ) : isLoading ? <LoadingState /> : data ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
           <div className="vw-card">
             <div className="vw-card-body">

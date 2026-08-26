@@ -1,28 +1,62 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import client from '../../api/client';
 import { getAdminPayouts, adminPayoutAction } from '../../api/admin';
-import { StatusBadge, EmptyState, LoadingState } from '../../components/ui';
+import SelectMenu from '../../components/SelectMenu';
 import { IconCheck, IconX } from '../../components/icons';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+
+const STATUS_FILTERS = [
+  { value: '', label: 'All statuses' },
+  { value: 'requested', label: 'Requested', color: '#f59e0b' },
+  { value: 'processing', label: 'Processing', color: '#3b82f6' },
+  { value: 'completed', label: 'Completed', color: '#10b981' },
+  { value: 'failed', label: 'Failed', color: '#ef4444' },
+  { value: 'cancelled', label: 'Cancelled', color: '#94a3b8' },
+];
 
 export default function AdminPayoutsPage() {
   const [statusFilter, setStatusFilter] = useState('');
+  const [actionError, setActionError] = useState('');
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'payouts', statusFilter],
     queryFn: () => getAdminPayouts({
       ...(statusFilter ? { status: statusFilter } : {}),
     }).then(r => r.data),
   });
 
+  const { data: ownersData } = useQuery({
+    queryKey: ['admin', 'payouts', 'owners-lookup'],
+    queryFn: () => client.get('/auth/admin/users/', {
+      params: { role: 'station_owner', page_size: 200 },
+    }).then(r => r.data),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const ownerEmails = useMemo(() => {
+    const map = {};
+    (ownersData?.results || []).forEach((u) => { map[u.id] = u.email; });
+    return map;
+  }, [ownersData]);
+
   const approveMutation = useMutation({
     mutationFn: (id) => adminPayoutAction(id, 'approve'),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'payouts'] }),
+    onSuccess: () => {
+      setActionError('');
+      queryClient.invalidateQueries({ queryKey: ['admin', 'payouts'] });
+    },
+    onError: (err) => setActionError(err.response?.data?.detail || 'Could not approve this payout.'),
   });
 
   const rejectMutation = useMutation({
     mutationFn: (id) => adminPayoutAction(id, 'reject', { reason: 'Rejected by admin' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'payouts'] }),
+    onSuccess: () => {
+      setActionError('');
+      queryClient.invalidateQueries({ queryKey: ['admin', 'payouts'] });
+    },
+    onError: (err) => setActionError(err.response?.data?.detail || 'Could not reject this payout.'),
   });
 
   const payouts = data?.results || [];
@@ -30,20 +64,28 @@ export default function AdminPayoutsPage() {
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
-        <h1 className="vw-page-title">Payouts</h1>
+        <h1 className="vw-page-title">
+          Payouts
+          <span className="vw-map-count">{data?.count ?? payouts.length}</span>
+        </h1>
         <div className="vw-page-filters">
-          <select className="vw-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">All statuses</option>
-            <option value="requested">Requested</option>
-            <option value="processing">Processing</option>
-            <option value="completed">Completed</option>
-            <option value="failed">Failed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
+          <SelectMenu
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={STATUS_FILTERS}
+            placeholder="All statuses"
+            searchable={false}
+          />
         </div>
       </div>
 
-      {isLoading ? <LoadingState /> : payouts.length === 0 ? (
+      {actionError && (
+        <div className="vw-alert vw-alert-danger" style={{ marginBottom: '1rem' }}>{actionError}</div>
+      )}
+
+      {isError ? (
+        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+      ) : isLoading ? <LoadingState /> : payouts.length === 0 ? (
         <EmptyState title="No payouts found" description="No payouts match your filters." />
       ) : (
         <div className="vw-table-wrap">
@@ -51,9 +93,10 @@ export default function AdminPayoutsPage() {
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Owner ID</th>
+                <th>Owner</th>
                 <th>Amount</th>
                 <th>Method</th>
+                <th>Reference</th>
                 <th>Status</th>
                 <th>Requested</th>
                 <th>Processed</th>
@@ -63,36 +106,52 @@ export default function AdminPayoutsPage() {
             <tbody>
               {payouts.map((p) => (
                 <tr key={p.id}>
-                  <td className="vw-text-primary">#{p.id}</td>
-                  <td className="vw-text-muted">{p.owner}</td>
-                  <td>${Number(p.amount).toFixed(2)}</td>
-                  <td>{p.payment_method}</td>
-                  <td><StatusBadge status={p.status} /></td>
-                  <td>{new Date(p.created_at).toLocaleDateString()}</td>
-                  <td>{p.processed_at ? new Date(p.processed_at).toLocaleDateString() : '—'}</td>
-                  <td>
-                    <div className="vw-flex vw-gap-sm">
-                      {p.status === 'requested' && (
-                        <>
-                          <button
-                            className="vw-btn-icon vw-text-success"
-                            onClick={() => approveMutation.mutate(p.id)}
-                            title="Approve"
-                            disabled={approveMutation.isPending}
-                          >
-                            <IconCheck size={16} />
-                          </button>
-                          <button
-                            className="vw-btn-icon vw-text-danger"
-                            onClick={() => rejectMutation.mutate(p.id)}
-                            title="Reject"
-                            disabled={rejectMutation.isPending}
-                          >
-                            <IconX size={16} />
-                          </button>
-                        </>
-                      )}
-                    </div>
+                  <td data-label="ID" className="vw-text-muted">#{p.id}</td>
+                  <td data-label="Owner">
+                    <span className="vw-owner-cell" title={ownerEmails[p.owner] || `Owner #${p.owner}`}>
+                      {ownerEmails[p.owner] || `Owner #${p.owner}`}
+                    </span>
+                  </td>
+                  <td data-label="Amount">
+                    <span className="vw-price-value">${Number(p.amount).toFixed(2)}</span>
+                  </td>
+                  <td data-label="Method">
+                    <span className="vw-city-chip">{String(p.payment_method || '').replace('_', ' ')}</span>
+                  </td>
+                  <td data-label="Reference" className="vw-text-muted">{p.transaction_ref || 'â€”'}</td>
+                  <td data-label="Status">
+                    <span className={`vw-st-pill po-${p.status}`}>
+                      <i />
+                      {(STATUS_FILTERS.find((f) => f.value === p.status)?.label) || p.status}
+                    </span>
+                  </td>
+                  <td data-label="Requested">{new Date(p.created_at).toLocaleDateString()}</td>
+                  <td data-label="Processed">
+                    {p.processed_at
+                      ? new Date(p.processed_at).toLocaleDateString()
+                      : <span className="vw-text-muted">â€”</span>}
+                  </td>
+                  <td data-label="">
+                    {p.status === 'requested' && (
+                      <div className="vw-flex vw-gap-sm">
+                        <button
+                          className="vw-btn-icon vw-text-success"
+                          onClick={() => approveMutation.mutate(p.id)}
+                          title="Approve"
+                          disabled={approveMutation.isPending}
+                        >
+                          <IconCheck size={16} />
+                        </button>
+                        <button
+                          className="vw-btn-icon vw-text-danger"
+                          onClick={() => rejectMutation.mutate(p.id)}
+                          title="Reject"
+                          disabled={rejectMutation.isPending}
+                        >
+                          <IconX size={16} />
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

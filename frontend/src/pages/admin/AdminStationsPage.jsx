@@ -2,15 +2,25 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAdminStations, adminStationAction } from '../../api/admin';
-import { StatusBadge, EmptyState, LoadingState } from '../../components/ui';
+import SelectMenu from '../../components/SelectMenu';
 import { IconEye, IconCheck, IconX } from '../../components/icons';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+
+const STATUS_FILTERS = [
+  { value: '', label: 'All statuses' },
+  { value: 'active', label: 'Active', color: '#10b981' },
+  { value: 'pending_review', label: 'Pending Review', color: '#f59e0b' },
+  { value: 'maintenance', label: 'Maintenance', color: '#f97316' },
+  { value: 'inactive', label: 'Inactive', color: '#9aa0a8' },
+];
 
 export default function AdminStationsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
+  const [actionError, setActionError] = useState('');
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'stations', statusFilter, search],
     queryFn: () => getAdminStations({
       ...(statusFilter ? { status: statusFilter } : {}),
@@ -20,12 +30,20 @@ export default function AdminStationsPage() {
 
   const approveMutation = useMutation({
     mutationFn: (id) => adminStationAction(id, 'approve'),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'stations'] }),
+    onSuccess: () => {
+      setActionError('');
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stations'] });
+    },
+    onError: (err) => setActionError(err.response?.data?.detail || 'Could not approve this station.'),
   });
 
   const rejectMutation = useMutation({
     mutationFn: (id) => adminStationAction(id, 'reject'),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'stations'] }),
+    onSuccess: () => {
+      setActionError('');
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stations'] });
+    },
+    onError: (err) => setActionError(err.response?.data?.detail || 'Could not reject this station.'),
   });
 
   const stations = data?.results || [];
@@ -33,26 +51,35 @@ export default function AdminStationsPage() {
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
-        <h1 className="vw-page-title">Stations</h1>
+        <h1 className="vw-page-title">
+          Stations
+          <span className="vw-map-count">{data?.count ?? 0}</span>
+        </h1>
         <div className="vw-page-filters">
           <input
             className="vw-input"
-            placeholder="Search stations..."
+            placeholder="Search stations..." aria-label="Search stations"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{ maxWidth: 240 }}
           />
-          <select className="vw-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">All statuses</option>
-            <option value="pending_review">Pending Review</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="maintenance">Maintenance</option>
-          </select>
+          <SelectMenu
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={STATUS_FILTERS}
+            placeholder="All statuses"
+            searchable={false}
+          />
         </div>
       </div>
 
-      {isLoading ? <LoadingState /> : stations.length === 0 ? (
+      {actionError && (
+        <div className="vw-alert vw-alert-danger" style={{ marginBottom: '1rem' }}>{actionError}</div>
+      )}
+
+      {isError ? (
+        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+      ) : isLoading ? <LoadingState /> : stations.length === 0 ? (
         <EmptyState title="No stations found" description="No stations match your filters." />
       ) : (
         <div className="vw-table-wrap">
@@ -70,22 +97,38 @@ export default function AdminStationsPage() {
             <tbody>
               {stations.map((s) => (
                 <tr key={s.id}>
-                  <td>
-                    <div className="vw-text-primary">{s.name}</div>
-                    <div className="vw-text-muted vw-text-sm">{s.address}</div>
+                  <td data-label="Station">
+                    <div className="vw-user-cell">
+                      <span className="vw-station-tile">{(s.name || '?').charAt(0).toUpperCase()}</span>
+                      <div className="vw-user-cell-text">
+                        <strong>{s.name}</strong>
+                        <small>{s.address}</small>
+                      </div>
+                    </div>
                   </td>
-                  <td>{s.city}</td>
-                  <td><StatusBadge status={s.status} /></td>
-                  <td>{s.connector_count || 0}</td>
-                  <td className="vw-text-muted">{s.owner_email || '—'}</td>
-                  <td>
+                  <td data-label="City">
+                    <span className="vw-city-chip">{s.city}</span>
+                  </td>
+                  <td data-label="Status">
+                    <span className={`vw-st-pill st-${s.status}`}>
+                      <i />
+                      {s.status.replace('_', ' ')}
+                    </span>
+                  </td>
+                  <td data-label="Chargers">
+                    <span className="vw-station-count-chip">{s.connector_count || 0}</span>
+                  </td>
+                  <td data-label="Owner" className="vw-text-muted vw-owner-cell">
+                    {s.owner_email || '?'}
+                  </td>
+                  <td data-label="">
                     <div className="vw-flex vw-gap-sm" style={{ alignItems: 'center' }}>
                       {s.status === 'pending_review' && (
                         <>
                           <button
                             className="vw-btn-icon vw-text-success"
                             onClick={() => approveMutation.mutate(s.id)}
-                            title="Approve"
+                            title="Approve" aria-label="Approve station"
                             disabled={approveMutation.isPending}
                           >
                             <IconCheck size={16} />
@@ -93,14 +136,20 @@ export default function AdminStationsPage() {
                           <button
                             className="vw-btn-icon vw-text-danger"
                             onClick={() => rejectMutation.mutate(s.id)}
-                            title="Reject"
+                            title="Reject" aria-label="Reject station"
                             disabled={rejectMutation.isPending}
                           >
                             <IconX size={16} />
                           </button>
                         </>
                       )}
-                      <Link to={`/admin/stations/${s.id}`} className="vw-btn-icon" title="View">
+                      <Link
+                        to={`/stations/${s.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="vw-btn-icon"
+                        title="View public page" aria-label="View public page"
+                      >
                         <IconEye size={16} />
                       </Link>
                     </div>

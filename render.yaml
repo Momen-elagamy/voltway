@@ -1,0 +1,128 @@
+# ============================================================================
+# Render Blueprint for VoltWay
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Services:
+#   - PostgreSQL (Render managed)
+#   - Redis      (Render managed; Celery broker + Channels layer)
+#   - Web        (Daphne ASGI: HTTP + WebSockets, WhiteNoise static files)
+#   - Worker     (Celery worker + beat scheduler)
+#   - Frontend   (Static site: Vite build with SPA rewrites)
+#
+# Secrets are marked sync:false -> set them in the Render dashboard.
+# ============================================================================
+
+databases:
+  - name: voltway-db
+    databaseName: voltway
+    user: voltway
+    plan: basic-256mb
+
+services:
+  # ------------------------------------------------------------- Redis -----
+  - type: redis
+    name: voltway-redis
+    plan: starter
+    maxmemoryPolicy: noeviction
+    ipAllowList: []  # only internal connections
+
+  # ----------------------------------------------- Backend web (ASGI) ------
+  - type: web
+    name: voltway-api
+    runtime: python
+    plan: starter
+    rootDir: backend
+    buildCommand: |
+      pip install --upgrade pip && pip install -r requirements.txt
+      python manage.py collectstatic --noinput
+      python manage.py migrate --noinput
+    startCommand: daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "*"                     # tighten to your Render domain after first deploy
+      - key: DATABASE_URL
+        fromDatabase:
+          name: voltway-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: voltway-redis
+          property: connectionString
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false                    # e.g. https://voltway.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: FRONTEND_BASE_URL
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+
+  # --------------------------------------------------- Celery worker --------
+  # -B embeds the beat scheduler so periodic tasks (e.g. stale-booking
+  # expiry every 15 min) run without a second service.
+  - type: worker
+    name: voltway-worker
+    runtime: python
+    plan: starter
+    rootDir: backend
+    buildCommand: |
+      pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: celery -A config worker -l info --concurrency 2 -B
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "*"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: voltway-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: voltway-redis
+          property: connectionString
+
+  # ------------------------------------------------------- Frontend SPA -----
+  - type: web
+    name: voltway-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: false
+    routes:
+      # SPA fallback: every unknown path serves index.html (react-router).
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Set after the API service exists, e.g. https://voltway-api.onrender.com/api/v1
+      - key: VITE_API_URL
+        sync: false

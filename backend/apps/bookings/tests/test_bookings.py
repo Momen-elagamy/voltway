@@ -85,6 +85,42 @@ class TestBookingServices:
                 start_time=start,
             )
 
+    def test_stale_pending_booking_does_not_block_far_future_slot(
+        self, driver, station, connector
+    ):
+        """A never-completed booking only occupies its own slot window."""
+        stale_start = timezone.now() - timezone.timedelta(hours=6)
+        Booking.objects.create(
+            station=station, connector=connector, driver=driver,
+            start_time=stale_start, status=BookingStatus.PENDING,
+        )
+        far_future = timezone.now() + timezone.timedelta(days=3)
+        booking = create_booking(
+            driver=driver,
+            station_id=station.id,
+            connector_id=connector.id,
+            vehicle_id=None,
+            start_time=far_future,
+        )
+        assert booking.status == BookingStatus.PENDING
+
+    def test_overlapping_slot_detected_in_both_directions(self, driver, station, connector):
+        """A later booking also blocks a new booking that would overlap it."""
+        later = timezone.now() + timezone.timedelta(hours=5)
+        Booking.objects.create(
+            station=station, connector=connector, driver=driver,
+            start_time=later, status=BookingStatus.CONFIRMED,
+        )
+        # 30 min after `later` starts -> inside its default slot window.
+        with pytest.raises(ValueError, match="already booked"):
+            create_booking(
+                driver=driver,
+                station_id=station.id,
+                connector_id=connector.id,
+                vehicle_id=None,
+                start_time=later + timezone.timedelta(minutes=30),
+            )
+
     def test_create_booking_unavailable_connector(self, driver, station, occupied_connector):
         start = timezone.now() + timezone.timedelta(hours=1)
         with pytest.raises(ValueError, match="not available"):
@@ -127,7 +163,7 @@ class TestBookingServices:
 class TestBookingAPI:
     @pytest.fixture
     def api(self, driver):
-        from rest_framework_simplejwt.tokens import RefreshToken
+        from apps.accounts.authentication import VoltWayRefreshToken as RefreshToken  # noqa: E501 (pwd-claim aware)
         client = APIClient()
         refresh = RefreshToken.for_user(driver)
         client.credentials(HTTP_AUTHORIZATION=f"Bearer {str(refresh.access_token)}")

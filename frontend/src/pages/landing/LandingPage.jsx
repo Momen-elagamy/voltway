@@ -1,17 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { getHomePathForRole } from '../../navigation/roleNavigation';
+import { EASE } from '../../lib/motionPresets';
+import { usePageTitle } from '../../hooks/usePageTitle';
+import {
+  IconBooking,
+  IconMaintenance,
+  IconMap,
+  IconPricing,
+  IconRevenue,
+  IconShield,
+  IconStation,
+  IconZap,
+} from '../../components/icons';
 import './LandingPage.css';
 
+/* Curated EV-charging photography only (ChutterSnap EV series + Tesla charging). */
 const HERO_IMAGE =
-  'https://images.pexels.com/photos/9800029/pexels-photo-9800029.jpeg?auto=compress&cs=tinysrgb&w=2400';
+  'https://images.pexels.com/photos/9800029/pexels-photo-9800029.jpeg?auto=compress&cs=tinysrgb&w=1920';
 
 const STATS = [
-  { value: '24/7', label: 'live availability' },
-  { value: '4 min', label: 'average booking flow' },
-  { value: '150 kW', label: 'fast hub ready' },
-  { value: '360°', label: 'owner operations' },
+  { value: '24/7', label: 'Live availability' },
+  { value: '4 min', label: 'Average booking flow' },
+  { value: '150 kW', label: 'Fast-hub ready' },
+  { value: '360°', label: 'Owner operations' },
 ];
 
 const AUDIENCES = [
@@ -19,27 +33,31 @@ const AUDIENCES = [
     id: 'drivers',
     eyebrow: 'For drivers',
     title: 'Reserve first. Charge with confidence.',
-    text: 'Drivers see nearby stations, connector status, pricing, directions, bookings, and payments in one simple journey.',
-    image: 'https://images.pexels.com/photos/110844/pexels-photo-110844.jpeg?auto=compress&cs=tinysrgb&w=1800',
+    text: 'See nearby stations, live connector status and pricing before you arrive - then book, charge and pay in one simple journey.',
+    points: ['Live map & availability', 'Guaranteed time slots', 'Sessions history & receipts'],
+    image:
+      'https://images.pexels.com/photos/110844/pexels-photo-110844.jpeg?auto=compress&cs=tinysrgb&w=1400',
     cta: { label: 'Start as Driver', to: '/register/driver' },
   },
   {
     id: 'owners',
     eyebrow: 'For station owners',
-    title: 'Control every charger from one clean workspace.',
-    text: 'Owners manage stations, chargers, schedules, sessions, staff, maintenance, payouts, reviews, and revenue reports.',
-    image: 'https://images.pexels.com/photos/8721318/pexels-photo-8721318.jpeg?auto=compress&cs=tinysrgb&w=1800',
+    title: 'Control every charger from one workspace.',
+    text: 'Manage stations, chargers, schedules, staff, maintenance, payouts and revenue reports - without spreadsheets.',
+    points: ['Central station management', 'Dynamic kWh pricing', 'Revenue & payout reports'],
+    image:
+      'https://images.pexels.com/photos/9800009/pexels-photo-9800009.jpeg?auto=compress&cs=tinysrgb&w=1400',
     cta: { label: 'Join as Owner', to: '/register/owner' },
   },
 ];
 
 const FEATURES = [
-  { title: 'Live Map', text: 'Search charging stations and view availability before arrival.' },
-  { title: 'Smart Booking', text: 'Reserve slots, prevent queues, and keep sessions predictable.' },
-  { title: 'Pricing Control', text: 'Set kWh rates, charger-level pricing, and station schedules.' },
-  { title: 'Revenue View', text: 'Track sessions, payouts, reviews, and operational performance.' },
-  { title: 'Maintenance Flow', text: 'Open, assign, and resolve charger issues before downtime spreads.' },
-  { title: 'Admin Review', text: 'Approve owners, audit platform activity, and monitor station quality.' },
+  { icon: IconMap, title: 'Live Map', text: 'Search stations and view availability before arrival.' },
+  { icon: IconBooking, title: 'Smart Booking', text: 'Reserve slots and keep every session predictable.' },
+  { icon: IconPricing, title: 'Pricing Control', text: 'Set kWh rates, charger pricing and schedules.' },
+  { icon: IconRevenue, title: 'Revenue View', text: 'Track sessions, payouts and performance live.' },
+  { icon: IconMaintenance, title: 'Maintenance Flow', text: 'Resolve charger issues before downtime spreads.' },
+  { icon: IconShield, title: 'Admin Review', text: 'Approve owners and audit network-wide activity.' },
 ];
 
 const OPERATIONS = [
@@ -50,51 +68,35 @@ const OPERATIONS = [
   'Maintenance alerts',
 ];
 
-const CONFIG_OPTIONS = [
+const STATION_TYPES = [
   {
     key: 'dc',
     name: 'DC Fast Hub',
     metric: '150 kW',
-    detail: 'High-traffic routes and commercial destinations.',
-    image: 'https://images.pexels.com/photos/3729464/pexels-photo-3729464.jpeg?auto=compress&cs=tinysrgb&w=2200',
+    text: 'High-power corridors and commercial destinations.',
   },
   {
     key: 'city',
     name: 'Urban Station',
     metric: '24/7',
-    detail: 'Neighborhood charging with simple reservations.',
-    image: 'https://images.pexels.com/photos/7516545/pexels-photo-7516545.jpeg?auto=compress&cs=tinysrgb&w=2200',
+    text: 'Neighborhood charging with simple reservations.',
   },
   {
     key: 'fleet',
     name: 'Fleet Depot',
-    metric: 'Multi bay',
-    detail: 'Operational charging for teams and repeat usage.',
-    image: 'https://images.pexels.com/photos/3862627/pexels-photo-3862627.jpeg?auto=compress&cs=tinysrgb&w=2200',
+    metric: 'Multi-bay',
+    text: 'Operational charging for teams and repeat usage.',
   },
 ];
 
-const GALLERY = [
-  {
-    title: 'Book',
-    text: 'Pick a charger before you arrive.',
-    image: 'https://images.pexels.com/photos/9800009/pexels-photo-9800009.jpeg?auto=compress&cs=tinysrgb&w=1600',
-  },
-  {
-    title: 'Charge',
-    text: 'Start sessions with real-time state.',
-    image: 'https://images.pexels.com/photos/4483610/pexels-photo-4483610.jpeg?auto=compress&cs=tinysrgb&w=1600',
-  },
-  {
-    title: 'Operate',
-    text: 'Run sites from owner dashboards.',
-    image: 'https://images.pexels.com/photos/6153354/pexels-photo-6153354.jpeg?auto=compress&cs=tinysrgb&w=1600',
-  },
-];
+const fadeUp = {
+  hidden: { opacity: 0, y: 26 },
+  show: { opacity: 1, y: 0 },
+};
 
 export default function LandingPage() {
+  usePageTitle('Find & reserve EV charging');
   const { user } = useAuth();
-  const [activeConfig, setActiveConfig] = useState(CONFIG_OPTIONS[0]);
   const [scrolled, setScrolled] = useState(false);
 
   const dashboardPath = useMemo(() => {
@@ -109,26 +111,14 @@ export default function LandingPage() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    const elements = document.querySelectorAll('.vwlp-reveal');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add('is-visible');
-        });
-      },
-      { threshold: 0.16 },
-    );
-
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div className="vwlp-page">
       <header className={`vwlp-nav-wrap ${scrolled ? 'is-scrolled' : ''}`}>
         <nav className="vwlp-nav" aria-label="Landing navigation">
-          <a href="#top" className="vwlp-brand">VoltWay</a>
+          <a href="#top" className="vwlp-brand">
+            <span className="vwlp-brand-mark"><IconZap size={13} /></span>
+            VoltWay
+          </a>
 
           <div className="vwlp-menu">
             <a href="#drivers">Drivers</a>
@@ -145,40 +135,68 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section
-          id="top"
-          className="vwlp-hero"
-          style={{ backgroundImage: `url(${HERO_IMAGE})` }}
-        >
+        {/* ================= HERO ================= */}
+        <section id="top" className="vwlp-hero">
+          <img
+            className="vwlp-hero-img"
+            src={HERO_IMAGE}
+            alt="An electric vehicle plugged into a fast charging station"
+            fetchPriority="high"
+            decoding="async"
+          />
           <div className="vwlp-hero-shade" />
-          <div className="vwlp-hero-content vwlp-reveal">
+          <motion.div
+            className="vwlp-hero-content"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: EASE }}
+          >
             <p className="vwlp-kicker">EV charging network</p>
-            <h1>VoltWay</h1>
-            <p>Find chargers, reserve slots, start sessions, pay securely, and run station operations from one premium platform.</p>
+            <h1>
+              Charge smarter.{' '}
+              <span className="vwlp-accent">Everywhere you go.</span>
+            </h1>
+            <p className="vwlp-hero-lede">
+              One network connecting drivers to reliable chargers - and giving owners complete
+              control of every charger, price and payout.
+            </p>
             <div className="vwlp-hero-actions">
-              <Link to="/register/driver" className="vwlp-button vwlp-button-dark">Find a Charger</Link>
-              <Link to="/register/owner" className="vwlp-button vwlp-button-light">Manage a Station</Link>
+              <Link to="/register/driver" className="vwlp-button vwlp-button-primary vwlp-glow">
+                Find a Charger
+              </Link>
+              <Link to="/register/owner" className="vwlp-button vwlp-button-frost">
+                Manage a Station
+              </Link>
             </div>
+            <ul className="vwlp-hero-meta">
+              <li>No queue surprises</li>
+              <li>Pay inside the app</li>
+              <li>Live connector status</li>
+            </ul>
+          </motion.div>
+        </section>
+
+        {/* ================= STATS ================= */}
+        <section className="vwlp-stats-wrap">
+          <div className="vwlp-stats" aria-label="VoltWay highlights">
+            {STATS.map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                className="vwlp-stat"
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.5, ease: EASE, delay: index * 0.08 }}
+              >
+                <strong>{stat.value}</strong>
+                <span>{stat.label}</span>
+              </motion.div>
+            ))}
           </div>
         </section>
 
-        <section className="vwlp-stats" aria-label="VoltWay highlights">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="vwlp-stat vwlp-reveal">
-              <strong>{stat.value}</strong>
-              <span>{stat.label}</span>
-            </div>
-          ))}
-        </section>
-
-        <section className="vwlp-section vwlp-intro">
-          <div className="vwlp-section-head vwlp-reveal">
-            <p className="vwlp-kicker">One product, three workspaces</p>
-            <h2>Designed around the real charging workflow.</h2>
-            <p>VoltWay separates the experience for drivers, station owners, and admins while keeping the network data connected.</p>
-          </div>
-        </section>
-
+        {/* ================= AUDIENCES ================= */}
         <section className="vwlp-audience-grid">
           {AUDIENCES.map((item, index) => (
             <article
@@ -186,54 +204,131 @@ export default function LandingPage() {
               id={item.id}
               className={`vwlp-audience ${index % 2 ? 'is-reversed' : ''}`}
             >
-              <div className="vwlp-audience-media vwlp-reveal">
+              <motion.div
+                className="vwlp-audience-media"
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.55, ease: EASE }}
+              >
                 <img src={item.image} alt={item.title} loading="lazy" referrerPolicy="no-referrer" />
-              </div>
-              <div className="vwlp-audience-copy vwlp-reveal">
+              </motion.div>
+
+              <motion.div
+                className="vwlp-audience-copy"
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.55, ease: EASE, delay: 0.08 }}
+              >
                 <p className="vwlp-kicker">{item.eyebrow}</p>
                 <h2>{item.title}</h2>
                 <p>{item.text}</p>
+                <ul className="vwlp-check-list">
+                  {item.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
                 <Link to={item.cta.to} className="vwlp-inline-link">{item.cta.label}</Link>
-              </div>
+              </motion.div>
             </article>
           ))}
         </section>
 
+        {/* ================= PLATFORM ================= */}
         <section id="platform" className="vwlp-section vwlp-platform">
-          <div className="vwlp-section-head vwlp-reveal">
-            <p className="vwlp-kicker">Platform modules</p>
-            <h2>Everything the network needs, arranged in focused tools.</h2>
+          <div className="vwlp-section-head">
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.5, ease: EASE }}
+            >
+              <p className="vwlp-kicker">Platform modules</p>
+              <h2>Everything the network needs, arranged in focused tools.</h2>
+            </motion.div>
           </div>
 
           <div className="vwlp-feature-grid">
-            {FEATURES.map((feature) => (
-              <article key={feature.title} className="vwlp-feature-card vwlp-reveal">
+            {FEATURES.map((feature, index) => (
+              <motion.article
+                key={feature.title}
+                className="vwlp-feature-card"
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.45, ease: EASE, delay: (index % 3) * 0.07 }}
+              >
+                <span className="vwlp-feature-icon">{<feature.icon size={19} />}</span>
                 <h3>{feature.title}</h3>
                 <p>{feature.text}</p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </section>
 
+        {/* ================= MID CTA ================= */}
+        <section className="vwlp-mid-cta">
+          <motion.div
+            className="vwlp-mid-cta-inner"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.55, ease: EASE }}
+          >
+            <div>
+              <h2>Ready to plug in?</h2>
+              <p>Create a free account in under two minutes.</p>
+            </div>
+            <Link to="/register/driver" className="vwlp-button vwlp-button-light">
+              Create your account
+            </Link>
+          </motion.div>
+        </section>
+
+        {/* ================= LIVE OPS ================= */}
         <section className="vwlp-ops">
-          <div className="vwlp-ops-copy vwlp-reveal">
+          <motion.div
+            className="vwlp-ops-copy"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.55, ease: EASE }}
+          >
             <p className="vwlp-kicker">Live operations</p>
             <h2>See what matters before it becomes a queue.</h2>
-            <p>Owners and admins get a fast read on charger state, demand, revenue, and maintenance pressure.</p>
-          </div>
-          <div className="vwlp-ops-panel vwlp-reveal">
+            <p>Owners and admins get a fast read on charger state, demand, revenue and maintenance pressure.</p>
+          </motion.div>
+
+          <motion.div
+            className="vwlp-ops-panel"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.55, ease: EASE, delay: 0.1 }}
+          >
             <div className="vwlp-ops-header">
               <span>Network Command</span>
-              <strong>Live</strong>
+              <strong><span className="vwlp-live-dot" /> Live</strong>
             </div>
             <div className="vwlp-ops-chart" aria-hidden="true">
-              <span style={{ height: '42%' }} />
-              <span style={{ height: '68%' }} />
-              <span style={{ height: '54%' }} />
-              <span style={{ height: '82%' }} />
-              <span style={{ height: '73%' }} />
-              <span style={{ height: '91%' }} />
-              <span style={{ height: '63%' }} />
+              {[42, 68, 54, 82, 73, 91, 63].map((height, i) => (
+                <motion.span
+                  key={i}
+                  initial={{ scaleY: 0 }}
+                  whileInView={{ scaleY: 1 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 0.55, ease: EASE, delay: i * 0.06 }}
+                  style={{ height: `${height}%`, transformOrigin: 'bottom' }}
+                />
+              ))}
             </div>
             <div className="vwlp-ops-list">
               {OPERATIONS.map((item, index) => (
@@ -243,72 +338,81 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
         </section>
 
-        <section id="stations" className="vwlp-config-section">
-          <div className="vwlp-section-head vwlp-reveal">
-            <p className="vwlp-kicker">Station profiles</p>
-            <h2>Shape the experience around the station type.</h2>
+        {/* ================= STATION TYPES ================= */}
+        <section id="stations" className="vwlp-section vwlp-stations-section">
+          <div className="vwlp-section-head">
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.5, ease: EASE }}
+            >
+              <p className="vwlp-kicker">Station profiles</p>
+              <h2>Built for every kind of charge point.</h2>
+            </motion.div>
           </div>
 
-          <div className="vwlp-config vwlp-reveal">
-            <div className="vwlp-config-media">
-              <img src={activeConfig.image} alt={activeConfig.name} loading="lazy" referrerPolicy="no-referrer" />
-              <div className="vwlp-config-caption">
-                <strong>{activeConfig.name}</strong>
-                <span>{activeConfig.metric}</span>
-              </div>
-            </div>
-
-            <div className="vwlp-config-options" role="group" aria-label="Charging setup">
-              {CONFIG_OPTIONS.map((option) => (
-                <button
-                  key={option.key}
-                  type="button"
-                  className={activeConfig.key === option.key ? 'is-active' : ''}
-                  onClick={() => setActiveConfig(option)}
-                >
-                  <span>
-                    <strong>{option.name}</strong>
-                    {option.detail}
-                  </span>
-                  <em>{option.metric}</em>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="gallery" className="vwlp-gallery-section">
-          <div className="vwlp-section-head vwlp-reveal">
-            <p className="vwlp-kicker">Experience flow</p>
-            <h2>From booking to operation.</h2>
-          </div>
-          <div className="vwlp-gallery">
-            {GALLERY.map((item) => (
-              <article key={item.title} className="vwlp-gallery-item vwlp-reveal">
-                <img src={item.image} alt={`${item.title} electric charging experience`} loading="lazy" referrerPolicy="no-referrer" />
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
+          <div className="vwlp-type-grid">
+            {STATION_TYPES.map((type, index) => (
+              <motion.article
+                key={type.key}
+                className="vwlp-type-card"
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.45, ease: EASE, delay: index * 0.09 }}
+              >
+                <div className="vwlp-type-top">
+                  <span className="vwlp-type-icon"><IconStation size={22} /></span>
+                  <em className="vwlp-type-metric">{type.metric}</em>
                 </div>
-              </article>
+                <h3>{type.name}</h3>
+                <p>{type.text}</p>
+              </motion.article>
             ))}
           </div>
         </section>
 
+        {/* ================= FINAL CTA ================= */}
         <section className="vwlp-final">
-          <div className="vwlp-final-copy vwlp-reveal">
+          <motion.div
+            className="vwlp-final-copy"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.55, ease: EASE }}
+          >
             <p className="vwlp-kicker">Start now</p>
             <h2>Power the next stop.</h2>
             <p>VoltWay gives drivers a faster way to charge and owners a sharper way to run stations.</p>
-            <Link to={dashboardPath} className="vwlp-button vwlp-button-dark">
+            <Link to={dashboardPath} className="vwlp-button vwlp-button-primary vwlp-glow vwlp-button-lg">
               {user ? 'Open Dashboard' : 'Start with VoltWay'}
             </Link>
-          </div>
+          </motion.div>
         </section>
       </main>
+
+      <footer className="vwlp-footer">
+        <div className="vwlp-footer-inner">
+          <div className="vwlp-footer-brand">
+            <span className="vwlp-footer-mark"><IconZap size={12} /></span>
+            VoltWay
+          </div>
+          <nav className="vwlp-footer-links" aria-label="Footer">
+            <a href="#drivers">Drivers</a>
+            <a href="#owners">Owners</a>
+            <a href="#platform">Platform</a>
+            <Link to="/login">Sign in</Link>
+          </nav>
+          <p className="vwlp-footer-note">© {new Date().getFullYear()} VoltWay. All rights reserved.</p>
+        </div>
+      </footer>
     </div>
   );
 }

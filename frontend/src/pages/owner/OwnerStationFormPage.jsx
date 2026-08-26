@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
-import { createOwnerStation } from '../../api/owner';
+import { createOwnerStation, updateOwnerStation, getOwnerStation } from '../../api/owner';
 import { IconArrowLeft } from '../../components/icons';
-import { PageHeader } from '../../components/ui';
+import { PageHeader, LoadingState } from '../../components/ui';
 import 'leaflet/dist/leaflet.css';
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -37,7 +37,7 @@ const schema = z.object({
 
 function formatApiError(error) {
   const data = error?.response?.data;
-  if (!data) return 'Failed to create station.';
+  if (!data) return 'Failed to save station.';
   if (typeof data === 'string') return data;
   if (data.detail) return data.detail;
 
@@ -123,25 +123,67 @@ function LocationPicker({ latitude, longitude, onPick }) {
   );
 }
 
+const EMPTY_VALUES = {
+  name: '',
+  description: '',
+  address: '',
+  city: '',
+  latitude: '',
+  longitude: '',
+  opening_time: '',
+  closing_time: '',
+};
+
 export default function OwnerStationFormPage() {
   const navigate = useNavigate();
-  const { register, control, handleSubmit, setValue, formState: { errors } } = useForm({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      name: '',
-      description: '',
-      address: '',
-      city: '',
-      latitude: '',
-      longitude: '',
-      opening_time: '',
-      closing_time: '',
-    },
+  const { id } = useParams();
+  const queryClient = useQueryClient();
+  const isEdit = Boolean(id);
+  const [imageFile, setImageFile] = useState(null);
+
+  const { data: station, isLoading: isLoadingStation } = useQuery({
+    queryKey: ['owner', 'station', id],
+    queryFn: () => getOwnerStation(id).then((r) => r.data),
+    enabled: isEdit,
   });
 
-  const createMutation = useMutation({
-    mutationFn: (values) => createOwnerStation(cleanPayload(values)),
-    onSuccess: (res) => navigate(`/owner/stations/${res.data.id}`),
+  const { register, control, handleSubmit, setValue, reset, formState: { errors } } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: EMPTY_VALUES,
+  });
+
+  useEffect(() => {
+    if (isEdit && station) {
+      reset({
+        name: station.name || '',
+        description: station.description || '',
+        address: station.address || '',
+        city: station.city || '',
+        latitude: station.latitude ?? '',
+        longitude: station.longitude ?? '',
+        opening_time: station.opening_time || '',
+        closing_time: station.closing_time || '',
+      });
+    }
+  }, [isEdit, station, reset]);
+
+  const saveMutation = useMutation({
+    mutationFn: (values) => {
+      const payload = new FormData();
+      Object.entries(cleanPayload(values)).forEach(([key, value]) => {
+        payload.append(key, value);
+      });
+      if (imageFile) payload.append('image', imageFile);
+      return isEdit
+        ? updateOwnerStation(id, payload)
+        : createOwnerStation(payload);
+    },
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['owner', 'station', id] });
+      queryClient.invalidateQueries({ queryKey: ['owner', 'stations'] });
+      queryClient.invalidateQueries({ queryKey: ['stations'] });
+      navigate(`/owner/stations/${res.data.id}`);
+    },
   });
 
   const latitude = useWatch({ control, name: 'latitude' });
@@ -151,19 +193,40 @@ export default function OwnerStationFormPage() {
     setValue('longitude', Number(lng).toFixed(6), { shouldDirty: true, shouldValidate: true });
   };
 
+  if (isEdit && isLoadingStation) return <LoadingState />;
+  if (isEdit && !station) {
+    return (
+      <div className="vw-page-container">
+        <Link to="/owner/stations" className="vw-link-muted vw-back-link">
+          <IconArrowLeft size={14} /> Back to stations
+        </Link>
+        <div className="vw-alert vw-alert-danger">Station not found</div>
+      </div>
+    );
+  }
+
   return (
     <div className="vw-page-container">
-      <Link to="/owner/stations" className="vw-link-muted vw-back-link">
-        <IconArrowLeft size={14} /> Back to stations
+      <Link to={isEdit ? `/owner/stations/${id}` : '/owner/stations'} className="vw-link-muted vw-back-link">
+        <IconArrowLeft size={14} /> {isEdit ? 'Back to station' : 'Back to stations'}
       </Link>
       <PageHeader
-        title="Add New Station"
-        subtitle="Create the station profile and pin its exact location for drivers and reviewers."
+        title={isEdit ? `Edit ${station?.name || 'Station'}` : 'Add New Station'}
+        subtitle={
+          isEdit
+            ? 'Update the station profile and adjust its pinned location.'
+            : 'Create the station profile and pin its exact location for drivers and reviewers.'
+        }
       />
 
       <div className="vw-card vw-station-form-card">
         <div className="vw-card-body">
-          <form onSubmit={handleSubmit((v) => createMutation.mutate(v))}>
+          <form onSubmit={handleSubmit((v) => saveMutation.mutate(v))}>
+            {isEdit && station?.status === 'pending_review' && (
+              <div className="vw-alert vw-alert-warning" style={{ marginBottom: '1rem' }}>
+                This station is awaiting admin approval. Edits will be reviewed before going live.
+              </div>
+            )}
             <div className="vw-form-group">
               <label className="vw-label">Station Name *</label>
               <input className={`vw-input ${errors.name ? 'vw-input-error' : ''}`} {...register('name')} placeholder="e.g. VoltWay Downtown" />
@@ -214,17 +277,39 @@ export default function OwnerStationFormPage() {
               </div>
             </div>
 
-            {createMutation.isError && (
+            <div className="vw-form-group">
+              <label className="vw-label">Station photo (optional)</label>
+              {(isEdit ? station?.image : null) && !imageFile && (
+                <img src={station.image} alt="" className="vw-form-image-preview" />
+              )}
+              {imageFile && (
+                <img
+                  src={URL.createObjectURL(imageFile)}
+                  alt=""
+                  className="vw-form-image-preview"
+                  style={{ marginBottom: '0.5rem' }}
+                />
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                className="vw-input"
+                onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+              />
+              <span className="vw-form-hint">JPG, PNG or SVG — shown on the station card and details page.</span>
+            </div>
+
+            {saveMutation.isError && (
               <div className="vw-alert vw-alert-danger vw-form-alert">
-                {formatApiError(createMutation.error)}
+                {formatApiError(saveMutation.error)}
               </div>
             )}
 
             <div className="vw-form-actions">
-              <button type="submit" className="vw-btn vw-btn-primary" disabled={createMutation.isPending}>
-                {createMutation.isPending ? 'Creating...' : 'Create Station'}
+              <button type="submit" className="vw-btn vw-btn-primary" disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? 'Saving...' : isEdit ? 'Save Changes' : 'Create Station'}
               </button>
-              <Link to="/owner/stations" className="vw-btn vw-btn-ghost">Cancel</Link>
+              <Link to={isEdit ? `/owner/stations/${id}` : '/owner/stations'} className="vw-btn vw-btn-ghost">Cancel</Link>
             </div>
           </form>
         </div>

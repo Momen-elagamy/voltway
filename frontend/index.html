@@ -2,9 +2,58 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VoltWay - EV Charging Marketplace</title>
+    <meta name="description" content="VoltWay is an EV charging marketplace: drivers find and reserve chargers, station owners manage stations, pricing, sessions and revenue." />
+    <meta name="theme-color" content="#0f7b4b" />
+
+    <!-- Social sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VoltWay" />
+    <meta property="og:title" content="VoltWay - EV Charging Marketplace" />
+    <meta property="og:description" content="Find chargers, reserve slots and run station operations from one platform." />
+    <meta property="og:image" content="/dashboard-hero.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Speed up the first paint: landing hero image -->
+    <link rel="preconnect" href="https://images.pexels.com" crossorigin />
+    <link
+      rel="preload"
+      as="image"
+      href="https://images.pexels.com/photos/9800029/pexels-photo-9800029.jpeg?auto=compress&cs=tinysrgb&w=1920"
+      fetchpriority="high"
+    />
+
+    <style>
+      /* Inline splash: visible until React mounts, then replaced by the app.
+         Pure HTML/CSS so it paints before any JS downloads. */
+      @keyframes vwSplashSpin {
+        to { transform: rotate(360deg); }
+      }
+      #root:empty::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #f4f4f4;
+      }
+      #root:empty::before {
+        content: "";
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        z-index: 10000;
+        width: 34px;
+        height: 34px;
+        margin: -17px 0 0 -17px;
+        border: 3px solid rgba(15, 123, 75, 0.18);
+        border-top-color: #0f7b4b;
+        border-radius: 50%;
+        animation: vwSplashSpin 0.8s linear infinite;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

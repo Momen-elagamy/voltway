@@ -8,6 +8,3 @@ export const markNotificationRead = (id) =>
 
 export const markAllNotificationsRead = () =>
   client.post('/notifications/my/mark_all_read/');
-
-export const getUnreadNotificationCount = () =>
-  client.get('/notifications/my/unread_count/');

@@ -1,44 +1,69 @@
-# Python
+# ---------- Python ----------
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
+.Python
 *.egg-info/
-dist/
+.eggs/
 build/
-*.egg
+dist/
 
 # Virtual environments
 .venv/
 venv/
+env/
 ENV/
 
-# Environment variables
-.env
-
-# Django
+# ---------- Django ----------
 *.sqlite3
-*.log
+*.sqlite3-journal
 media/
 staticfiles/
+backend/staticfiles/
+backend/media/
+logs/
+*.log
 
-# IDE
+# Local settings overrides
+local_settings.py
+settings_local.py
+
+# ---------- Node / Frontend ----------
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+.vite/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- Environment / secrets ----------
+.env
+.env.*
+!.env.example
+
+# ---------- Testing / coverage ----------
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- IDE ----------
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Node
-node_modules/
-frontend/dist/
-frontend/dist-ssr/
-
-# Testing
-.pytest_cache/
-htmlcov/
-.coverage
+# ---------- Misc temp ----------
+*.bak
+*.tmp
+tmp/

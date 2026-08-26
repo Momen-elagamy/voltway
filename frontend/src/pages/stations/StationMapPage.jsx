@@ -1,62 +1,452 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
 import { useQuery } from '@tanstack/react-query';
 import { getStations } from '../../api/stations';
 import { LoadingState, EmptyState } from '../../components/ui';
+import { IconCheck, IconClose } from '../../components/icons';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+const CAIRO_CENTER = [30.05, 31.23];
+const STATUS_COLORS = { active: '#10b981', maintenance: '#f59e0b', pending_review: '#f59e0b', inactive: '#9aa0a8' };
+const MIN_REROUTE_METERS = 40;
+const ARRIVAL_RADIUS_METERS = 90;
+
+const BOLT_SVG = `<svg viewBox="0 0 24 24" width="16" height="16"><path d="M13 2 4.5 13.5h5L10 22l8.5-11.5h-5L13 2z" fill="#fff"/></svg>`;
+const USER_SVG = `<span class="vw-user-dot"></span>`;
+
+function haversineKm([lat1, lon1], [lat2, lon2]) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a = (
+    Math.sin(dLat / 2) ** 2
+    + (Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180)
+      * Math.sin(dLon / 2) ** 2)
+  );
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function fetchRoute(from, to) {
+  const url = `https://router.project-osrm.org/route/v1/driving/${from[1]},${from[0]};${to[1]},${to[0]}?overview=full&geometries=geojson`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data.code !== 'Ok' || !data.routes?.length) throw new Error('no-route');
+  const r = data.routes[0];
+  return {
+    coords: r.geometry.coordinates.map(([lon, lat]) => [lat, lon]),
+    km: r.distance / 1000,
+    mins: r.duration / 60,
+  };
+}
+
+const evPinIcon = (color, selected) => L.divIcon({
+  className: '',
+  html: `<div class="vw-ev-pin${selected ? ' is-selected' : ''}" style="--pin:${color}">${BOLT_SVG}</div>`,
+  iconSize: [34, 34],
+  iconAnchor: [17, 17],
 });
 
-const CENTER = [39.8283, -98.5795];
+const userPinIcon = () => L.divIcon({
+  className: '',
+  html: USER_SVG,
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
+});
+
+function MapController({ bounds, flyTarget }) {
+  const map = useMap();
+  useEffect(() => {
+    if (bounds && bounds.length > 1) {
+      map.fitBounds(L.latLngBounds(bounds.map((p) => L.latLng(p))), { padding: [42, 42], maxZoom: 13 });
+    }
+  }, [bounds, map]);
+  useEffect(() => {
+    if (flyTarget) map.flyTo(flyTarget, Math.max(map.getZoom(), 13), { duration: 0.8 });
+  }, [flyTarget, map]);
+  return null;
+}
+
+function formatDuration(mins) {
+  const total = Math.round(mins);
+  if (total < 60) return `${total} min`;
+  return `${Math.floor(total / 60)} hr ${total % 60} min`;
+}
+
+function playChime() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  const ctx = new Ctx();
+  [660, 880, 1180].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    const t = ctx.currentTime + i * 0.16;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.25, t + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    osc.start(t);
+    osc.stop(t + 0.45);
+  });
+}
 
 export default function StationMapPage() {
+  const [userPos, setUserPos] = useState(null);
+  const [locating, setLocating] = useState(false);
+  const [live, setLive] = useState(false);
+  const [geoError, setGeoError] = useState(false);
+  const [locationError, setLocationError] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
+  const [flyTarget, setFlyTarget] = useState(null);
+  const [search, setSearch] = useState('');
+  const [route, setRoute] = useState(null);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [routeError, setRouteError] = useState('');
+  const [navigating, setNavigating] = useState(false);
+  const [arrived, setArrived] = useState(false);
+
+  const watchRef = useRef(null);
+  const lastReroutePosRef = useRef(null);
+  const rerouteTimerRef = useRef(null);
+  const selectedRef = useRef(null);
+  const userPosRef = useRef(null);
+  const positionedRef = useRef([]);
+  const navigatingRef = useRef(false);
+
   const { data, isLoading } = useQuery({
     queryKey: ['stations', { page_size: 200 }],
     queryFn: () => getStations({ page_size: 200 }).then((r) => r.data),
   });
 
-  const stations = data?.results || [];
-  const positioned = stations.filter((s) => s.latitude && s.longitude);
+  const positioned = useMemo(() => (
+    (data?.results || [])
+      .filter((s) => s.latitude && s.longitude)
+      .map((s) => ({ ...s, lat: parseFloat(s.latitude), lng: parseFloat(s.longitude) }))
+  ), [data]);
+
+  useEffect(() => { selectedRef.current = selectedId; }, [selectedId]);
+  useEffect(() => { userPosRef.current = userPos; }, [userPos]);
+  useEffect(() => { positionedRef.current = positioned; }, [positioned]);
+  useEffect(() => { navigatingRef.current = navigating; }, [navigating]);
+
+  const withDistance = useMemo(() => (
+    positioned.map((s) => ({
+      ...s,
+      distanceKm: userPos ? haversineKm(userPos, [s.lat, s.lng]) : null,
+    }))
+  ), [positioned, userPos]);
+
+  const filtered = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    const list = needle
+      ? withDistance.filter((s) => `${s.name} ${s.city}`.toLowerCase().includes(needle))
+      : withDistance;
+    return [...list].sort((a, b) => {
+      if (a.distanceKm != null && b.distanceKm != null) return a.distanceKm - b.distanceKm;
+      return a.name.localeCompare(b.name);
+    });
+  }, [withDistance, search]);
+
+  const requestRoute = async (origin, destId) => {
+    const dest = positionedRef.current.find((s) => s.id === destId);
+    if (!dest) return;
+    setRouteLoading(true);
+    setRouteError('');
+    try {
+      const result = await fetchRoute(origin, [dest.lat, dest.lng]);
+      setRoute(result);
+    } catch {
+      setRoute(null);
+      setRouteError("Couldn't build the route right now.");
+    } finally {
+      setRouteLoading(false);
+    }
+  };
+
+  const arrive = () => {
+    stopWatch();
+    lastReroutePosRef.current = null;
+    clearTimeout(rerouteTimerRef.current);
+    setNavigating(false);
+    setArrived(true);
+    playChime();
+  };
+
+  const handlePosition = (pos) => {
+    const next = [pos.coords.latitude, pos.coords.longitude];
+    setUserPos(next);
+    setLocationError('');
+
+    const destId = selectedRef.current;
+    if (destId != null && navigatingRef.current) {
+      const dest = positionedRef.current.find((s) => s.id === destId);
+      if (dest && haversineKm(next, [dest.lat, dest.lng]) * 1000 <= ARRIVAL_RADIUS_METERS) {
+        arrive();
+        return;
+      }
+    }
+
+    if (!destId) return;
+    const prev = lastReroutePosRef.current;
+    if (prev && haversineKm(prev, next) * 1000 < MIN_REROUTE_METERS) return;
+    lastReroutePosRef.current = next;
+    clearTimeout(rerouteTimerRef.current);
+    rerouteTimerRef.current = setTimeout(() => requestRoute(next, destId), 600);
+  };
+
+  const startWatch = () => {
+    if (!navigator.geolocation || watchRef.current != null) return;
+    watchRef.current = navigator.geolocation.watchPosition(
+      handlePosition,
+      () => setGeoError(true),
+      {
+        enableHighAccuracy: true,
+        maximumAge: 2000,
+        timeout: 15000,
+      },
+    );
+    setLive(true);
+  };
+
+  const stopWatch = () => {
+    if (watchRef.current != null) {
+      navigator.geolocation.clearWatch(watchRef.current);
+      watchRef.current = null;
+    }
+    setLive(false);
+  };
+
+  const beginNavigation = () => {
+    setNavigating(true);
+    setArrived(false);
+    startWatch();
+    const origin = userPosRef.current;
+    const destId = selectedRef.current;
+    if (origin && destId != null) requestRoute(origin, destId);
+  };
+
+  const locateMe = () => {
+    if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported by this browser.');
+      return;
+    }
+    setLocating(true);
+    setLocationError('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        lastReroutePosRef.current = null;
+        handlePosition(pos);
+        setFlyTarget([pos.coords.latitude, pos.coords.longitude]);
+      },
+      () => {
+        setLocating(false);
+        setLocationError('Location permission denied.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
+
+  const toggleLive = () => {
+    if (live) stopWatch();
+    else startWatch();
+  };
+
+  useEffect(() => () => {
+    if (watchRef.current != null) navigator.geolocation.clearWatch(watchRef.current);
+    clearTimeout(rerouteTimerRef.current);
+  }, []);
+
+  const selectStation = (station) => {
+    if (station.id !== selectedId) {
+      setNavigating(false);
+      setArrived(false);
+      setRoute(null);
+    }
+    setSelectedId(station.id);
+    setFlyTarget([station.lat, station.lng]);
+    if (userPosRef.current) requestRoute(userPosRef.current, station.id);
+    else setLocationError('Enable your location first to draw the route.');
+  };
+
+  const clearRoute = () => {
+    if (navigatingRef.current) stopWatch();
+    setNavigating(false);
+    setArrived(false);
+    setRoute(null);
+    setRouteError('');
+    setSelectedId(null);
+  };
+
+  const bounds = useMemo(
+    () => (positioned.length ? positioned.map((s) => [s.lat, s.lng]) : null),
+    [positioned],
+  );
+
+  const selectedStation = withDistance.find((s) => s.id === selectedId);
 
   return (
-    <div className="vw-page-container">
-      <div className="vw-page-header">
-        <h1 className="vw-page-title">Station Map</h1>
+    <div className="vw-page-container vw-map-page">
+      <div className="vw-map-header">
+        <h1>Station Map</h1>
+        <p>
+          <span className="vw-map-count">{positioned.length} stations</span>
+          Click any station to build a live driving route.
+        </p>
       </div>
 
-      {isLoading ? (
-        <LoadingState />
-      ) : (
-        <div className="vw-card" style={{ overflow: 'hidden' }}>
-          <MapContainer center={CENTER} zoom={4} style={{ height: '65vh', width: '100%' }}>
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            {positioned.map((s) => (
-              <Marker key={s.id} position={[parseFloat(s.latitude), parseFloat(s.longitude)]}>
-                <Popup>
-                  <div>
-                    <strong>{s.name}</strong><br />
-                    <span style={{ fontSize: '0.8rem', color: '#888' }}>{s.address}, {s.city}</span><br />
-                    <Link to={`/stations/${s.id}`} style={{ fontSize: '0.8rem' }}>View details →</Link>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
-          </MapContainer>
-        </div>
-      )}
+      <div className="vw-map-layout">
+        <div className="vw-map-shell">
+          {isLoading ? (
+            <LoadingState />
+          ) : positioned.length === 0 ? (
+            <EmptyState title="No stations with coordinates found." />
+          ) : (
+            <>
+              <MapContainer center={CAIRO_CENTER} zoom={6} style={{ height: '100%', width: '100%' }}>
+                <TileLayer
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                  url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                />
+                <MapController bounds={bounds} flyTarget={flyTarget} />
+                {filtered.map((s) => (
+                  <Marker
+                    key={`${s.id}-${s.id === selectedId ? 'sel' : 'std'}`}
+                    position={[s.lat, s.lng]}
+                    icon={evPinIcon(STATUS_COLORS[s.status] || '#10b981', s.id === selectedId)}
+                    eventHandlers={{ click: () => selectStation(s) }}
+                  />
+                ))}
+                {userPos && (
+                  <Marker position={userPos} icon={userPinIcon()} />
+                )}
+                {route && (
+                  <>
+                    <Polyline positions={route.coords} pathOptions={{ color: '#ffffff', weight: 9, opacity: 0.85 }} />
+                    <Polyline positions={route.coords} pathOptions={{ color: '#0f9d63', weight: 5, opacity: 0.95 }} />
+                  </>
+                )}
+              </MapContainer>
 
-      {!isLoading && positioned.length === 0 && (
-        <EmptyState title="No stations with coordinates found." />
-      )}
+              <div className="vw-map-fabs">
+                <button type="button" className={`vw-btn vw-btn-ghost vw-map-fab${userPos ? ' is-on' : ''}`} onClick={locateMe} disabled={locating}>
+                  {locating ? 'Locating...' : 'Locate me'}
+                </button>
+                <button
+                  type="button"
+                  className={`vw-btn vw-btn-ghost vw-map-fab${live ? ' is-live' : ''}`}
+                  onClick={toggleLive}
+                  disabled={!userPos && !live}
+                  title={live ? 'Stop live tracking' : 'Track my location live'}
+                >
+                  <span className="vw-live-dot" />
+                  {live ? 'Live' : 'Go live'}
+                </button>
+              </div>
+
+              {(route || routeLoading || routeError || arrived) && (
+                <div className={`vw-route-bar${navigating ? ' is-nav' : ''}${arrived ? ' is-arrived' : ''}`}>
+                  {arrived && (
+                    <>
+                      <span className="vw-nav-trophy" aria-hidden="true"><IconCheck size={15} /></span>
+                      <span className="vw-nav-success">
+                        You&apos;ve arrived!
+                        <small>Your charger is right here</small>
+                      </span>
+                      <button type="button" className="vw-btn vw-nav-action" onClick={clearRoute}>Done</button>
+                    </>
+                  )}
+
+                  {!arrived && navigating && route && (
+                    <>
+                      <span className="vw-route-title">{selectedStation?.name}</span>
+                      <span className="vw-route-meta">
+                        remaining {route.km.toFixed(1)} km • {formatDuration(route.mins)}
+                      </span>
+                      <span className="vw-route-live">nav</span>
+                      <button type="button" className="vw-route-close" onClick={clearRoute} aria-label="Exit navigation"><IconClose size={14} /></button>
+                    </>
+                  )}
+
+                  {!arrived && !navigating && routeLoading && (
+                    <span className="vw-route-loading">Building route...</span>
+                  )}
+
+                  {!arrived && !navigating && !routeLoading && route && (
+                    <>
+                      <span className="vw-route-title">{selectedStation?.name}</span>
+                      <span className="vw-route-meta">
+                        {route.km.toFixed(1)} km • {formatDuration(route.mins)}
+                      </span>
+                      <button type="button" className="vw-btn vw-nav-action" onClick={beginNavigation}>
+                        Start navigation
+                      </button>
+                      <button type="button" className="vw-route-close" onClick={clearRoute} aria-label="Clear route"><IconClose size={14} /></button>
+                    </>
+                  )}
+
+                  {!arrived && !navigating && !routeLoading && !route && routeError && (
+                    <>
+                      <span className="vw-route-error">{routeError}</span>
+                      <button type="button" className="vw-route-close" onClick={() => setRouteError('')} aria-label="Dismiss"><IconClose size={14} /></button>
+                    </>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        <aside className="vw-map-panel">
+          <input
+            className="vw-input vw-panel-search"
+            placeholder="Search stations..."
+            aria-label="Search stations"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <div className="vw-panel-heading">
+            <strong>{userPos ? 'Nearest stations' : 'All stations'}</strong>
+            <span>{filtered.length}</span>
+          </div>
+          <div className="vw-near-list">
+            {filtered.slice(0, 50).map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`vw-near-card${s.id === selectedId ? ' is-active' : ''}`}
+                onClick={() => selectStation(s)}
+              >
+                <span className="vw-near-status" style={{ background: STATUS_COLORS[s.status] || '#10b981' }} />
+                <span className="vw-near-body">
+                  <span className="vw-near-name">{s.name}</span>
+                  <span className="vw-near-sub">
+                    {s.city}
+                    {s.avg_rating ? ` • ★ ${Number(s.avg_rating).toFixed(1)} (${s.review_count})` : ''}
+                  </span>
+                </span>
+                {s.distanceKm != null && (
+                  <span className="vw-near-distance">
+                    {s.distanceKm < 1 ? `${Math.round(s.distanceKm * 1000)} m` : `${s.distanceKm.toFixed(1)} km`}
+                  </span>
+                )}
+              </button>
+            ))}
+            {filtered.length === 0 && <div className="vw-select-empty">No stations match.</div>}
+          </div>
+          {locationError && <div className="vw-form-hint vw-map-hint">{locationError}</div>}
+          {geoError && !locationError && <div className="vw-form-hint vw-map-hint">Location tracking is unavailable — enable location permissions for live navigation.</div>}
+          {selectedStation && (
+            <Link className="vw-btn vw-btn-primary vw-panel-details" to={`/stations/${selectedStation.id}`}>
+              View station details
+            </Link>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

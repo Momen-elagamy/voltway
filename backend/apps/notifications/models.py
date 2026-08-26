@@ -67,3 +67,48 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.title} -> {self.recipient.email}"
+
+
+class NotificationTemplate(models.Model):
+    """Admin-editable title/message templates, keyed by notification type.
+
+    Templates support {placeholder} interpolation via str.format.
+    """
+
+    key = models.CharField(max_length=30, unique=True)
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+    is_active = models.BooleanField(default=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="updated_notification_templates",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["key"]
+
+    def __str__(self):
+        return f"Template<{self.key}>"
+
+
+class NotificationPreference(models.Model):
+    """Per-user mute list. Types listed here never create notifications."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notification_preference",
+    )
+    muted_types = models.JSONField(default=list, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "Notification Preferences"
+
+    def __str__(self):
+        return f"Preferences of {self.user.email}"

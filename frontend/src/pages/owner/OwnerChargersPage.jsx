@@ -3,8 +3,17 @@ import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { getOwnerChargers, createStationCharger, updateOwnerCharger, deleteOwnerCharger, getOwnerStations } from '../../api/owner';
-import { LoadingState, EmptyState, StatusBadge } from '../../components/ui';
+import SelectMenu from '../../components/SelectMenu';
 import { IconPlus, IconTrash } from '../../components/icons';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+
+const STATUS_FILTERS = [
+  { value: '', label: 'All statuses' },
+  { value: 'available', label: 'Available', color: '#10b981' },
+  { value: 'occupied', label: 'Occupied', color: '#f59e0b' },
+  { value: 'offline', label: 'Offline', color: '#9aa0a8' },
+  { value: 'maintenance', label: 'Maintenance', color: '#f97316' },
+];
 
 export default function OwnerChargersPage() {
   const [statusFilter, setStatusFilter] = useState('');
@@ -14,7 +23,7 @@ export default function OwnerChargersPage() {
   const queryClient = useQueryClient();
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['owner', 'chargers', statusFilter],
     queryFn: () => getOwnerChargers(statusFilter ? { status: statusFilter } : {}).then((r) => r.data),
   });
@@ -74,15 +83,20 @@ export default function OwnerChargersPage() {
     <div className="vw-page-container">
       <div className="vw-page-header">
         <div className="vw-page-header-row">
-          <h1 className="vw-page-title">Chargers</h1>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <select className="vw-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-              <option value="">All statuses</option>
-              <option value="available">Available</option>
-              <option value="occupied">Occupied</option>
-              <option value="offline">Offline</option>
-              <option value="maintenance">Maintenance</option>
-            </select>
+          <h1 className="vw-page-title">
+            Chargers
+            <span className="vw-map-count">{data?.count ?? chargers.length}</span>
+          </h1>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <div style={{ minWidth: 180 }}>
+              <SelectMenu
+                value={statusFilter}
+                onChange={setStatusFilter}
+                options={STATUS_FILTERS}
+                placeholder="All statuses"
+                searchable={false}
+              />
+            </div>
             <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => { setShowForm(!showForm); setEditTarget(null); reset(); }}>
               {showForm ? 'Cancel' : <><IconPlus size={14} /> Add Charger</>}
             </button>
@@ -136,7 +150,9 @@ export default function OwnerChargersPage() {
         </div>
       )}
 
-      {isLoading ? <LoadingState /> : chargers.length === 0 ? (
+      {isError ? (
+        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+      ) : isLoading ? <LoadingState /> : chargers.length === 0 ? (
         <div className="vw-card">
           <EmptyState
             title="No chargers found"
@@ -150,7 +166,7 @@ export default function OwnerChargersPage() {
               <div className="vw-card-body">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                   <h6 className="vw-card-title" style={{ margin: 0 }}>{c.connector_type?.toUpperCase()}</h6>
-                  <StatusBadge status={c.status} />
+                  <span className={`vw-st-pill cs-${c.status}`}><i />{c.status}</span>
                 </div>
                 <div style={{ color: 'var(--vw-text-muted)', fontSize: '0.85rem', marginBottom: 8 }}>Station: {c.station}</div>
                 <div style={{ fontSize: '0.85rem', marginBottom: 12 }}>

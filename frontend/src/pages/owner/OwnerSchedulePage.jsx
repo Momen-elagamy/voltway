@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getOwnerSchedule, bulkUpdateSchedule } from '../../api/owner';
+import { getOwnerSchedule, bulkUpdateSchedule, getOwnerStations } from '../../api/owner';
 import { LoadingState } from '../../components/ui';
+import SelectMenu from '../../components/SelectMenu';
 import { IconSchedule, IconCheck } from '../../components/icons';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -15,107 +16,159 @@ export default function OwnerSchedulePage() {
   const queryClient = useQueryClient();
   const [stationId, setStationId] = useState('');
   const [schedule, setSchedule] = useState(defaultSchedule);
+  const [savedFlash, setSavedFlash] = useState(false);
+
+  const { data: stationsData } = useQuery({
+    queryKey: ['owner', 'stations'],
+    queryFn: () => getOwnerStations().then((r) => r.data),
+  });
+
+  const stations = useMemo(() => stationsData?.results || [], [stationsData]);
+  const selectedId = stationId || String(stations[0]?.id || '');
+
+  const stationOptions = useMemo(() => (
+    stations.map((s) => ({ value: String(s.id), label: s.name, hint: s.city }))
+  ), [stations]);
 
   const { isLoading } = useQuery({
-    queryKey: ['owner', 'schedule', stationId],
-    queryFn: () => getOwnerSchedule({ station: stationId }).then((r) => {
+    queryKey: ['owner', 'schedule', selectedId],
+    queryFn: () => getOwnerSchedule({ station: selectedId }).then((r) => {
       const items = r.data?.results || r.data || [];
       if (items.length > 0) {
-        const merged = { ...defaultSchedule };
-        items.forEach((item) => {
-          if (item.day_of_week && merged[item.day_of_week]) {
-            merged[item.day_of_week] = {
-              open_time: item.open_time || '08:00',
-              close_time: item.close_time || '22:00',
-              is_closed: item.is_closed || false,
-              peak_start: item.peak_start || '',
-              peak_end: item.peak_end || '',
-            };
-          }
+        setSchedule(() => {
+          const merged = { ...defaultSchedule };
+          items.forEach((item) => {
+            if (item.day_of_week && merged[item.day_of_week]) {
+              merged[item.day_of_week] = {
+                open_time: item.open_time || '08:00',
+                close_time: item.close_time || '22:00',
+                is_closed: Boolean(item.is_closed),
+                peak_start: (item.peak_start || '').slice(0, 5),
+                peak_end: (item.peak_end || '').slice(0, 5),
+              };
+            }
+          });
+          return merged;
         });
-        setSchedule(merged);
+      } else {
+        setSchedule({ ...defaultSchedule });
       }
       return r.data;
     }),
-    enabled: !!stationId,
+    enabled: !!selectedId,
   });
 
   const bulkMutation = useMutation({
-    mutationFn: bulkUpdateSchedule,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['owner', 'schedule'] }),
+    mutationFn: () => bulkUpdateSchedule({
+      station_id: parseInt(selectedId),
+      schedule: DAYS.map((day) => ({
+        day_of_week: day,
+        ...schedule[day],
+        peak_start: schedule[day].peak_start || null,
+        peak_end: schedule[day].peak_end || null,
+      })),
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['owner', 'schedule'] });
+      setSavedFlash(true);
+      setTimeout(() => setSavedFlash(false), 2500);
+    },
   });
-
-  const handleSave = () => {
-    if (!stationId) return;
-    const payload = DAYS.map((day) => ({
-      day_of_week: day,
-      ...schedule[day],
-      peak_start: schedule[day].peak_start || null,
-      peak_end: schedule[day].peak_end || null,
-    }));
-    bulkMutation.mutate({ station_id: parseInt(stationId), schedule: payload });
-  };
 
   const updateDay = (day, field, value) => {
     setSchedule((prev) => ({ ...prev, [day]: { ...prev[day], [field]: value } }));
   };
 
+  const applyWeekdaysToAll = () => {
+    const monday = schedule.monday;
+    setSchedule((prev) => {
+      const next = { ...prev };
+      DAYS.filter((d) => d !== 'monday').forEach((day) => {
+        next[day] = { ...monday };
+      });
+      return next;
+    });
+  };
+
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
-        <h1 className="vw-page-title"><IconSchedule size={20} /> Schedule</h1>
-      </div>
-
-      <div className="vw-card" style={{ marginBottom: 16 }}>
-        <div className="vw-card-body">
-          <label className="vw-label">Station ID</label>
-          <input
-            type="number"
-            className="vw-input"
-            value={stationId}
-            onChange={(e) => setStationId(e.target.value)}
-            placeholder="Enter station ID"
-            style={{ maxWidth: 200 }}
-          />
-        </div>
-      </div>
-
-      {stationId && isLoading && <LoadingState />}
-
-      {stationId && !isLoading && (
-        <div className="vw-card">
-          <div className="vw-card-body">
-            <div className="vw-table-wrap">
-              <table className="vw-table">
-                <thead>
-                  <tr>
-                    <th>Day</th>
-                    <th>Open</th>
-                    <th>Close</th>
-                    <th>Closed</th>
-                    <th>Peak Start</th>
-                    <th>Peak End</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {DAYS.map((day) => (
-                    <tr key={day}>
-                      <td style={{ fontWeight: 600, textTransform: 'capitalize' }}>{day}</td>
-                      <td><input type="time" className="vw-input vw-input-sm" value={schedule[day].open_time} onChange={(e) => updateDay(day, 'open_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
-                      <td><input type="time" className="vw-input vw-input-sm" value={schedule[day].close_time} onChange={(e) => updateDay(day, 'close_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
-                      <td><input type="checkbox" className="vw-checkbox" checked={schedule[day].is_closed} onChange={(e) => updateDay(day, 'is_closed', e.target.checked)} /></td>
-                      <td><input type="time" className="vw-input vw-input-sm" value={schedule[day].peak_start} onChange={(e) => updateDay(day, 'peak_start', e.target.value)} disabled={schedule[day].is_closed} /></td>
-                      <td><input type="time" className="vw-input vw-input-sm" value={schedule[day].peak_end} onChange={(e) => updateDay(day, 'peak_end', e.target.value)} disabled={schedule[day].is_closed} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <button className="vw-btn vw-btn-primary" style={{ marginTop: 16 }} onClick={handleSave} disabled={bulkMutation.isPending}>
-              {bulkMutation.isPending ? 'Saving...' : <><IconCheck size={14} /> Save Schedule</>}
-            </button>
+        <div className="vw-page-header-row">
+          <h1 className="vw-page-title">
+            <IconSchedule size={20} /> Schedule
+            <span className="vw-map-count">{stations.length} stations</span>
+          </h1>
+          <div style={{ minWidth: 260 }}>
+            <SelectMenu
+              value={selectedId}
+              onChange={setStationId}
+              options={stationOptions}
+              placeholder="Select a station"
+              searchable
+            />
           </div>
         </div>
+      </div>
+
+      {!selectedId || isLoading ? (
+        <div className="vw-card">
+          <LoadingState />
+        </div>
+      ) : (
+        <>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+            <small className="vw-text-muted">Edit the weekly opening hours and peak window for this station.</small>
+            <button type="button" className="vw-btn vw-btn-ghost vw-btn-sm" onClick={applyWeekdaysToAll}>
+              Copy Monday to all days
+            </button>
+          </div>
+
+          <div className="vw-card">
+            <div className="vw-card-body" style={{ paddingTop: 14 }}>
+              <div className="vw-table-wrap">
+                <table className="vw-table">
+                  <thead>
+                    <tr>
+                      <th>Day</th>
+                      <th>Open</th>
+                      <th>Close</th>
+                      <th>Closed</th>
+                      <th>Peak Start</th>
+                      <th>Peak End</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {DAYS.map((day) => (
+                      <tr key={day} style={schedule[day].is_closed ? { opacity: 0.55 } : undefined}>
+                        <td data-label="Day" style={{ fontWeight: 700, textTransform: 'capitalize' }}>{day}</td>
+                        <td data-label="Open"><input type="time" className="vw-input vw-input-sm" value={schedule[day].open_time} onChange={(e) => updateDay(day, 'open_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
+                        <td data-label="Close"><input type="time" className="vw-input vw-input-sm" value={schedule[day].close_time} onChange={(e) => updateDay(day, 'close_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
+                        <td data-label="Closed"><input type="checkbox" checked={schedule[day].is_closed} onChange={(e) => updateDay(day, 'is_closed', e.target.checked)} /></td>
+                        <td data-label="Peak Start"><input type="time" className="vw-input vw-input-sm" value={schedule[day].peak_start} onChange={(e) => updateDay(day, 'peak_start', e.target.value)} disabled={schedule[day].is_closed} /></td>
+                        <td data-label="Peak End"><input type="time" className="vw-input vw-input-sm" value={schedule[day].peak_end} onChange={(e) => updateDay(day, 'peak_end', e.target.value)} disabled={schedule[day].is_closed} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, flexWrap: 'wrap', gap: 10 }}>
+                {savedFlash ? (
+                  <span className="vw-st-pill ss-in_progress"><i />Saved successfully ✓</span>
+                ) : (
+                  <span className="vw-form-hint">Changes apply after saving.</span>
+                )}
+                <button
+                  className="vw-btn vw-btn-primary"
+                  onClick={() => bulkMutation.mutate()}
+                  disabled={bulkMutation.isPending}
+                >
+                  {bulkMutation.isPending ? 'Saving...' : <><IconCheck size={14} /> Save Schedule</>}
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

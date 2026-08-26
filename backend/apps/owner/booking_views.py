@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from apps.owner.permissions import IsStationOwner
-from apps.bookings.models import Booking, BookingStatus
+from apps.bookings.models import Booking
 from apps.bookings.serializers import BookingSerializer
 
 
@@ -38,36 +38,39 @@ class OwnerBookingViewSet(ModelViewSet):
 
     @action(detail=True, methods=["post"])
     def confirm(self, request, pk=None):
+        from apps.bookings.services import confirm_booking
         booking = self.get_object()
-        if booking.status != BookingStatus.PENDING:
+        try:
+            booking = confirm_booking(booking)
+        except ValueError as e:
             return Response(
-                {"detail": "Only pending bookings can be confirmed."},
+                {"detail": str(e)},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        booking.status = BookingStatus.CONFIRMED
-        booking.save(update_fields=["status", "updated_at"])
         return Response(BookingSerializer(booking).data)
 
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
+        from apps.bookings.services import cancel_booking
         booking = self.get_object()
-        if booking.status in (BookingStatus.COMPLETED, BookingStatus.CANCELLED):
+        try:
+            booking = cancel_booking(booking)
+        except ValueError as e:
             return Response(
-                {"detail": "Cannot cancel completed or already cancelled bookings."},
+                {"detail": str(e)},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        booking.status = BookingStatus.CANCELLED
-        booking.save(update_fields=["status", "updated_at"])
         return Response(BookingSerializer(booking).data)
 
     @action(detail=True, methods=["post"])
     def mark_no_show(self, request, pk=None):
+        from apps.bookings.services import mark_no_show
         booking = self.get_object()
-        if booking.status not in (BookingStatus.PENDING, BookingStatus.CONFIRMED):
+        try:
+            booking = mark_no_show(booking)
+        except ValueError as e:
             return Response(
-                {"detail": "Only pending or confirmed bookings can be marked as no-show."},
+                {"detail": str(e)},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        booking.status = BookingStatus.NO_SHOW
-        booking.save(update_fields=["status", "updated_at"])
         return Response(BookingSerializer(booking).data)

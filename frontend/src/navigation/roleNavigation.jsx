@@ -46,7 +46,7 @@ export const ROLE_NAV_SECTIONS = {
       label: 'Management',
       items: [
         { to: '/admin/users', icon: IconUser, label: 'Users' },
-        { to: '/admin/owners', icon: IconStaff, label: 'Station Owners' },
+        { to: '/admin/owners', icon: IconStaff, label: 'Station Owners', end: true },
         { to: '/admin/owners/applications', icon: IconShield, label: 'Owner Applications' },
         { to: '/admin/stations', icon: IconStation, label: 'Stations' },
         { to: '/admin/chargers', icon: IconCharger, label: 'Chargers' },
@@ -55,6 +55,8 @@ export const ROLE_NAV_SECTIONS = {
     {
       label: 'Operations',
       items: [
+        { to: '/admin/operations', icon: IconLive, label: 'Operations Center' },
+        { to: '/admin/network', icon: IconMap, label: 'Network Map' },
         { to: '/admin/bookings', icon: IconBooking, label: 'Bookings' },
         { to: '/admin/sessions', icon: IconSession, label: 'Sessions' },
         { to: '/admin/payments', icon: IconPayment, label: 'Payments' },
@@ -64,6 +66,7 @@ export const ROLE_NAV_SECTIONS = {
     {
       label: 'Support',
       items: [
+        { to: '/admin/disputes', icon: IconShield, label: 'Disputes' },
         { to: '/admin/maintenance', icon: IconMaintenance, label: 'Maintenance' },
         { to: '/admin/reviews', icon: IconReview, label: 'Reviews' },
       ],
@@ -73,7 +76,9 @@ export const ROLE_NAV_SECTIONS = {
       items: [
         { to: '/admin/reports', icon: IconReport, label: 'Reports' },
         { to: '/admin/audit-logs', icon: IconAudit, label: 'Audit Logs' },
+        { to: '/admin/notifications', icon: IconAudit, label: 'Notifications' },
         { to: '/admin/settings', icon: IconSettings, label: 'Settings' },
+        { to: '/admin/profile', icon: IconUser, label: 'My Profile' },
       ],
     },
   ],
@@ -82,6 +87,7 @@ export const ROLE_NAV_SECTIONS = {
       label: 'Overview',
       items: [
         { to: '/owner', icon: IconDashboard, label: 'Dashboard', end: true },
+        { to: '/owner/support', icon: IconShield, label: 'Support' },
       ],
     },
     {

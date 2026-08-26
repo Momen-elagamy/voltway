@@ -6,17 +6,21 @@ from rest_framework.viewsets import ModelViewSet, ReadOnlyModelViewSet
 
 from apps.accounts.permissions import IsAdmin
 from apps.reviews.models import Review
-from apps.reviews.serializers import ReviewSerializer
+from apps.reviews.serializers import ReviewCreateSerializer, ReviewSerializer
 
 
 class CustomerReviewViewSet(ModelViewSet):
-    serializer_class = ReviewSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         return Review.objects.filter(
             driver=self.request.user
-        ).select_related("station", "charging_session")
+        ).select_related("station", "driver", "charging_session")
+
+    def get_serializer_class(self):
+        if self.action == "create":
+            return ReviewCreateSerializer
+        return ReviewSerializer
 
     def perform_create(self, serializer):
         serializer.save(driver=self.request.user)

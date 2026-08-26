@@ -2,75 +2,119 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { getNavItemsForRole, getNavSectionsForRole, getRoleLabel } from '../navigation/roleNavigation';
 import { IconUser, IconLogout, IconMenu, IconClose, IconZap } from './icons';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function Header() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuPanelRef = useRef(null);
+  const triggerRef = useRef(null);
   const navItems = user ? getNavItemsForRole(user.role) : [];
   const navSections = user ? getNavSectionsForRole(user.role) : [];
   const roleLabel = user ? getRoleLabel(user.role) : '';
 
-  const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
+  // Lock body scroll while the drawer is open; Escape closes and restores focus.
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    menuPanelRef.current?.querySelector('a, button')?.focus();
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
+  const allPaths = [...new Set([
+    ...navItems.map((item) => item.to),
+    ...navSections.flatMap((section) => section.items.map((item) => item.to)),
+  ])];
+
+  // Longest matching prefix wins so /stations/map doesn't light up /stations too.
+  const activePath = allPaths
+    .filter((p) => location.pathname === p || location.pathname.startsWith(p + '/'))
+    .sort((a, b) => b.length - a.length)[0] || null;
+
+  const isActive = (path) => activePath === path;
 
   return (
-    <div className="vw-customer-header">
-      <div className="vw-customer-header-inner">
-        <Link to="/" className="vw-customer-brand" onClick={() => setMobileOpen(false)}>
-          <span className="vw-auth-logo-icon"><IconZap size={14} /></span>
-          VoltWay
-        </Link>
+    <>
+      <div className="vw-customer-header">
+        <div className="vw-customer-header-inner">
+          <Link to="/" className="vw-customer-brand" onClick={() => setMobileOpen(false)}>
+            <span className="vw-auth-logo-icon"><IconZap size={14} /></span>
+            VoltWay
+          </Link>
 
-        {user && (
-          <nav className="vw-customer-nav">
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`vw-customer-nav-link ${isActive(item.to) ? 'active' : ''}`}
-              >
-                {item.icon && <item.icon size={16} />}
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        )}
-
-        <div className="vw-customer-actions">
-          {user ? (
-            <>
-              <button
-                className="vw-btn-icon vw-mobile-trigger"
-                onClick={() => setMobileOpen((open) => !open)}
-                aria-label="Toggle navigation"
-                aria-expanded={mobileOpen}
-              >
-                {mobileOpen ? <IconClose size={18} /> : <IconMenu size={18} />}
-              </button>
-              <Link to="/profile" className="vw-customer-nav-link vw-profile-link" onClick={() => setMobileOpen(false)}>
-                <div className="vw-customer-avatar">
-                  {(user.first_name?.[0] || user.email?.[0] || 'U').toUpperCase()}
-                </div>
-                <span className="vw-profile-name">{user.first_name || user.email}</span>
-              </Link>
-              <button className="vw-btn-icon" onClick={logout} title="Sign out">
-                <IconLogout size={18} />
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="vw-btn vw-btn-ghost vw-btn-sm">Sign in</Link>
-              <Link to="/register" className="vw-btn vw-btn-primary vw-btn-sm">Get Started</Link>
-            </>
+          {user && (
+            <nav className="vw-customer-nav">
+              {navItems.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`vw-customer-nav-link ${isActive(item.to) ? 'active' : ''}`}
+                >
+                  {item.icon && <item.icon size={16} />}
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
           )}
+
+          <div className="vw-customer-actions">
+            {user ? (
+              <>
+                <button
+                  ref={triggerRef}
+                  className="vw-btn-icon vw-mobile-trigger"
+                  onClick={() => setMobileOpen((open) => !open)}
+                  aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
+                  aria-expanded={mobileOpen}
+                  aria-controls="vw-mobile-menu"
+                >
+                  {mobileOpen ? <IconClose size={18} /> : <IconMenu size={18} />}
+                </button>
+                <Link to="/profile" className="vw-customer-nav-link vw-profile-link" onClick={() => setMobileOpen(false)}>
+                  <div className="vw-customer-avatar">
+                    {(user.first_name?.[0] || user.email?.[0] || 'U').toUpperCase()}
+                  </div>
+                  <span className="vw-profile-name">{user.first_name || user.email}</span>
+                </Link>
+                <button className="vw-btn-icon" onClick={logout} title="Sign out" aria-label="Sign out">
+                  <IconLogout size={18} />
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="vw-btn vw-btn-ghost vw-btn-sm">Sign in</Link>
+                <Link to="/register" className="vw-btn vw-btn-primary vw-btn-sm">Get Started</Link>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
       {user && mobileOpen && <button className="vw-mobile-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
 
       {user && (
-        <div className={`vw-mobile-menu ${mobileOpen ? 'open' : ''}`}>
+        <div
+          id="vw-mobile-menu"
+          ref={menuPanelRef}
+          className={`vw-mobile-menu ${mobileOpen ? 'open' : ''}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
           <div className="vw-mobile-menu-head">
             <div className="vw-mobile-menu-user">
               <div className="vw-customer-avatar">
@@ -113,6 +157,6 @@ export default function Header() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

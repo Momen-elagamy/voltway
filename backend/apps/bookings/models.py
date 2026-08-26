@@ -64,7 +64,22 @@ class Booking(models.Model):
         indexes = [
             models.Index(fields=["station", "status"]),
             models.Index(fields=["driver", "status"]),
+            models.Index(fields=["connector", "status"]),
             models.Index(fields=["start_time"]),
+        ]
+        constraints = [
+            # NOTE: no start/end ordering constraint here on purpose —
+            # start_time is the *requested slot*, while end_time records when
+            # charging actually finished (drivers may arrive early, so
+            # end_time can legitimately precede the nominal slot start).
+            models.CheckConstraint(
+                condition=models.Q(energy_delivered_kwh__gte=0),
+                name="booking_energy_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(total_cost__gte=0),
+                name="booking_cost_non_negative",
+            ),
         ]
 
     def __str__(self):

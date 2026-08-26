@@ -17,9 +17,13 @@ class OwnerReviewViewSet(ReadOnlyModelViewSet):
     ordering = ["-created_at"]
 
     def get_queryset(self):
-        return Review.objects.filter(
+        qs = Review.objects.filter(
             station__owner=self.request.user
         ).select_related("station", "driver", "charging_session")
+        rating = self.request.query_params.get("rating")
+        if rating:
+            qs = qs.filter(rating=rating)
+        return qs
 
     @action(detail=True, methods=["post"], url_path="respond")
     def respond_to_review(self, request, pk=None):
@@ -40,9 +44,11 @@ class OwnerReviewViewSet(ReadOnlyModelViewSet):
         from django.db.models import Avg, Count
         qs = Review.objects.filter(station__owner=request.user)
         stats = qs.aggregate(avg_rating=Avg("rating"), total=Count("id"))
-        distribution = {}
-        for i in range(1, 6):
-            distribution[str(i)] = qs.filter(rating=i).count()
+        counts = {
+            row["rating"]: row["c"]
+            for row in qs.values("rating").annotate(c=Count("id"))
+        }
+        distribution = {str(i): counts.get(i, 0) for i in range(1, 6)}
         return Response({
             "average_rating": round(float(stats["avg_rating"] or 0), 1),
             "total_reviews": stats["total"],

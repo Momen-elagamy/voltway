@@ -16,6 +16,18 @@ class FleetVehicleSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "added_at"]
 
+    def validate_fleet(self, fleet):
+        user = self.context["request"].user
+        if fleet.owner_id != user.pk:
+            raise serializers.ValidationError("You do not own this fleet.")
+        return fleet
+
+    def validate_vehicle(self, vehicle):
+        user = self.context["request"].user
+        if vehicle.owner_id != user.pk:
+            raise serializers.ValidationError("You can only add vehicles you own to a fleet.")
+        return vehicle
+
 
 class FleetMemberSerializer(serializers.ModelSerializer):
     user_email = serializers.CharField(source="user.email", read_only=True)
@@ -27,10 +39,22 @@ class FleetMemberSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "joined_at"]
 
+    def validate_fleet(self, fleet):
+        user = self.context["request"].user
+        if fleet.owner_id != user.pk:
+            raise serializers.ValidationError("You do not own this fleet.")
+        return fleet
+
+    def validate_role(self, role):
+        valid = {choice for choice, _ in FleetMember.MemberRole.choices}
+        if role not in valid:
+            raise serializers.ValidationError(f"Role must be one of: {', '.join(sorted(valid))}.")
+        return role
+
 
 class FleetSerializer(serializers.ModelSerializer):
-    vehicle_count = serializers.SerializerMethodField()
-    member_count = serializers.SerializerMethodField()
+    vehicle_count = serializers.IntegerField(read_only=True, default=0)
+    member_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Fleet
@@ -40,9 +64,3 @@ class FleetSerializer(serializers.ModelSerializer):
             "created_at", "updated_at",
         ]
         read_only_fields = ["id", "owner", "created_at", "updated_at"]
-
-    def get_vehicle_count(self, obj):
-        return obj.fleet_vehicles.count()
-
-    def get_member_count(self, obj):
-        return obj.members.count()

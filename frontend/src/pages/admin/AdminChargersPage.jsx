@@ -1,13 +1,39 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getAdminConnectors } from '../../api/admin';
-import { StatusBadge, EmptyState, LoadingState } from '../../components/ui';
+import SelectMenu from '../../components/SelectMenu';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+
+const TYPE_FILTERS = [
+  { value: '', label: 'All types' },
+  { value: 'CCS', label: 'CCS' },
+  { value: 'CHAdeMO', label: 'CHAdeMO' },
+  { value: 'Type2', label: 'Type 2' },
+  { value: 'Tesla', label: 'Tesla' },
+  { value: 'Type1', label: 'Type 1' },
+];
+
+const STATUS_FILTERS = [
+  { value: '', label: 'All statuses' },
+  { value: 'available', label: 'Available', color: '#10b981' },
+  { value: 'occupied', label: 'Occupied', color: '#f59e0b' },
+  { value: 'maintenance', label: 'Maintenance', color: '#f97316' },
+  { value: 'offline', label: 'Offline', color: '#9aa0a8' },
+];
+
+const TYPE_LABELS = {
+  CCS: 'CCS',
+  CHAdeMO: 'CHAdeMO',
+  Type2: 'Type 2',
+  Tesla: 'Tesla',
+  Type1: 'Type 1',
+};
 
 export default function AdminChargersPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'connectors', statusFilter, typeFilter],
     queryFn: () => getAdminConnectors({
       ...(statusFilter ? { status: statusFilter } : {}),
@@ -20,27 +46,31 @@ export default function AdminChargersPage() {
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
-        <h1 className="vw-page-title">Chargers</h1>
+        <h1 className="vw-page-title">
+          Chargers
+          <span className="vw-map-count">{connectors.length}</span>
+        </h1>
         <div className="vw-page-filters">
-          <select className="vw-select" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-            <option value="">All types</option>
-            <option value="CCS">CCS</option>
-            <option value="CHAdeMO">CHAdeMO</option>
-            <option value="Type2">Type 2</option>
-            <option value="Tesla">Tesla</option>
-            <option value="Type1">Type 1</option>
-          </select>
-          <select className="vw-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">All statuses</option>
-            <option value="available">Available</option>
-            <option value="occupied">Occupied</option>
-            <option value="offline">Offline</option>
-            <option value="maintenance">Maintenance</option>
-          </select>
+          <SelectMenu
+            value={typeFilter}
+            onChange={setTypeFilter}
+            options={TYPE_FILTERS}
+            placeholder="All types"
+            searchable={false}
+          />
+          <SelectMenu
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={STATUS_FILTERS}
+            placeholder="All statuses"
+            searchable={false}
+          />
         </div>
       </div>
 
-      {isLoading ? <LoadingState /> : connectors.length === 0 ? (
+      {isError ? (
+        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+      ) : isLoading ? <LoadingState /> : connectors.length === 0 ? (
         <EmptyState title="No chargers found" description="No chargers match your filters." />
       ) : (
         <div className="vw-table-wrap">
@@ -48,22 +78,46 @@ export default function AdminChargersPage() {
             <thead>
               <tr>
                 <th>Station</th>
-                <th>Connector Type</th>
-                <th>Power (kW)</th>
+                <th>Type</th>
+                <th>Power</th>
                 <th>Price ($/kWh)</th>
                 <th>Status</th>
               </tr>
             </thead>
             <tbody>
-              {connectors.map((c) => (
-                <tr key={c.id}>
-                  <td className="vw-text-primary">{c.station_name || `Station #${c.station}`}</td>
-                  <td>{c.connector_type}</td>
-                  <td>{c.power_kw}</td>
-                  <td>${Number(c.price_per_kwh).toFixed(4)}</td>
-                  <td><StatusBadge status={c.status} /></td>
-                </tr>
-              ))}
+              {connectors.map((c) => {
+                const typeKey = String(c.connector_type || '').toLowerCase().replace(/\s+/g, '');
+                return (
+                  <tr key={c.id}>
+                    <td data-label="Station">
+                      <div className="vw-user-cell">
+                        <span className="vw-station-tile">{(c.station_name || '?').charAt(0).toUpperCase()}</span>
+                        <div className="vw-user-cell-text">
+                          <strong>{c.station_name || `Station #${c.station}`}</strong>
+                          <small>Connector #{c.id}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Type">
+                      <span className={`vw-conn-chip t-${typeKey}`}>{TYPE_LABELS[c.connector_type] || c.connector_type}</span>
+                    </td>
+                    <td data-label="Power">
+                      <span className="vw-power-value">
+                        <strong>{c.power_kw}</strong> kW
+                      </span>
+                    </td>
+                    <td data-label="Price ($/kWh)">
+                      <span className="vw-price-value">${Number(c.price_per_kwh).toFixed(2)}</span>
+                    </td>
+                    <td data-label="Status">
+                      <span className={`vw-st-pill cs-${c.status}`}>
+                        <i />
+                        {String(c.status || '').replace('_', ' ')}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

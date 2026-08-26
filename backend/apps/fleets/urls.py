@@ -6,9 +6,11 @@ from apps.fleets.views import FleetMemberViewSet, FleetVehicleViewSet, FleetView
 app_name = "fleets"
 
 router = DefaultRouter()
-router.register("fleets", FleetViewSet, basename="fleet")
+# Specific prefixes must be registered before the catch-all "" prefix,
+# otherwise the fleet-detail pattern swallows nested routes.
 router.register("vehicles", FleetVehicleViewSet, basename="fleet-vehicle")
 router.register("members", FleetMemberViewSet, basename="fleet-member")
+router.register("", FleetViewSet, basename="fleet")
 
 urlpatterns = [
     path("", include(router.urls)),

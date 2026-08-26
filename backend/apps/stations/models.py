@@ -30,6 +30,7 @@ class Station(models.Model):
     city = models.CharField(max_length=100, db_index=True)
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    image = models.ImageField(upload_to="stations/", blank=True, null=True)
     status = models.CharField(
         max_length=20,
         choices=StationStatus.choices,
@@ -46,6 +47,16 @@ class Station(models.Model):
         indexes = [
             models.Index(fields=["owner"]),
             models.Index(fields=["city", "status"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(latitude__gte=-90, latitude__lte=90),
+                name="station_latitude_range",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(longitude__gte=-180, longitude__lte=180),
+                name="station_longitude_range",
+            ),
         ]
 
     def __str__(self):
@@ -85,3 +96,27 @@ class Connector(models.Model):
 
     def __str__(self):
         return f"{self.get_connector_type_display()} @ {self.station.name}"
+
+
+class FavoriteStation(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="favorite_stations",
+    )
+    station = models.ForeignKey(
+        Station,
+        on_delete=models.CASCADE,
+        related_name="favorited_by",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ["user", "station"]
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["user", "station"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user.email} favorites {self.station.name}"

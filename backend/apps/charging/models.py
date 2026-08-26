@@ -83,6 +83,17 @@ class ChargingSession(models.Model):
             models.Index(fields=["driver", "status"]),
             models.Index(fields=["connector", "status"]),
             models.Index(fields=["start_time"]),
+            models.Index(fields=["end_time"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(energy_delivered_kwh__gte=0),
+                name="session_energy_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(total_cost__gte=0),
+                name="session_cost_non_negative",
+            ),
         ]
 
     def __str__(self):

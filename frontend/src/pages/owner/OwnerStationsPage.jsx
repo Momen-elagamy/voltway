@@ -1,13 +1,27 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getOwnerStations, deleteOwnerStation } from '../../api/owner';
-import { LoadingState, EmptyState, StatusBadge } from '../../components/ui';
-import { IconPlus, IconTrash, IconChevronRight } from '../../components/icons';
+import { LoadingState, EmptyState, StatCard, StatusBadge } from '../../components/ui';
+import SelectMenu from '../../components/SelectMenu';
+import {
+  IconPlus, IconTrash, IconChevronRight,
+  IconStation, IconZap, IconCharger, IconReview,
+} from '../../components/icons';
+
+const STATUS_FILTERS = [
+  { value: '', label: 'All statuses' },
+  { value: 'active', label: 'Active', color: '#10b981' },
+  { value: 'pending_review', label: 'Pending Review', color: '#f59e0b' },
+  { value: 'maintenance', label: 'Maintenance', color: '#f97316' },
+  { value: 'inactive', label: 'Inactive', color: '#9aa0a8' },
+];
 
 export default function OwnerStationsPage() {
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   const { data, isLoading } = useQuery({
     queryKey: ['owner', 'stations'],
@@ -19,58 +33,134 @@ export default function OwnerStationsPage() {
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['owner', 'stations'] }); setConfirmDelete(null); },
   });
 
-  const stations = data?.results || [];
+  const allStations = useMemo(() => data?.results || [], [data]);
+
+  const stations = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    let list = allStations.filter((s) => (
+      !needle || `${s.name} ${s.city} ${s.address}`.toLowerCase().includes(needle)
+    ));
+    if (statusFilter) list = list.filter((s) => s.status === statusFilter);
+    return list;
+  }, [allStations, search, statusFilter]);
+
+  const activeCount = allStations.filter((s) => s.status === 'active').length;
+  const chargerTotal = allStations.reduce((sum, s) => sum + (s.connector_count || 0), 0);
 
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
-        <div className="vw-page-header-row">
-          <h1 className="vw-page-title">My Stations</h1>
-          <Link to="/owner/stations/new" className="vw-btn vw-btn-primary vw-btn-sm">
-            <IconPlus size={16} /> Add Station
-          </Link>
+        <h1 className="vw-page-title">
+          My Stations
+          <span className="vw-map-count">{data?.count ?? allStations.length}</span>
+        </h1>
+        <Link to="/owner/stations/new" className="vw-btn vw-btn-primary vw-btn-sm">
+          <IconPlus size={16} /> Add Station
+        </Link>
+      </div>
+
+      <div className="vw-stats-grid" style={{ marginBottom: 16 }}>
+        <StatCard label="My Stations" value={allStations.length} icon={<IconStation size={20} />} subtitle="Owned locations" />
+        <StatCard label="Active" value={activeCount} icon={<IconZap size={20} />} subtitle="Serving drivers now" />
+        <StatCard label="Chargers" value={chargerTotal} icon={<IconCharger size={20} />} subtitle="Across all stations" />
+        <StatCard
+          label="Avg Rating"
+          value={allStations.length ? (allStations.reduce((sum, s) => sum + Number(s.avg_rating || 0), 0) / allStations.filter((s) => s.avg_rating).length || 0).toFixed(1) : '—'}
+          icon={<IconReview size={20} />}
+          subtitle="From driver reviews"
+        />
+      </div>
+
+      <div className="vw-card vw-owners-toolbar">
+        <div className="vw-card-body vw-owners-toolbar-body">
+          <input
+            className="vw-input"
+            placeholder="Search by name, city, or address..."
+            aria-label="Search stations"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{ minWidth: 240 }}
+          />
+          <div className="vw-owners-field" style={{ minWidth: 200 }}>
+            <SelectMenu
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={STATUS_FILTERS}
+              placeholder="All statuses"
+              searchable={false}
+            />
+          </div>
+          {(search || statusFilter) && (
+            <button
+              type="button"
+              className="vw-btn vw-btn-ghost vw-btn-sm vw-owners-reset"
+              onClick={() => { setSearch(''); setStatusFilter(''); }}
+            >
+              Reset
+            </button>
+          )}
         </div>
       </div>
+
+      {deleteMutation.isError && (
+        <div className="vw-alert vw-alert-danger" role="alert">
+          Could not delete this station. Make sure it has no active sessions, then try again.
+        </div>
+      )}
 
       {isLoading ? <LoadingState /> : stations.length === 0 ? (
         <div className="vw-card">
           <EmptyState
-            title="No stations yet"
-            description="You haven't added any stations yet."
-            action={<Link to="/owner/stations/new" className="vw-btn vw-btn-primary vw-btn-sm">Add Your First Station</Link>}
+            title={allStations.length ? 'No stations match your filters.' : 'No stations yet'}
+            description={allStations.length ? undefined : "You haven't added any stations yet."}
+            action={!allStations.length ? <Link to="/owner/stations/new" className="vw-btn vw-btn-primary vw-btn-sm">Add Your First Station</Link> : undefined}
           />
         </div>
       ) : (
-        <div className="vw-stations-grid">
+        <div className="vw-owner-rows">
           {stations.map((s) => (
-            <div key={s.id} className="vw-card">
-              <div className="vw-card-body">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                  <h5 className="vw-card-title" style={{ margin: 0 }}>{s.name}</h5>
+            <article key={s.id} className="vw-owner-row">
+              <Link to={`/owner/stations/${s.id}`} className="vw-owner-row-thumb">
+                {s.image ? (
+                  <img src={s.image} alt={s.name} loading="lazy" />
+                ) : (
+                  <span className="vw-owner-row-thumb-letter">{(s.name || '?').charAt(0).toUpperCase()}</span>
+                )}
+              </Link>
+
+              <div className="vw-owner-row-main">
+                <div className="vw-owner-row-titlerow">
+                  <strong>{s.name}</strong>
                   <StatusBadge status={s.status} />
                 </div>
-                <p style={{ color: 'var(--vw-text-muted)', fontSize: '0.85rem', margin: '0 0 4px' }}>{s.address}, {s.city}</p>
-                <p style={{ color: 'var(--vw-text-muted)', fontSize: '0.85rem', margin: '0 0 12px' }}>{s.connector_count || 0} chargers</p>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <Link to={`/owner/stations/${s.id}`} className="vw-btn vw-btn-outline vw-btn-sm" style={{ flex: 1 }}>
-                    Details <IconChevronRight size={14} />
-                  </Link>
-                  <Link to={`/owner/stations/${s.id}/chargers`} className="vw-btn vw-btn-outline vw-btn-sm" style={{ flex: 1 }}>
-                    Chargers
-                  </Link>
-                  {confirmDelete === s.id ? (
-                    <div style={{ display: 'flex', gap: 4, flex: 1 }}>
-                      <button className="vw-btn vw-btn-danger vw-btn-sm" style={{ flex: 1 }} onClick={() => deleteMutation.mutate(s.id)} disabled={deleteMutation.isPending}>Confirm</button>
-                      <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(null)}>Cancel</button>
-                    </div>
-                  ) : (
-                    <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(s.id)}>
-                      <IconTrash size={14} />
-                    </button>
+                <p>{s.address}, {s.city}</p>
+                <div className="vw-owner-row-chips">
+                  <span className="vw-station-count-chip">{s.connector_count || 0} chargers</span>
+                  {Number(s.avg_rating) > 0 && (
+                    <span className="vw-city-chip">★ {Number(s.avg_rating).toFixed(1)}</span>
                   )}
                 </div>
               </div>
-            </div>
+
+              <div className="vw-owner-row-actions">
+                <Link to={`/owner/stations/${s.id}`} className="vw-btn vw-btn-outline vw-btn-sm">
+                  Details <IconChevronRight size={14} />
+                </Link>
+                <Link to={`/owner/stations/${s.id}/chargers`} className="vw-btn vw-btn-ghost vw-btn-sm">
+                  Chargers
+                </Link>
+                {confirmDelete === s.id ? (
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    <button className="vw-btn vw-btn-danger vw-btn-sm" onClick={() => deleteMutation.mutate(s.id)} disabled={deleteMutation.isPending}>Confirm</button>
+                    <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(null)}>Cancel</button>
+                  </div>
+                ) : (
+                  <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(s.id)} aria-label={`Delete ${s.name}`}>
+                    <IconTrash size={14} />
+                  </button>
+                )}
+              </div>
+            </article>
           ))}
         </div>
       )}

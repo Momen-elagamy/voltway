@@ -10,23 +10,29 @@ def get_dashboard_stats(owner):
     from apps.reviews.models import Review
 
     stations = Station.objects.filter(owner=owner)
-    station_ids = stations.values_list("id", flat=True)
 
     total_stations = stations.count()
-    connectors = Connector.objects.filter(station__owner=owner)
-    total_connectors = connectors.count()
-    active_connectors = connectors.exclude(status=ConnectorStatus.OFFLINE).count()
-    charging_connectors = connectors.filter(status=ConnectorStatus.OCCUPIED).count()
+    connector_status_counts = dict(
+        Connector.objects.filter(station__owner=owner)
+        .values_list("status")
+        .annotate(c=Count("id"))
+        .values_list("status", "c")
+    )
+    total_connectors = sum(connector_status_counts.values())
+    charging_connectors = connector_status_counts.get(ConnectorStatus.OCCUPIED, 0)
+    offline_connectors = connector_status_counts.get(ConnectorStatus.OFFLINE, 0)
+    maintenance_connectors = connector_status_counts.get(ConnectorStatus.MAINTENANCE, 0)
 
     occupancy = 0
     if total_connectors > 0:
         occupancy = round((charging_connectors / total_connectors) * 100)
 
-    sessions = ChargingSession.objects.filter(station__owner=owner)
-    total_sessions = sessions.count()
-    total_revenue = sessions.filter(status=SessionStatus.COMPLETED).aggregate(
-        total=Sum("total_cost")
-    )["total"] or Decimal("0.00")
+    session_stats = ChargingSession.objects.filter(station__owner=owner).aggregate(
+        total_sessions=Count("id"),
+        total_revenue=Sum("total_cost", filter=Q(status=SessionStatus.COMPLETED)),
+    )
+    total_sessions = session_stats["total_sessions"]
+    total_revenue = session_stats["total_revenue"] or Decimal("0.00")
 
     avg_rating = Review.objects.filter(station__owner=owner).aggregate(
         avg=Avg("rating")
@@ -36,36 +42,46 @@ def get_dashboard_stats(owner):
         "total_stations": total_stations,
         "total_sessions": total_sessions,
         "total_revenue": str(total_revenue),
-        "active_connectors": active_connectors,
+        "active_connectors": total_connectors - offline_connectors,
         "total_connectors": total_connectors,
         "occupancy": occupancy,
         "average_rating": round(float(avg_rating), 1) if avg_rating else 0,
         "charging_connectors": charging_connectors,
-        "offline_connectors": connectors.filter(status=ConnectorStatus.OFFLINE).count(),
-        "maintenance_connectors": connectors.filter(status=ConnectorStatus.MAINTENANCE).count(),
+        "offline_connectors": offline_connectors,
+        "maintenance_connectors": maintenance_connectors,
     }
 
 
 def get_revenue_chart_data(owner, days=7):
+    from django.db.models import Sum
+    from django.db.models.functions import TruncDay
+
     from apps.charging.models import ChargingSession, SessionStatus
 
     today = timezone.now().date()
+    start = today - timezone.timedelta(days=days - 1)
+
+    rows = (
+        ChargingSession.objects.filter(
+            station__owner=owner,
+            status=SessionStatus.COMPLETED,
+            end_time__date__gte=start,
+        )
+        .annotate(day_bucket=TruncDay("end_time"))
+        .values("day_bucket")
+        .annotate(revenue=Sum("total_cost"))
+    )
+    revenue_by_date = {
+        row["day_bucket"].date(): row["revenue"] or Decimal("0.00") for row in rows
+    }
+
     data = []
     for i in range(days - 1, -1, -1):
         day = today - timezone.timedelta(days=i)
-        day_start = timezone.make_aware(timezone.datetime.combine(day, timezone.datetime.min.time()))
-        day_end = timezone.make_aware(timezone.datetime.combine(day, timezone.datetime.max.time()))
-
-        revenue = ChargingSession.objects.filter(
-            station__owner=owner,
-            status=SessionStatus.COMPLETED,
-            end_time__date=day,
-        ).aggregate(total=Sum("total_cost"))["total"] or Decimal("0.00")
-
         data.append({
             "date": day.isoformat(),
             "day": day.strftime("%A"),
-            "revenue": str(revenue),
+            "revenue": str(revenue_by_date.get(day, Decimal("0.00"))),
         })
     return data
 
@@ -73,12 +89,17 @@ def get_revenue_chart_data(owner, days=7):
 def get_charger_status_summary(owner):
     from apps.stations.models import Connector, ConnectorStatus
 
-    connectors = Connector.objects.filter(station__owner=owner)
+    status_counts = dict(
+        Connector.objects.filter(station__owner=owner)
+        .values_list("status")
+        .annotate(c=Count("id"))
+        .values_list("status", "c")
+    )
     return {
-        "available": connectors.filter(status=ConnectorStatus.AVAILABLE).count(),
-        "charging": connectors.filter(status=ConnectorStatus.OCCUPIED).count(),
-        "offline": connectors.filter(status=ConnectorStatus.OFFLINE).count(),
-        "maintenance": connectors.filter(status=ConnectorStatus.MAINTENANCE).count(),
+        "available": status_counts.get(ConnectorStatus.AVAILABLE, 0),
+        "charging": status_counts.get(ConnectorStatus.OCCUPIED, 0),
+        "offline": status_counts.get(ConnectorStatus.OFFLINE, 0),
+        "maintenance": status_counts.get(ConnectorStatus.MAINTENANCE, 0),
     }
 
 
@@ -106,72 +127,103 @@ def get_revenue_summary(owner):
 
 
 def get_revenue_by_period(owner, period="daily"):
+    from django.db.models import Sum
+    from django.db.models.functions import TruncDay, TruncMonth, TruncWeek
+
     from apps.charging.models import ChargingSession, SessionStatus
 
     today = timezone.now().date()
-    data = []
+    sessions = ChargingSession.objects.filter(
+        station__owner=owner, status=SessionStatus.COMPLETED
+    )
 
     if period == "daily":
-        for i in range(29, -1, -1):
-            day = today - timezone.timedelta(days=i)
-            revenue = ChargingSession.objects.filter(
-                station__owner=owner,
-                status=SessionStatus.COMPLETED,
-                end_time__date=day,
-            ).aggregate(total=Sum("total_cost"))["total"] or Decimal("0.00")
-            data.append({"date": day.isoformat(), "revenue": str(revenue)})
+        start = today - timezone.timedelta(days=29)
+        rows = (
+            sessions.filter(end_time__date__gte=start)
+            .annotate(bucket=TruncDay("end_time"))
+            .values("bucket")
+            .annotate(revenue=Sum("total_cost"))
+        )
+        revenue_by_date = {
+            row["bucket"].date(): row["revenue"] or Decimal("0.00") for row in rows
+        }
+        return [
+            {
+                "date": (today - timezone.timedelta(days=i)).isoformat(),
+                "revenue": str(revenue_by_date.get(today - timezone.timedelta(days=i), Decimal("0.00"))),
+            }
+            for i in range(29, -1, -1)
+        ]
 
-    elif period == "weekly":
+    if period == "weekly":
+        start = today - timezone.timedelta(weeks=11)
+        rows = (
+            sessions.filter(end_time__date__gte=start)
+            .annotate(bucket=TruncWeek("end_time"))
+            .values("bucket")
+            .annotate(revenue=Sum("total_cost"))
+        )
+        revenue_by_week = {row["bucket"].date(): row["revenue"] or Decimal("0.00") for row in rows}
+        data = []
         for i in range(11, -1, -1):
             week_start = today - timezone.timedelta(weeks=i)
+            # Align to Monday, matching TruncWeek semantics.
+            week_start -= timezone.timedelta(days=week_start.weekday())
             week_end = week_start + timezone.timedelta(days=6)
-            revenue = ChargingSession.objects.filter(
-                station__owner=owner,
-                status=SessionStatus.COMPLETED,
-                end_time__date__gte=week_start,
-                end_time__date__lte=week_end,
-            ).aggregate(total=Sum("total_cost"))["total"] or Decimal("0.00")
             data.append({
                 "period": f"{week_start.isoformat()} to {week_end.isoformat()}",
-                "revenue": str(revenue),
+                "revenue": str(revenue_by_week.get(week_start, Decimal("0.00"))),
             })
+        return data
 
-    elif period == "monthly":
+    if period == "monthly":
         from dateutil.relativedelta import relativedelta
+
         current = today.replace(day=1)
+        start = current - relativedelta(months=11)
+        rows = (
+            sessions.filter(end_time__date__gte=start)
+            .annotate(bucket=TruncMonth("end_time"))
+            .values("bucket")
+            .annotate(revenue=Sum("total_cost"))
+        )
+        revenue_by_month = {row["bucket"].date(): row["revenue"] or Decimal("0.00") for row in rows}
+        data = []
         for i in range(11, -1, -1):
             month_start = current - relativedelta(months=i)
-            if month_start.month == 12:
-                month_end = month_start.replace(year=month_start.year + 1, month=1) - timezone.timedelta(days=1)
-            else:
-                month_end = month_start.replace(month=month_start.month + 1) - timezone.timedelta(days=1)
-            revenue = ChargingSession.objects.filter(
-                station__owner=owner,
-                status=SessionStatus.COMPLETED,
-                end_time__date__gte=month_start,
-                end_time__date__lte=month_end,
-            ).aggregate(total=Sum("total_cost"))["total"] or Decimal("0.00")
-            data.append({"date": month_start.isoformat(), "revenue": str(revenue)})
+            data.append({
+                "date": month_start.isoformat(),
+                "revenue": str(revenue_by_month.get(month_start, Decimal("0.00"))),
+            })
+        return data
 
-    return data
+    return []
 
 
 def get_revenue_by_station(owner):
+    from django.db.models import Sum
+
     from apps.charging.models import ChargingSession, SessionStatus
     from apps.stations.models import Station
 
-    stations = Station.objects.filter(owner=owner)
-    data = []
-    for station in stations:
-        revenue = ChargingSession.objects.filter(
-            station=station, status=SessionStatus.COMPLETED
-        ).aggregate(total=Sum("total_cost"))["total"] or Decimal("0.00")
-        data.append({
+    revenue_rows = (
+        ChargingSession.objects.filter(
+            station__owner=owner, status=SessionStatus.COMPLETED
+        )
+        .values("station_id", "station__name")
+        .annotate(revenue=Sum("total_cost"))
+    )
+    revenue_by_station = {row["station_id"]: row["revenue"] or Decimal("0.00") for row in revenue_rows}
+
+    return [
+        {
             "station_id": station.id,
             "station_name": station.name,
-            "revenue": str(revenue),
-        })
-    return data
+            "revenue": str(revenue_by_station.get(station.id, Decimal("0.00"))),
+        }
+        for station in Station.objects.filter(owner=owner).order_by("name")
+    ]
 
 
 def get_payout_balance(owner):
@@ -201,10 +253,10 @@ def get_payout_balance(owner):
 
 
 def generate_report(owner, report_type, start_date=None, end_date=None):
-    from apps.charging.models import ChargingSession, SessionStatus
-    from apps.stations.models import Station
+    from django.db.models import Sum
 
-    stations = Station.objects.filter(owner=owner)
+    from apps.charging.models import ChargingSession, SessionStatus
+
     sessions = ChargingSession.objects.filter(station__owner=owner, status=SessionStatus.COMPLETED)
 
     if start_date:
@@ -212,34 +264,52 @@ def generate_report(owner, report_type, start_date=None, end_date=None):
     if end_date:
         sessions = sessions.filter(end_time__date__lte=end_date)
 
+    totals = sessions.aggregate(
+        total_sessions=Count("id"),
+        total_energy=Sum("energy_delivered_kwh"),
+        total_revenue=Sum("total_cost"),
+    )
+
     base = {
         "report_type": report_type,
         "generated_at": timezone.now().isoformat(),
-        "total_sessions": sessions.count(),
-        "total_energy_kwh": str(sessions.aggregate(total=Sum("energy_delivered_kwh"))["total"] or Decimal("0")),
-        "total_revenue": str(sessions.aggregate(total=Sum("total_cost"))["total"] or Decimal("0")),
+        "total_sessions": totals["total_sessions"],
+        "total_energy_kwh": str(totals["total_energy"] or Decimal("0")),
+        "total_revenue": str(totals["total_revenue"] or Decimal("0")),
     }
 
     if report_type == "revenue":
-        base["by_station"] = []
-        for station in stations:
-            st = sessions.filter(station=station)
-            base["by_station"].append({
-                "station_id": station.id,
-                "station_name": station.name,
-                "sessions": st.count(),
-                "revenue": str(st.aggregate(total=Sum("total_cost"))["total"] or Decimal("0")),
-            })
+        revenue_rows = (
+            sessions.values("station_id", "station__name")
+            .annotate(
+                station_sessions=Count("id"),
+                station_revenue=Sum("total_cost"),
+            )
+        )
+        base["by_station"] = [
+            {
+                "station_id": row["station_id"],
+                "station_name": row["station__name"],
+                "sessions": row["station_sessions"],
+                "revenue": str(row["station_revenue"] or Decimal("0")),
+            }
+            for row in revenue_rows
+        ]
 
     elif report_type == "utilization":
         from apps.stations.models import Connector, ConnectorStatus
-        connectors = Connector.objects.filter(station__owner=owner)
-        base["total_connectors"] = connectors.count()
+        status_counts = dict(
+            Connector.objects.filter(station__owner=owner)
+            .values_list("status")
+            .annotate(c=Count("id"))
+            .values_list("status", "c")
+        )
+        base["total_connectors"] = sum(status_counts.values())
         base["by_status"] = {
-            "available": connectors.filter(status=ConnectorStatus.AVAILABLE).count(),
-            "occupied": connectors.filter(status=ConnectorStatus.OCCUPIED).count(),
-            "offline": connectors.filter(status=ConnectorStatus.OFFLINE).count(),
-            "maintenance": connectors.filter(status=ConnectorStatus.MAINTENANCE).count(),
+            "available": status_counts.get(ConnectorStatus.AVAILABLE, 0),
+            "occupied": status_counts.get(ConnectorStatus.OCCUPIED, 0),
+            "offline": status_counts.get(ConnectorStatus.OFFLINE, 0),
+            "maintenance": status_counts.get(ConnectorStatus.MAINTENANCE, 0),
         }
 
     elif report_type == "maintenance":

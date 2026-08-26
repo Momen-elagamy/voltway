@@ -1,10 +1,31 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { getDashboard, getRevenueChart, getChargerStatusSummary } from '../../api/owner';
-import { LoadingState, PageHeader, StatCard } from '../../components/ui';
+import { LoadingState, ErrorState, StatCard } from '../../components/ui';
+import { Reveal, CountUp } from '../../lib/motion';
+import { EASE } from '../../lib/motionPresets';
+import { motion } from 'framer-motion';
+import { useAuth } from '../../contexts/AuthContext';
 import { IconRevenue, IconZap, IconReview } from '../../components/icons';
 
+const STATUS_ROWS = [
+  { key: 'available', label: 'Available', color: 'var(--vw-primary)' },
+  { key: 'charging', label: 'Charging', color: 'var(--vw-warning)' },
+  { key: 'offline', label: 'Offline', color: '#9a9ea6' },
+  { key: 'maintenance', label: 'Maintenance', color: 'var(--vw-danger)' },
+];
+
 export default function OwnerDashboardPage() {
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { user } = useAuth();
+  const firstName = user?.first_name || user?.email?.split('@')[0] || 'Owner';
+
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    isError: statsError,
+    refetch: refetchStats,
+  } = useQuery({
     queryKey: ['owner', 'dashboard'],
     queryFn: () => getDashboard().then((r) => r.data),
   });
@@ -19,82 +40,154 @@ export default function OwnerDashboardPage() {
     queryFn: () => getChargerStatusSummary().then((r) => r.data),
   });
 
+  if (statsError) {
+    return (
+      <div className="vw-page-container">
+        <ErrorState message="Couldn't load your dashboard." onRetry={() => refetchStats()} />
+      </div>
+    );
+  }
+
   if (statsLoading) return <LoadingState />;
+
+  const chartData = (chart || []).map((point) => ({
+    name: point.day?.slice(0, 3) || point.date?.slice(5),
+    revenue: Number(point.revenue),
+  }));
+
+  const chargerTotal = chargerStatus
+    ? STATUS_ROWS.reduce((sum, row) => sum + Number(chargerStatus[row.key] || 0), 0)
+    : 0;
 
   return (
     <div className="vw-page-container">
-      <PageHeader
-        title="Owner Dashboard"
-        subtitle="Track station revenue, charger availability, occupancy, and guest feedback at a glance."
-      />
+      <Reveal>
+        <section className="vw-dashboard-hero">
+          <div className="vw-dashboard-hero-copy">
+            <p className="vw-dashboard-eyebrow">Owner workspace</p>
+            <h1>Welcome back, {firstName}</h1>
+            <p>
+              Lifetime revenue of{' '}
+              <strong>${Number(stats?.total_revenue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>{' '}
+              across {stats?.total_connectors || 0} chargers.
+            </p>
+          </div>
+
+          <div className="vw-dashboard-actions">
+            <Link to="/owner/stations" className="vw-btn vw-btn-primary">My Stations</Link>
+            <Link to="/owner/reports" className="vw-btn vw-btn-ghost">Reports</Link>
+            <Link to="/owner/pricing" className="vw-btn vw-btn-ghost">Pricing</Link>
+          </div>
+        </section>
+      </Reveal>
 
       <div className="vw-stats-grid">
         <StatCard
           label="Revenue"
+          countUp
           value={`$${Number(stats?.total_revenue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
           icon={<IconRevenue size={18} />}
         />
-        <StatCard label="Sessions" value={stats?.total_sessions || 0} icon={<IconZap size={18} />} />
+        <StatCard label="Sessions" countUp value={stats?.total_sessions || 0} icon={<IconZap size={18} />} />
         <StatCard
           label="Active Chargers"
           value={`${stats?.active_connectors || 0} / ${stats?.total_connectors || 0}`}
           icon={<IconZap size={18} />}
         />
-        <StatCard label="Occupancy" value={`${stats?.occupancy || 0}%`} />
+        <StatCard
+          label="Occupancy"
+          value={<CountUp suffix="%" value={stats?.occupancy || 0} />}
+        />
         <StatCard
           label="Average Rating"
-          value={stats?.average_rating > 0 ? stats.average_rating : '-'}
+          countUp
+          decimals={2}
+          value={stats?.average_rating > 0 ? String(stats.average_rating) : '-'}
           icon={<IconReview size={18} />}
         />
       </div>
 
       <div className="vw-two-column-grid">
-        <div className="vw-card">
+        <Reveal className="vw-card">
           <div className="vw-card-header">
             <h3 className="vw-card-title">Revenue (7 days)</h3>
           </div>
           <div className="vw-card-body">
             {chartLoading ? (
               <LoadingState />
-            ) : chart?.length > 0 ? (
-              <div className="vw-chart">
-                {chart.map((point, i) => {
-                  const maxRev = Math.max(...chart.map((c) => Number(c.revenue)));
-                  const height = maxRev > 0 ? (Number(point.revenue) / maxRev) * 180 : 0;
-                  return (
-                    <div key={i} className="vw-chart-bar-wrap">
-                      <div className="vw-chart-value">${Number(point.revenue).toFixed(0)}</div>
-                      <div className="vw-chart-bar" style={{ height: Math.max(height, 4) }} />
-                      <div className="vw-chart-label">
-                        {point.day?.slice(0, 3) || point.date?.slice(5)}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+            ) : chartData.length > 0 && chartData.some((d) => d.revenue > 0) ? (
+              <ResponsiveContainer width="100%" height={240}>
+                <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+                  <defs>
+                    <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--vw-primary)" stopOpacity={0.24} />
+                      <stop offset="100%" stopColor="var(--vw-primary)" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--vw-border)" vertical={false} />
+                  <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'var(--vw-muted)' }} />
+                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'var(--vw-muted)' }} />
+                  <Tooltip
+                    formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Revenue']}
+                    contentStyle={{ borderRadius: 10, border: '1px solid var(--vw-border)', boxShadow: 'var(--vw-shadow-sm)' }}
+                  />
+                  <Area type="monotone" dataKey="revenue" stroke="var(--vw-primary)" strokeWidth={2} fill="url(#revenueGradient)" />
+                </AreaChart>
+              </ResponsiveContainer>
             ) : (
               <div className="vw-empty-state">No revenue data yet</div>
             )}
           </div>
-        </div>
+        </Reveal>
 
-        <div className="vw-card">
+        <Reveal className="vw-card" delay={0.08}>
           <div className="vw-card-header">
             <h3 className="vw-card-title">Charger Status</h3>
           </div>
           <div className="vw-card-body">
             {chargerStatus ? (
-              <div className="vw-status-list">
-                <StatusRow label="Available" count={chargerStatus.available} color="var(--vw-primary)" />
-                <StatusRow label="Charging" count={chargerStatus.charging} color="var(--vw-warning)" />
-                <StatusRow label="Offline" count={chargerStatus.offline} color="#999" />
-                <StatusRow label="Maintenance" count={chargerStatus.maintenance} color="var(--vw-danger)" />
-              </div>
+              <>
+                {chargerTotal > 0 && (
+                  <div className="vw-charger-bar" aria-hidden="true">
+                    {STATUS_ROWS.map((row) => {
+                      const count = Number(chargerStatus[row.key] || 0);
+                      if (!count) return null;
+                      return (
+                        <motion.span
+                          key={row.key}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: 0.5, ease: EASE }}
+                          style={{
+                            flexGrow: count,
+                            background: row.color,
+                            transformOrigin: 'left',
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+                <div className="vw-status-list">
+                  {STATUS_ROWS.map((row) => (
+                    <StatusRow
+                      key={row.key}
+                      label={row.label}
+                      color={row.color}
+                      count={
+                        <CountUp
+                          value={Number(chargerStatus[row.key] || 0)}
+                        />
+                      }
+                    />
+                  ))}
+                </div>
+              </>
             ) : (
               <div className="vw-empty-state">No chargers</div>
             )}
           </div>
-        </div>
+        </Reveal>
       </div>
     </div>
   );

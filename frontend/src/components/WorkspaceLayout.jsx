@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { getNavSectionsForRole, getRoleLabel } from '../navigation/roleNavigation';
+import NotificationBell from './NotificationBell';
 import { IconChevronLeft, IconChevronRight, IconClose, IconLogout, IconMenu } from './icons';
 
 export default function WorkspaceLayout({ role }) {
@@ -11,6 +12,22 @@ export default function WorkspaceLayout({ role }) {
   const location = useLocation();
   const navSections = useMemo(() => getNavSectionsForRole(role), [role]);
   const roleLabel = getRoleLabel(role);
+  const profilePath = role === 'admin' ? '/admin/profile' : '/profile';
+
+  // Lock scroll and support Escape while the mobile drawer is open.
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileNavOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileNavOpen]);
 
   const currentLabel = useMemo(() => {
     const matchingItems = navSections
@@ -29,7 +46,12 @@ export default function WorkspaceLayout({ role }) {
     <div className={layoutClass}>
       {mobileNavOpen && <button className="vw-mobile-backdrop vw-workspace-backdrop" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
 
-      <aside className={`vw-sidebar ${collapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`}>
+      <aside
+        className={`vw-sidebar ${collapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${roleLabel} navigation`}
+      >
         <div className="vw-sidebar-header">
           <span className="vw-sidebar-brand">VoltWay</span>
           <button className="vw-sidebar-mobile-close" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation">
@@ -62,7 +84,7 @@ export default function WorkspaceLayout({ role }) {
         </div>
 
         <div className="vw-sidebar-footer">
-          <div className="vw-sidebar-user">
+          <Link to={profilePath} className="vw-sidebar-user" title="Open profile">
             <div className="vw-sidebar-user-avatar">
               {(user?.first_name?.[0] || user?.email?.[0] || roleLabel[0] || 'U').toUpperCase()}
             </div>
@@ -70,7 +92,7 @@ export default function WorkspaceLayout({ role }) {
               <div className="vw-sidebar-user-name">{user?.first_name || roleLabel}</div>
               <div className="vw-sidebar-user-email">{user?.email}</div>
             </div>
-          </div>
+          </Link>
           <button className="vw-sidebar-link" onClick={() => { setMobileNavOpen(false); logout(); }} title="Sign out">
             <IconLogout size={18} />
             <span>Sign out</span>
@@ -87,6 +109,7 @@ export default function WorkspaceLayout({ role }) {
             <h2 className="vw-topbar-title">{currentLabel}</h2>
           </div>
           <div className="vw-topbar-right">
+            <NotificationBell />
             <span className="vw-topbar-role">{roleLabel}</span>
           </div>
         </header>

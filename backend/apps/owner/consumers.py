@@ -93,6 +93,14 @@ class LiveOperationsConsumer(AsyncJsonWebsocketConsumer):
             "driver_email": event.get("driver_email"),
         })
 
+    async def booking_updated(self, event):
+        await self.send_json({
+            "type": "booking.updated",
+            "booking_id": event["booking_id"],
+            "station_id": event["station_id"],
+            "status": event.get("status"),
+        })
+
     @database_sync_to_async
     def _get_owner_station_ids(self):
         from apps.stations.models import Station

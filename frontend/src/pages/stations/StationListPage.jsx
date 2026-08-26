@@ -1,18 +1,20 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { getStations } from '../../api/stations';
+﻿import { useState } from 'react';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { getFavoriteStations, getStations, getStationCities } from '../../api/stations';
 import StationCard from '../../components/StationCard';
-import { LoadingState, EmptyState, Badge, PageHeader } from '../../components/ui';
-import { IconSearch, IconFilter } from '../../components/icons';
-
-const CITY_OPTIONS = ['', 'New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'San Francisco', 'Seattle', 'Denver'];
+import SelectMenu from '../../components/SelectMenu';
+import { SkeletonList, EmptyState, ErrorState, PageHeader } from '../../components/ui';
+import { IconHeart, IconSearch, IconFilter } from '../../components/icons';
+import { useDebouncedValue } from '../../hooks/useDebounce';
 
 export default function StationListPage() {
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const search = useDebouncedValue(searchInput, 350);
   const [city, setCity] = useState('');
   const [status, setStatus] = useState('');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['stations', { search, city, status }],
     queryFn: () => {
       const params = {};
@@ -21,75 +23,143 @@ export default function StationListPage() {
       if (status) params.status = status;
       return getStations(params).then((r) => r.data);
     },
+    placeholderData: keepPreviousData,
+    enabled: !favoritesOnly,
   });
 
-  const stations = data?.results || [];
+  const { data: favoritesData, isLoading: favoritesLoading, isError: favoritesError } = useQuery({
+    queryKey: ['favorite-stations'],
+    queryFn: () => getFavoriteStations().then((r) => r.data),
+    enabled: favoritesOnly,
+  });
+
+  const { data: citiesData } = useQuery({
+    queryKey: ['station-cities'],
+    queryFn: () => getStationCities().then((r) => r.data),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const cityOptions = [
+    { value: '', label: 'All cities' },
+    ...(citiesData || []).map((row) => ({
+      value: row.city,
+      label: row.city,
+      hint: `${row.station_count} station${row.station_count === 1 ? '' : 's'}`,
+    })),
+  ];
+
+  const statusOptions = [
+    { value: '', label: 'All statuses' },
+    { value: 'active', label: 'Active' },
+    { value: 'inactive', label: 'Inactive' },
+    { value: 'maintenance', label: 'Maintenance' },
+  ];
+
+  const stations = favoritesOnly ? (favoritesData || []) : (data?.results || []);
+  const loading = favoritesOnly ? favoritesLoading : isLoading;
+  const isErrorShown = favoritesOnly ? favoritesError : isError;
+  const hasFilters = Boolean(search || city || status || favoritesOnly);
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container vw-stations-page">
       <PageHeader
         title="Charging Stations"
         subtitle="Find reliable charging locations by name, city, and operating status."
-        actions={
-          <Badge variant="primary">{data?.count ?? 0} found</Badge>
-        }
+        actions={<span className="vw-hero-count">{data?.count ?? 0} stations</span>}
       />
 
       <div className="vw-card vw-filter-card">
         <div className="vw-card-body">
           <div className="vw-filter-grid">
             <div className="vw-form-group">
+              <label className="vw-label" htmlFor="station-search">Search</label>
               <div className="vw-input-wrapper">
                 <IconSearch size={16} className="vw-search-icon" />
                 <input
+                  id="station-search"
                   type="text"
                   className="vw-input vw-input-with-icon"
                   placeholder="Search stations..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
                 />
               </div>
             </div>
             <div className="vw-form-group">
-              <select
-                className="vw-select"
+              <span className="vw-label">City</span>
+              <SelectMenu
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
-              >
-                <option value="">All cities</option>
-                {CITY_OPTIONS.filter(Boolean).map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+                onChange={setCity}
+                options={cityOptions}
+                placeholder="All cities"
+              />
             </div>
             <div className="vw-form-group">
-              <select
-                className="vw-select"
+              <span className="vw-label">Status</span>
+              <SelectMenu
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
-                <option value="">All statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="maintenance">Maintenance</option>
-              </select>
+                onChange={setStatus}
+                options={statusOptions}
+                placeholder="All statuses"
+              />
             </div>
             <button
+              type="button"
+              className={`vw-btn ${favoritesOnly ? 'vw-btn-primary' : 'vw-btn-ghost'}`}
+              onClick={() => setFavoritesOnly((v) => !v)}
+              aria-pressed={favoritesOnly}
+            >
+              <IconHeart size={15} /> {favoritesOnly ? 'Showing favorites' : 'Favorites'}
+            </button>
+            <button
               className="vw-btn vw-btn-ghost"
-              onClick={() => { setSearch(''); setCity(''); setStatus(''); }}
+              onClick={() => { setSearchInput(''); setCity(''); setStatus(''); setFavoritesOnly(false); }}
+              disabled={!hasFilters}
             >
               Reset
             </button>
           </div>
+
+          {hasFilters && (
+            <div className="vw-chip-row">
+              {search && (
+                <span className="vw-chip">
+                  &ldquo;{search}&rdquo;
+                  <button type="button" onClick={() => setSearchInput('')} aria-label="Clear search">&#10005;</button>
+                </span>
+              )}
+              {city && (
+                <span className="vw-chip">
+                  {city}
+                  <button type="button" onClick={() => setCity('')} aria-label="Clear city">&#10005;</button>
+                </span>
+              )}
+              {status && (
+                <span className="vw-chip">
+                  {status}
+                  <button type="button" onClick={() => setStatus('')} aria-label="Clear status">&#10005;</button>
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
-      {isLoading ? (
-        <LoadingState />
+      {isErrorShown ? (
+        <ErrorState message="Couldn't load stations. Check your connection and try again." onRetry={() => refetch()} />
+      ) : loading ? (
+        <SkeletonList rows={4} card />
       ) : stations.length === 0 ? (
         <EmptyState
-          title="No stations match your filters."
-          icon={<IconFilter />}
+          title={favoritesOnly ? 'No favorites yet.' : 'No stations match your filters.'}
+          description={
+            favoritesOnly
+              ? 'Tap the heart on any station to save it here for quick access.'
+              : hasFilters
+                ? 'Try adjusting or resetting the filters above.'
+                : 'Check back soon - new charging locations are added regularly.'
+          }
+          icon={favoritesOnly ? <IconHeart /> : <IconFilter />}
         />
       ) : (
         <div className="vw-auto-grid">

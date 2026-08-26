@@ -56,6 +56,18 @@ class PricingRule(models.Model):
             models.Index(fields=["station", "is_active"]),
             models.Index(fields=["pricing_type"]),
         ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(valid_from__isnull=True)
+                | models.Q(valid_to__isnull=True)
+                | models.Q(valid_to__gt=models.F("valid_from")),
+                name="pricing_rule_valid_range",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(price_per_kwh__gte=0),
+                name="pricing_rule_price_non_negative",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.name} - ${self.price_per_kwh}/kWh ({self.pricing_type})"

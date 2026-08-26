@@ -1,22 +1,50 @@
+﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getOwnerStaff, addStaff, removeStaff } from '../../api/owner';
+import { getOwnerStaff, addStaff, removeStaff, getOwnerStations } from '../../api/owner';
 import { LoadingState, EmptyState } from '../../components/ui';
 import { IconStaff, IconPlus, IconTrash } from '../../components/icons';
-import { useState } from 'react';
+
+const ROLE_OPTIONS = ['Operator', 'Technician', 'Manager'];
+
+const AVATAR_COLORS = ['#0f7b4b', '#2563eb', '#b45309', '#7c3aed', '#be185d', '#0e7490'];
+
+function avatarColor(email) {
+  let hash = 0;
+  for (let i = 0; i < (email || '').length; i += 1) hash = (hash * 31 + email.charCodeAt(i)) % 997;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
+function staffInitials(s) {
+  const name = s.user_name || s.user_email || '?';
+  const parts = name.trim().split(/[\s@.]+/).filter(Boolean);
+  return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || '?';
+}
 
 export default function OwnerStaffPage() {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ station: '', user: '', role: '' });
+  const [form, setForm] = useState({ station: '', user_email: '', role: 'Operator' });
 
   const { data, isLoading } = useQuery({
     queryKey: ['owner', 'staff'],
     queryFn: () => getOwnerStaff().then((r) => r.data),
   });
 
+  const { data: stationsData } = useQuery({
+    queryKey: ['owner', 'stations'],
+    queryFn: () => getOwnerStations().then((r) => r.data),
+  });
+
+  const stations = stationsData?.results || [];
+  const staff = data?.results || [];
+
   const addMutation = useMutation({
     mutationFn: addStaff,
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['owner', 'staff'] }); setShowForm(false); setForm({ station: '', user: '', role: '' }); },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['owner', 'staff'] });
+      setShowForm(false);
+      setForm({ station: '', user_email: '', role: 'Operator' });
+    },
   });
 
   const removeMutation = useMutation({
@@ -24,62 +52,142 @@ export default function OwnerStaffPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['owner', 'staff'] }),
   });
 
-  const staff = data?.results || [];
-
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
         <div className="vw-page-header-row">
-          <h1 className="vw-page-title"><IconStaff size={20} /> Staff</h1>
-          <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => setShowForm(!showForm)}>
-            {showForm ? 'Cancel' : <><IconPlus size={14} /> Add Staff</>}
-          </button>
+          <h1 className="vw-page-title">
+            <IconStaff size={20} /> Staff
+            <span className="vw-map-count">{staff.length}</span>
+          </h1>
         </div>
       </div>
 
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+        <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => setShowForm(!showForm)}>
+          {showForm ? 'Cancel' : <><IconPlus size={14} /> Add Staff</>}
+        </button>
+      </div>
+
       {showForm && (
-        <div className="vw-card" style={{ marginBottom: 24 }}>
-          <div className="vw-card-body">
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 16, alignItems: 'end' }}>
-              <div>
-                <label className="vw-label">Station ID</label>
-                <input type="number" className="vw-input" value={form.station} onChange={(e) => setForm({ ...form, station: e.target.value })} />
-              </div>
-              <div>
-                <label className="vw-label">User ID</label>
-                <input type="number" className="vw-input" value={form.user} onChange={(e) => setForm({ ...form, user: e.target.value })} />
-              </div>
-              <div>
-                <label className="vw-label">Role</label>
-                <input className="vw-input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} placeholder="e.g. Operator" />
-              </div>
-              <div>
-                <button className="vw-btn vw-btn-primary" style={{ width: '100%' }} onClick={() => addMutation.mutate({ ...form, station: parseInt(form.station), user: parseInt(form.user) })} disabled={addMutation.isPending}>Add</button>
-              </div>
+        <div className="vw-card vw-staff-form-card">
+          <div className="vw-card-body vw-staff-form-grid">
+            <div className="vw-form-group">
+              <label className="vw-label">Station *</label>
+              <select
+                className="vw-input"
+                value={form.station}
+                onChange={(e) => setForm({ ...form, station: e.target.value })}
+              >
+                <option value="">Select station</option>
+                {stations.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="vw-form-group vw-staff-user-field">
+              <label className="vw-label">Staff member email *</label>
+              <input
+                type="email"
+                className="vw-input"
+                value={form.user_email}
+                onChange={(e) => setForm({ ...form, user_email: e.target.value })}
+                placeholder="staff@example.com"
+              />
+            </div>
+
+            <div className="vw-form-group">
+              <label className="vw-label">Role</label>
+              <input
+                className="vw-input"
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+                placeholder="e.g. Operator"
+              />
+            </div>
+            <div className="vw-form-group">
+              <label className="vw-label">&nbsp;</label>
+              <button
+                className="vw-btn vw-btn-primary"
+                style={{ width: '100%' }}
+                onClick={() => addMutation.mutate({ ...form, station: parseInt(form.station) })}
+                disabled={!form.station || !form.user_email.trim() || !form.role.trim() || addMutation.isPending}
+              >
+                {addMutation.isPending ? 'Adding…' : 'Add'}
+              </button>
             </div>
           </div>
+
+          <div className="vw-staff-role-hints">
+            Quick pick:
+            {ROLE_OPTIONS.map((r) => (
+              <button key={r} type="button" className={`vw-issue-chip${form.role === r ? ' is-active' : ''}`} onClick={() => setForm({ ...form, role: r })}>
+                {r}
+              </button>
+            ))}
+            — or type any custom role above.
+          </div>
+
+          {addMutation.isError && (
+            <div className="vw-alert vw-alert-danger" style={{ margin: '0 1.2rem 1rem' }}>
+              {addMutation.error?.response?.data?.detail || 'Failed to add staff member.'}
+            </div>
+          )}
         </div>
       )}
 
       {isLoading ? <LoadingState /> : staff.length === 0 ? (
         <div className="vw-card">
-          <EmptyState title="No staff members yet" />
+          <EmptyState title="No staff members yet" description="Add your first team member to get started." />
         </div>
       ) : (
-        <div className="vw-stations-grid">
-          {staff.map((s) => (
-            <div key={s.id} className="vw-card">
-              <div className="vw-card-body">
-                <h6 className="vw-card-title" style={{ marginBottom: 4 }}>{s.user_name}</h6>
-                <div style={{ color: 'var(--vw-primary)', fontSize: '0.85rem', marginBottom: 8 }}>{s.role}</div>
-                <div style={{ color: 'var(--vw-text-muted)', fontSize: '0.85rem', marginBottom: 4 }}>{s.user_email}</div>
-                <div style={{ color: 'var(--vw-text-muted)', fontSize: '0.85rem', marginBottom: 12 }}>Station: {s.station_name}</div>
-                <button className="vw-btn vw-btn-outline vw-btn-sm vw-btn-danger" onClick={() => removeMutation.mutate(s.id)}>
-                  <IconTrash size={14} /> Remove
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="vw-table-wrap">
+          <table className="vw-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Station</th>
+                <th>Role</th>
+                <th>Joined</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {staff.map((s) => (
+                <tr key={s.id}>
+                  <td data-label="Member">
+                    <div className="vw-user-cell">
+                      <span className="vw-user-avatar" style={{ background: avatarColor(s.user_email) }}>
+                        {staffInitials(s)}
+                      </span>
+                      <div className="vw-user-cell-text">
+                        <strong>{s.user_name || s.user_email}</strong>
+                        <small>{s.user_email}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="Station">{s.station_name}</td>
+                  <td data-label="Role">
+                    <span className="vw-role-chip is-customer">{s.role}</span>
+                  </td>
+                  <td data-label="Joined" className="vw-text-muted">
+                    {new Date(s.joined_at).toLocaleDateString()}
+                  </td>
+                  <td data-label="">
+                    <button
+                      className="vw-action-circle is-danger"
+                      onClick={() => removeMutation.mutate(s.id)}
+                      disabled={removeMutation.isPending}
+                      title={`Remove ${s.user_name || s.user_email}`}
+                    >
+                      <IconTrash size={15} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

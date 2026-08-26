@@ -17,7 +17,11 @@ class OwnerPricingViewSet(ModelViewSet):
         ).select_related("station")
 
     def perform_create(self, serializer):
-        station_id = self.request.data.get("station")
+        from django.http import Http404
+
         from apps.stations.models import Station
-        station = Station.objects.get(id=station_id, owner=self.request.user)
+        try:
+            station = Station.objects.get(id=self.request.data.get("station"), owner=self.request.user)
+        except (Station.DoesNotExist, TypeError, ValueError):
+            raise Http404("Station not found or does not belong to you.")
         serializer.save(station=station)

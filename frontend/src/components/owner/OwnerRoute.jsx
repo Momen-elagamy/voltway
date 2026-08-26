@@ -1,22 +1,20 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getHomePathForRole } from '../../navigation/roleNavigation';
+import { LoadingState } from '../ui';
 
 export default function OwnerRoute({ children }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '60vh' }}>
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    );
+    return <LoadingState />;
   }
 
   if (!user) {
-    return <Navigate to="/owner/login" replace />;
+    // Same canonical /login entry point as every other role; the intended
+    // destination is preserved so /login can return the owner here.
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (user.role !== 'station_owner') {

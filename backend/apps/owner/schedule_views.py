@@ -18,9 +18,13 @@ class OwnerScheduleViewSet(ModelViewSet):
         ).select_related("station")
 
     def perform_create(self, serializer):
-        station_id = self.request.data.get("station")
+        from django.http import Http404
+
         from apps.stations.models import Station
-        station = Station.objects.get(id=station_id, owner=self.request.user)
+        try:
+            station = Station.objects.get(id=self.request.data.get("station"), owner=self.request.user)
+        except (Station.DoesNotExist, TypeError, ValueError):
+            raise Http404("Station not found or does not belong to you.")
         serializer.save(station=station)
 
     @action(detail=False, methods=["post"], url_path="bulk")
@@ -34,8 +38,13 @@ class OwnerScheduleViewSet(ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        from django.http import Http404
+
         from apps.stations.models import Station
-        station = Station.objects.get(id=station_id, owner=request.user)
+        try:
+            station = Station.objects.get(id=station_id, owner=request.user)
+        except (Station.DoesNotExist, TypeError, ValueError):
+            raise Http404("Station not found or does not belong to you.")
 
         created = []
         for entry in schedule_data:

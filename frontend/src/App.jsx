@@ -1,3 +1,4 @@
+﻿import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './contexts/AuthContext';
@@ -6,71 +7,97 @@ import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import OwnerRoute from './components/owner/OwnerRoute';
 import OwnerLayout from './components/owner/OwnerLayout';
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
-import DriverRegisterPage from './pages/auth/DriverRegisterPage';
-import PublicOwnerRegisterPage from './pages/auth/OwnerRegisterPage';
-import DashboardPage from './pages/DashboardPage';
-import StationListPage from './pages/stations/StationListPage';
-import StationDetailPage from './pages/stations/StationDetailPage';
-import StationMapPage from './pages/stations/StationMapPage';
-import VehicleListPage from './pages/vehicles/VehicleListPage';
-import VehicleFormPage from './pages/vehicles/VehicleFormPage';
-import BookingListPage from './pages/bookings/BookingListPage';
-import SessionListPage from './pages/sessions/SessionListPage';
-import ProfilePage from './pages/ProfilePage';
-import PaymentListPage from './pages/payments/PaymentListPage';
-import NotificationListPage from './pages/notifications/NotificationListPage';
-import ReviewListPage from './pages/reviews/ReviewListPage';
-import SupportPage from './pages/support/SupportPage';
+import ErrorBoundary from './components/ErrorBoundary';
+import OfflineBanner from './components/OfflineBanner';
+import { ToastProvider } from './components/Toast';
+import { LoadingState } from './components/ui';
 
-import OwnerDashboardPage from './pages/owner/OwnerDashboardPage';
-import OwnerStationsPage from './pages/owner/OwnerStationsPage';
-import OwnerStationFormPage from './pages/owner/OwnerStationFormPage';
-import OwnerStationDetailPage from './pages/owner/OwnerStationDetailPage';
-import OwnerChargersPage from './pages/owner/OwnerChargersPage';
-import OwnerLivePage from './pages/owner/OwnerLivePage';
-import OwnerBookingsPage from './pages/owner/OwnerBookingsPage';
-import OwnerSessionsPage from './pages/owner/OwnerSessionsPage';
-import OwnerPricingPage from './pages/owner/OwnerPricingPage';
-import OwnerSchedulePage from './pages/owner/OwnerSchedulePage';
-import OwnerRevenuePage from './pages/owner/OwnerRevenuePage';
-import OwnerPayoutsPage from './pages/owner/OwnerPayoutsPage';
-import OwnerMaintenancePage from './pages/owner/OwnerMaintenancePage';
-import OwnerStaffPage from './pages/owner/OwnerStaffPage';
-import OwnerReviewsPage from './pages/owner/OwnerReviewsPage';
-import OwnerReportsPage from './pages/owner/OwnerReportsPage';
+// Landing + auth (small, eager)
+const LandingPage = lazy(() => import('./pages/landing/LandingPage'));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterChoicePage = lazy(() => import('./pages/auth/RegisterChoicePage'));
+const DriverRegisterPage = lazy(() => import('./pages/auth/DriverRegisterPage'));
+const PublicOwnerRegisterPage = lazy(() => import('./pages/auth/OwnerRegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage'));
 
-import OwnerLoginPage from './pages/owner/auth/OwnerLoginPage';
-import OwnerAuthRegisterPage from './pages/owner/auth/OwnerRegisterPage';
-import OwnerOnboardingPage from './pages/owner/auth/OwnerOnboardingPage';
-import OwnerPendingPage from './pages/owner/auth/OwnerPendingPage';
+// Customer area
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const StationListPage = lazy(() => import('./pages/stations/StationListPage'));
+const StationDetailPage = lazy(() => import('./pages/stations/StationDetailPage'));
+const StationMapPage = lazy(() => import('./pages/stations/StationMapPage'));
+const VehicleListPage = lazy(() => import('./pages/vehicles/VehicleListPage'));
+const VehicleFormPage = lazy(() => import('./pages/vehicles/VehicleFormPage'));
+const BookingListPage = lazy(() => import('./pages/bookings/BookingListPage'));
+const SessionListPage = lazy(() => import('./pages/sessions/SessionListPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const PaymentListPage = lazy(() => import('./pages/payments/PaymentListPage'));
+const NotificationListPage = lazy(() => import('./pages/notifications/NotificationListPage'));
+const ReviewListPage = lazy(() => import('./pages/reviews/ReviewListPage'));
+const SupportPage = lazy(() => import('./pages/support/SupportPage'));
 
-import AdminLayout from './components/admin/AdminLayout';
-import AdminRoute from './components/admin/AdminRoute';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminUsersPage from './pages/admin/AdminUsersPage';
-import AdminOwnersPage from './pages/admin/AdminOwnersPage';
-import AdminOwnerApplicationsPage from './pages/admin/AdminOwnerApplicationsPage';
-import AdminStationsPage from './pages/admin/AdminStationsPage';
-import AdminChargersPage from './pages/admin/AdminChargersPage';
-import AdminBookingsPage from './pages/admin/AdminBookingsPage';
-import AdminSessionsPage from './pages/admin/AdminSessionsPage';
-import AdminPaymentsPage from './pages/admin/AdminPaymentsPage';
-import AdminPayoutsPage from './pages/admin/AdminPayoutsPage';
-import AdminMaintenancePage from './pages/admin/AdminMaintenancePage';
-import AdminReviewsPage from './pages/admin/AdminReviewsPage';
-import AdminReportsPage from './pages/admin/AdminReportsPage';
-import AdminAuditLogsPage from './pages/admin/AdminAuditLogsPage';
-import AdminSettingsPage from './pages/admin/AdminSettingsPage';
+// Owner area
+const OwnerDashboardPage = lazy(() => import('./pages/owner/OwnerDashboardPage'));
+const OwnerStationsPage = lazy(() => import('./pages/owner/OwnerStationsPage'));
+const OwnerStationFormPage = lazy(() => import('./pages/owner/OwnerStationFormPage'));
+const OwnerStationDetailPage = lazy(() => import('./pages/owner/OwnerStationDetailPage'));
+const OwnerChargersPage = lazy(() => import('./pages/owner/OwnerChargersPage'));
+const OwnerLivePage = lazy(() => import('./pages/owner/OwnerLivePage'));
+const OwnerBookingsPage = lazy(() => import('./pages/owner/OwnerBookingsPage'));
+const OwnerSessionsPage = lazy(() => import('./pages/owner/OwnerSessionsPage'));
+const OwnerPricingPage = lazy(() => import('./pages/owner/OwnerPricingPage'));
+const OwnerSchedulePage = lazy(() => import('./pages/owner/OwnerSchedulePage'));
+const OwnerRevenuePage = lazy(() => import('./pages/owner/OwnerRevenuePage'));
+const OwnerPayoutsPage = lazy(() => import('./pages/owner/OwnerPayoutsPage'));
+const OwnerMaintenancePage = lazy(() => import('./pages/owner/OwnerMaintenancePage'));
+const OwnerStaffPage = lazy(() => import('./pages/owner/OwnerStaffPage'));
+const OwnerReviewsPage = lazy(() => import('./pages/owner/OwnerReviewsPage'));
+const OwnerReportsPage = lazy(() => import('./pages/owner/OwnerReportsPage'));
 
-import LandingPage from './pages/landing/LandingPage';
+const OwnerOnboardingPage = lazy(() => import('./pages/owner/auth/OwnerOnboardingPage'));
+const OwnerPendingPage = lazy(() => import('./pages/owner/auth/OwnerPendingPage'));
+
+// Admin area
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
+const AdminRoute = lazy(() => import('./components/admin/AdminRoute'));
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminOperationsPage = lazy(() => import('./pages/admin/AdminOperationsPage'));
+const AdminNetworkPage = lazy(() => import('./pages/admin/AdminNetworkPage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
+const AdminOwnersPage = lazy(() => import('./pages/admin/AdminOwnersPage'));
+const AdminOwnerApplicationsPage = lazy(() => import('./pages/admin/AdminOwnerApplicationsPage'));
+const AdminStationsPage = lazy(() => import('./pages/admin/AdminStationsPage'));
+const AdminChargersPage = lazy(() => import('./pages/admin/AdminChargersPage'));
+const AdminBookingsPage = lazy(() => import('./pages/admin/AdminBookingsPage'));
+const AdminSessionsPage = lazy(() => import('./pages/admin/AdminSessionsPage'));
+const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'));
+const AdminPayoutsPage = lazy(() => import('./pages/admin/AdminPayoutsPage'));
+const AdminMaintenancePage = lazy(() => import('./pages/admin/AdminMaintenancePage'));
+const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
+const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage'));
+const AdminReportsPage = lazy(() => import('./pages/admin/AdminReportsPage'));
+const AdminAuditLogsPage = lazy(() => import('./pages/admin/AdminAuditLogsPage'));
+const AdminProfilePage = lazy(() => import('./pages/admin/AdminProfilePage'));
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
+
+// Error pages (already statically imported by guards/boundary; keep static
+// to avoid an ineffective dynamic-import chunk warning).
+import { ForbiddenPage, NotFoundPage, ServerErrorPage } from './components/ErrorPages';
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { staleTime: 30_000, retry: 1 },
   },
 });
+
+function RouteFallback() {
+  return (
+    <div className="vw-route-fallback" role="status" aria-live="polite">
+      <LoadingState text="Loading..." />
+    </div>
+  );
+}
 
 const CustomerShell = ({ children }) => (
   <div className="vw-customer-shell d-flex flex-column min-vh-100">
@@ -85,81 +112,102 @@ export default function App() {
     <BrowserRouter>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <Routes>
-            {/* Landing page */}
-            <Route path="/" element={<LandingPage />} />
+          <ToastProvider>
+          <ErrorBoundary>
+            <OfflineBanner />
+            <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              {/* Landing page */}
+              <Route path="/" element={<LandingPage />} />
 
-            {/* Public routes */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/register/driver" element={<DriverRegisterPage />} />
-            <Route path="/register/owner" element={<PublicOwnerRegisterPage />} />
+              {/* Public routes */}
+              <Route path="/login" element={<LoginPage />} />
+              {/* /register is the account-type chooser (driver/owner) */}
+              <Route path="/register" element={<RegisterChoicePage />} />
+              <Route path="/register/driver" element={<DriverRegisterPage />} />
+              <Route path="/register/owner" element={<PublicOwnerRegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
 
-            {/* Customer routes */}
-            <Route path="/dashboard" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><DashboardPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/stations" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><StationListPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/stations/map" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><StationMapPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/stations/:id" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><StationDetailPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/vehicles" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><VehicleListPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/vehicles/new" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><VehicleFormPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/vehicles/:id/edit" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><VehicleFormPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/bookings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><BookingListPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/sessions" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><SessionListPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/payments" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><PaymentListPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/notifications" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><NotificationListPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/reviews" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><ReviewListPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/support" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><SupportPage /></CustomerShell></ProtectedRoute>} />
-            <Route path="/profile" element={<ProtectedRoute><CustomerShell><ProfilePage /></CustomerShell></ProtectedRoute>} />
+              {/* Customer routes */}
+              <Route path="/dashboard" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><DashboardPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/stations" element={<ProtectedRoute allowedRoles={['customer', 'station_owner', 'admin']}><CustomerShell><StationListPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/stations/map" element={<ProtectedRoute allowedRoles={['customer', 'station_owner', 'admin']}><CustomerShell><StationMapPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/stations/:id" element={<ProtectedRoute allowedRoles={['customer', 'station_owner', 'admin']}><CustomerShell><StationDetailPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/vehicles" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><VehicleListPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/vehicles/new" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><VehicleFormPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/vehicles/:id/edit" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><VehicleFormPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/bookings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><BookingListPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/sessions" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><SessionListPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/payments" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><PaymentListPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/notifications" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><NotificationListPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/reviews" element={<ProtectedRoute allowedRoles={['customer']}><CustomerShell><ReviewListPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/support" element={<ProtectedRoute allowedRoles={['customer', 'station_owner']}><CustomerShell><SupportPage /></CustomerShell></ProtectedRoute>} />
+              <Route path="/profile" element={<ProtectedRoute><CustomerShell><ProfilePage /></CustomerShell></ProtectedRoute>} />
 
-            {/* Owner auth routes */}
-            <Route path="/owner/login" element={<OwnerLoginPage />} />
-            <Route path="/owner/register" element={<OwnerAuthRegisterPage />} />
-            <Route path="/owner/onboarding" element={<ProtectedRoute allowedRoles={['station_owner']}><OwnerOnboardingPage /></ProtectedRoute>} />
-            <Route path="/owner/pending" element={<ProtectedRoute allowedRoles={['station_owner']}><OwnerPendingPage /></ProtectedRoute>} />
+              {/* Owner auth routes (/register/owner aliases the public owner form) */}
+              <Route path="/owner/register" element={<PublicOwnerRegisterPage />} />
+              <Route path="/owner/onboarding" element={<ProtectedRoute allowedRoles={['station_owner']}><OwnerOnboardingPage /></ProtectedRoute>} />
+              <Route path="/owner/pending" element={<ProtectedRoute allowedRoles={['station_owner']}><OwnerPendingPage /></ProtectedRoute>} />
 
-            {/* Owner routes */}
-            <Route path="/owner" element={<OwnerRoute><OwnerLayout /></OwnerRoute>}>
-              <Route index element={<OwnerDashboardPage />} />
-              <Route path="stations" element={<OwnerStationsPage />} />
-              <Route path="stations/new" element={<OwnerStationFormPage />} />
-              <Route path="stations/:id" element={<OwnerStationDetailPage />} />
-              <Route path="stations/:id/chargers" element={<OwnerChargersPage />} />
-              <Route path="chargers" element={<OwnerChargersPage />} />
-              <Route path="live" element={<OwnerLivePage />} />
-              <Route path="bookings" element={<OwnerBookingsPage />} />
-              <Route path="sessions" element={<OwnerSessionsPage />} />
-              <Route path="pricing" element={<OwnerPricingPage />} />
-              <Route path="schedule" element={<OwnerSchedulePage />} />
-              <Route path="revenue" element={<OwnerRevenuePage />} />
-              <Route path="payouts" element={<OwnerPayoutsPage />} />
-              <Route path="maintenance" element={<OwnerMaintenancePage />} />
-              <Route path="staff" element={<OwnerStaffPage />} />
-              <Route path="reviews" element={<OwnerReviewsPage />} />
-              <Route path="reports" element={<OwnerReportsPage />} />
-            </Route>
+              {/* Owner routes */}
+              <Route path="/owner" element={<OwnerRoute><OwnerLayout /></OwnerRoute>}>
+                <Route index element={<OwnerDashboardPage />} />
+                <Route path="stations" element={<OwnerStationsPage />} />
+                <Route path="stations/new" element={<OwnerStationFormPage />} />
+                <Route path="stations/:id/edit" element={<OwnerStationFormPage />} />
+                <Route path="stations/:id" element={<OwnerStationDetailPage />} />
+                <Route path="stations/:id/chargers" element={<OwnerChargersPage />} />
+                <Route path="chargers" element={<OwnerChargersPage />} />
+                <Route path="live" element={<OwnerLivePage />} />
+                <Route path="bookings" element={<OwnerBookingsPage />} />
+                <Route path="sessions" element={<OwnerSessionsPage />} />
+                <Route path="pricing" element={<OwnerPricingPage />} />
+                <Route path="schedule" element={<OwnerSchedulePage />} />
+                <Route path="revenue" element={<OwnerRevenuePage />} />
+                <Route path="payouts" element={<OwnerPayoutsPage />} />
+                <Route path="maintenance" element={<OwnerMaintenancePage />} />
+                <Route path="staff" element={<OwnerStaffPage />} />
+                <Route path="reviews" element={<OwnerReviewsPage />} />
+                <Route path="reports" element={<OwnerReportsPage />} />
+                <Route path="support" element={<SupportPage />} />
+                <Route path="notifications" element={<NotificationListPage />} />
+              </Route>
 
-            {/* Admin routes */}
-            <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
-              <Route index element={<AdminDashboardPage />} />
-              <Route path="users" element={<AdminUsersPage />} />
-              <Route path="owners" element={<AdminOwnersPage />} />
-              <Route path="owners/applications" element={<AdminOwnerApplicationsPage />} />
-              <Route path="stations" element={<AdminStationsPage />} />
-              <Route path="stations/:id" element={<AdminStationsPage />} />
-              <Route path="chargers" element={<AdminChargersPage />} />
-              <Route path="bookings" element={<AdminBookingsPage />} />
-              <Route path="sessions" element={<AdminSessionsPage />} />
-              <Route path="payments" element={<AdminPaymentsPage />} />
-              <Route path="payouts" element={<AdminPayoutsPage />} />
-              <Route path="maintenance" element={<AdminMaintenancePage />} />
-              <Route path="reviews" element={<AdminReviewsPage />} />
-              <Route path="reports" element={<AdminReportsPage />} />
-              <Route path="audit-logs" element={<AdminAuditLogsPage />} />
-              <Route path="settings" element={<AdminSettingsPage />} />
-            </Route>
+              {/* Admin routes */}
+              <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
+                <Route index element={<AdminDashboardPage />} />
+                <Route path="operations" element={<AdminOperationsPage />} />
+                <Route path="network" element={<AdminNetworkPage />} />
+                <Route path="users" element={<AdminUsersPage />} />
+                <Route path="owners" element={<AdminOwnersPage />} />
+                <Route path="owners/applications" element={<AdminOwnerApplicationsPage />} />
+                <Route path="stations" element={<AdminStationsPage />} />
+                <Route path="stations/:id" element={<AdminStationsPage />} />
+                <Route path="chargers" element={<AdminChargersPage />} />
+                <Route path="bookings" element={<AdminBookingsPage />} />
+                <Route path="sessions" element={<AdminSessionsPage />} />
+                <Route path="payments" element={<AdminPaymentsPage />} />
+                <Route path="payouts" element={<AdminPayoutsPage />} />
+                <Route path="maintenance" element={<AdminMaintenancePage />} />
+                <Route path="reviews" element={<AdminReviewsPage />} />
+                <Route path="disputes" element={<AdminDisputesPage />} />
+                <Route path="reports" element={<AdminReportsPage />} />
+                <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+                <Route path="settings" element={<AdminSettingsPage />} />
+                <Route path="profile" element={<AdminProfilePage />} />
+                <Route path="notifications" element={<NotificationListPage />} />
+              </Route>
 
-            <Route path="*" element={<div className="container py-5 text-center"><h1>404</h1><p>Page not found</p></div>} />
-          </Routes>
+              {/* Error pages */}
+              <Route path="/403" element={<ForbiddenPage />} />
+              <Route path="/500" element={<ServerErrorPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+          </ErrorBoundary>
+          </ToastProvider>
         </AuthProvider>
       </QueryClientProvider>
     </BrowserRouter>

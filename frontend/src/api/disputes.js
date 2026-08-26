@@ -6,5 +6,8 @@ export const getDisputes = (params) =>
 export const createDispute = (data) =>
   client.post('/disputes/my/', data);
 
-export const updateDispute = (id, data) =>
-  client.patch(`/disputes/my/${id}/`, data);
+export const getDisputeMessages = (disputeId) =>
+  client.get(`/disputes/my/${disputeId}/messages/`);
+
+export const sendDisputeMessage = (disputeId, body) =>
+  client.post(`/disputes/my/${disputeId}/messages/`, { body });

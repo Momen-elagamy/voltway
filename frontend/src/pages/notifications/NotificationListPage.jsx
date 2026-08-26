@@ -1,36 +1,24 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from '../../api/notifications';
-import { Badge, EmptyState, LoadingState, PageHeader } from '../../components/ui';
+import { Badge, EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/ui';
+import { timeAgo } from '../../lib/format';
 import { IconCheck, IconInfo } from '../../components/icons';
 
 const TYPE_LABELS = {
-  booking_confirmed: 'Booking',
-  booking_cancelled: 'Booking',
-  charging_started: 'Charging',
-  charging_completed: 'Charging',
-  payment_successful: 'Payment',
-  payment_failed: 'Payment',
-  dispute_opened: 'Support',
-  dispute_resolved: 'Support',
+  booking: 'Booking',
+  charging: 'Charging',
+  payment: 'Payment',
+  dispute: 'Support',
+  system: 'System',
   general: 'General',
-};
-
-const formatDate = (iso) => {
-  if (!iso) return '-';
-  return new Date(iso).toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 };
 
 export default function NotificationListPage() {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState('all');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['notifications'],
     queryFn: () => getNotifications().then((r) => r.data),
   });
@@ -59,18 +47,24 @@ export default function NotificationListPage() {
         subtitle="Stay on top of booking updates, charging events, payments, and support replies."
         actions={
           <>
-            <div className="vw-segmented">
-              <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>All</button>
-              <button className={filter === 'unread' ? 'active' : ''} onClick={() => setFilter('unread')}>Unread</button>
+            <div className="vw-segmented" role="group" aria-label="Filter notifications">
+              <button type="button" aria-pressed={filter === 'all'} className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>All</button>
+              <button type="button" aria-pressed={filter === 'unread'} className={filter === 'unread' ? 'active' : ''} onClick={() => setFilter('unread')}>Unread</button>
             </div>
-            <button className="vw-btn vw-btn-ghost" onClick={() => readAllMutation.mutate()} disabled={!unreadCount}>
+            <button className="vw-btn vw-btn-ghost" onClick={() => readAllMutation.mutate()} disabled={!unreadCount || readAllMutation.isPending}>
               <IconCheck size={16} /> Mark all read
             </button>
           </>
         }
       />
 
-      {isLoading ? (
+      {(readMutation.isError || readAllMutation.isError) && (
+        <div className="vw-alert vw-alert-danger" role="alert">Could not update notifications. Please try again.</div>
+      )}
+
+      {isError ? (
+        <ErrorState message="We couldn't load your notifications." onRetry={() => refetch()} />
+      ) : isLoading ? (
         <LoadingState />
       ) : visibleNotifications.length === 0 ? (
         <EmptyState title="No notifications here." description="Important account updates will show up as soon as they happen." icon={<IconInfo size={34} />} />
@@ -86,12 +80,12 @@ export default function NotificationListPage() {
                 </div>
                 <p>{item.message}</p>
                 <div className="vw-feed-meta">
-                  <span>{TYPE_LABELS[item.notification_type] || item.notification_type}</span>
-                  <span>{formatDate(item.created_at)}</span>
+                  <span>{TYPE_LABELS[item.notification_type] || 'Update'}</span>
+                  <span>{timeAgo(item.created_at)}</span>
                 </div>
               </div>
               {!item.is_read && (
-                <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => readMutation.mutate(item.id)}>
+                <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => readMutation.mutate(item.id)} disabled={readMutation.isPending}>
                   <IconCheck size={14} /> Read
                 </button>
               )}

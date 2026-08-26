@@ -85,3 +85,30 @@ class Dispute(models.Model):
 
     def __str__(self):
         return f"Dispute #{self.pk} - {self.subject} ({self.status})"
+
+
+class DisputeMessage(models.Model):
+    """A message in the conversation thread attached to a dispute/ticket."""
+
+    dispute = models.ForeignKey(
+        Dispute,
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="dispute_messages",
+    )
+    is_staff = models.BooleanField(default=False)
+    body = models.TextField(max_length=5000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        indexes = [
+            models.Index(fields=["dispute", "created_at"]),
+        ]
+
+    def __str__(self):
+        return f"Message #{self.pk} on dispute #{self.dispute_id}"

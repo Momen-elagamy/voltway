@@ -4,6 +4,36 @@ import { getRevenueSummary, getRevenueDetail, getRevenueByStation } from '../../
 import { LoadingState, EmptyState } from '../../components/ui';
 import { IconRevenue } from '../../components/icons';
 
+function RevenueTrendChart({ detail }) {
+  const maxRev = Math.max(...detail.map((d) => Number(d.revenue)), 0);
+
+  return (
+    <div>
+      <div className="vw-rev-chart-scroll">
+        <div className="vw-rev-chart" role="img" aria-label="Revenue trend chart">
+          {detail.map((point, i) => {
+            const revenue = Number(point.revenue);
+            const height = maxRev > 0 ? (revenue / maxRev) * 180 : 0;
+            const label = (point.date || point.period || '').slice(-5);
+            return (
+              <div
+                key={point.date || point.period || i}
+                className="vw-rev-chart-col"
+                title={`$${revenue.toFixed(2)}`}
+              >
+                <span className="vw-rev-chart-value">${revenue.toFixed(0)}</span>
+                <div className="vw-rev-chart-bar" style={{ height: Math.max(height, 4) }} aria-hidden="true" />
+                <span className="vw-rev-chart-date">{label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <p className="vw-rev-chart-hint">Swipe to view all days</p>
+    </div>
+  );
+}
+
 export default function OwnerRevenuePage() {
   const [period, setPeriod] = useState('daily');
 
@@ -27,7 +57,12 @@ export default function OwnerRevenuePage() {
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
-        <h1 className="vw-page-title"><IconRevenue size={20} /> Revenue</h1>
+        <div className="vw-page-header-row">
+          <h1 className="vw-page-title">
+            <IconRevenue size={20} /> Revenue
+            <span className="vw-map-count">{byStation?.length || 0} stations</span>
+          </h1>
+        </div>
       </div>
 
       <div className="vw-stats-grid" style={{ marginBottom: 24 }}>
@@ -53,30 +88,18 @@ export default function OwnerRevenuePage() {
 
       <div className="vw-card" style={{ marginBottom: 24 }}>
         <div className="vw-card-header">
-          <div className="vw-page-header-row">
+          <div className="vw-page-header-row" style={{ justifyContent: 'space-between' }}>
             <h3 className="vw-card-title">Revenue Trend</h3>
-            <div style={{ display: 'flex', gap: 4 }}>
+            <div className="vw-segmented">
               {['daily', 'weekly', 'monthly'].map((p) => (
-                <button key={p} className={`vw-btn vw-btn-sm ${period === p ? 'vw-btn-primary' : 'vw-btn-outline'}`} onClick={() => setPeriod(p)}>{p}</button>
+                <button key={p} type="button" className={period === p ? 'is-active' : ''} onClick={() => setPeriod(p)}>{p}</button>
               ))}
             </div>
           </div>
         </div>
         <div className="vw-card-body">
           {detailLoading ? <LoadingState /> : detail?.length > 0 ? (
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 200 }}>
-              {detail.map((point, i) => {
-                const maxRev = Math.max(...detail.map((d) => Number(d.revenue)));
-                const height = maxRev > 0 ? (Number(point.revenue) / maxRev) * 180 : 0;
-                return (
-                  <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--vw-text-muted)', marginBottom: 4 }}>${Number(point.revenue).toFixed(0)}</div>
-                    <div style={{ width: '100%', height: Math.max(height, 4), borderRadius: '4px 4px 0 0', backgroundColor: 'var(--vw-primary)', opacity: 0.8 }} />
-                    <div style={{ fontSize: '0.65rem', color: 'var(--vw-text-muted)', marginTop: 4 }}>{(point.date || point.period || '').slice(-5)}</div>
-                  </div>
-                );
-              })}
-            </div>
+            <RevenueTrendChart detail={detail} />
           ) : <EmptyState title="No data" />}
         </div>
       </div>
@@ -87,12 +110,24 @@ export default function OwnerRevenuePage() {
             <h3 className="vw-card-title">By Station</h3>
           </div>
           <div className="vw-card-body">
-            {byStation.map((s) => (
-              <div key={s.station_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid var(--vw-border)' }}>
-                <span>{s.station_name}</span>
-                <span style={{ fontWeight: 600 }}>${Number(s.revenue).toFixed(2)}</span>
-              </div>
-            ))}
+            {[...byStation]
+              .sort((a, b) => Number(b.revenue) - Number(a.revenue))
+              .map((s) => {
+                const maxRev = Math.max(...byStation.map((x) => Number(x.revenue))) || 1;
+                const pct = (Number(s.revenue) / maxRev) * 100;
+                return (
+                  <div key={s.station_id} className="vw-rev-station-row">
+                    <div className="vw-rev-station-info">
+                      <span className="vw-station-tile">{(s.station_name || '?').charAt(0).toUpperCase()}</span>
+                      <div className="vw-user-cell-text">
+                        <strong>{s.station_name}</strong>
+                        <div className="vw-rev-bar"><i style={{ width: `${pct}%` }} /></div>
+                      </div>
+                    </div>
+                    <span className="vw-price-value">${Number(s.revenue).toFixed(2)}</span>
+                  </div>
+                );
+              })}
           </div>
         </div>
       )}

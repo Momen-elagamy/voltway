@@ -1,11 +1,31 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getOwnerReviews, getReviewStats, respondToReview } from '../../api/owner';
-import { LoadingState, EmptyState } from '../../components/ui';
-import { IconReview } from '../../components/icons';
 import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getOwnerReviews, respondToReview, getReviewStats } from '../../api/owner';
+import SelectMenu from '../../components/SelectMenu';
+import { StarRating } from '../../components/StarRating';
+import { IconReview } from '../../components/icons';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+
+const RATING_FILTERS = [
+  { value: '', label: 'All ratings' },
+  { value: '5', label: '5 stars', color: '#10b981' },
+  { value: '4', label: '4 stars', color: '#84cc16' },
+  { value: '3', label: '3 stars', color: '#f59e0b' },
+  { value: '2', label: '2 stars', color: '#f97316' },
+  { value: '1', label: '1 star', color: '#ef4444' },
+];
+
+const AVATAR_COLORS = ['#0f7b4b', '#2563eb', '#b45309', '#7c3aed', '#be185d', '#0e7490'];
+
+function avatarColor(email) {
+  let hash = 0;
+  for (let i = 0; i < (email || '').length; i += 1) hash = (hash * 31 + email.charCodeAt(i)) % 997;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
 
 export default function OwnerReviewsPage() {
   const queryClient = useQueryClient();
+  const [ratingFilter, setRatingFilter] = useState('');
   const [respondingTo, setRespondingTo] = useState(null);
   const [responseText, setResponseText] = useState('');
 
@@ -14,14 +34,18 @@ export default function OwnerReviewsPage() {
     queryFn: () => getReviewStats().then((r) => r.data),
   });
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['owner', 'reviews'],
-    queryFn: () => getOwnerReviews().then((r) => r.data),
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['owner', 'reviews', ratingFilter],
+    queryFn: () => getOwnerReviews(ratingFilter ? { rating: ratingFilter } : {}).then((r) => r.data),
   });
 
   const respondMutation = useMutation({
     mutationFn: ({ id, response }) => respondToReview(id, { response }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['owner', 'reviews'] }); setRespondingTo(null); setResponseText(''); },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['owner', 'reviews'] });
+      setRespondingTo(null);
+      setResponseText('');
+    },
   });
 
   const reviews = data?.results || [];
@@ -29,76 +53,118 @@ export default function OwnerReviewsPage() {
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
-        <h1 className="vw-page-title"><IconReview size={20} /> Reviews</h1>
+        <div className="vw-page-header-row">
+          <h1 className="vw-page-title">
+            <IconReview size={20} /> Reviews
+            <span className="vw-map-count">{data?.count ?? reviews.length}</span>
+          </h1>
+          <div style={{ minWidth: 180 }}>
+            <SelectMenu
+              value={ratingFilter}
+              onChange={setRatingFilter}
+              options={RATING_FILTERS}
+              placeholder="All ratings"
+              searchable={false}
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="vw-stats-grid" style={{ marginBottom: 24 }}>
-        <div className="vw-stat-card">
-          <div className="vw-stat-card-header">
-            <span className="vw-stat-label">Average Rating</span>
-            <div className="vw-stat-icon"><IconReview size={18} /></div>
+      {stats && (
+        <div className="vw-stats-grid" style={{ marginBottom: 16 }}>
+          <div className="vw-stat-card">
+            <div className="vw-stat-card-header">
+              <span className="vw-stat-label">Average Rating</span>
+              <span className="vw-stat-icon"><IconReview size={18} /></span>
+            </div>
+            <div className="vw-stat-value" style={{ color: 'var(--vw-primary)' }}>
+              {stats.average_rating ? Number(stats.average_rating).toFixed(2) : '—'}
+            </div>
           </div>
-          <div className="vw-stat-value" style={{ color: 'var(--vw-primary)' }}>{stats?.average_rating || '—'}</div>
-        </div>
-        <div className="vw-stat-card" style={{ gridColumn: 'span 3' }}>
-          <div className="vw-stat-card-header">
-            <span className="vw-stat-label">{stats?.total_reviews || 0} total reviews</span>
-          </div>
-          <div style={{ marginTop: 8 }}>
-            {[5, 4, 3, 2, 1].map((star) => {
-              const count = stats?.distribution?.[String(star)] || 0;
-              const total = stats?.total_reviews || 1;
-              return (
-                <div key={star} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                  <span style={{ width: 30 }}>{star} <IconReview size={12} /></span>
-                  <div style={{ flex: 1, height: 8, backgroundColor: 'var(--vw-bg)', borderRadius: 4 }}>
-                    <div style={{ width: `${(count / total) * 100}%`, height: '100%', backgroundColor: 'var(--vw-primary)', borderRadius: 4 }} />
+          <div className="vw-stat-card" style={{ gridColumn: 'span 3' }}>
+            <div className="vw-stat-card-header">
+              <span className="vw-stat-label">{stats.total_reviews || 0} total reviews</span>
+            </div>
+            <div style={{ marginTop: 8 }}>
+              {[5, 4, 3, 2, 1].map((star) => {
+                const count = stats.distribution?.[String(star)] || 0;
+                const total = stats.total_reviews || 1;
+                const hue = star >= 4 ? '#10b981' : star === 3 ? '#f59e0b' : '#ef4444';
+                return (
+                  <div key={star} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                    <span style={{ width: 34 }}>{star} ★</span>
+                    <div style={{ flex: 1, height: 8, backgroundColor: 'var(--vw-bg)', borderRadius: 4 }}>
+                      <div style={{ width: `${(count / total) * 100}%`, height: '100%', backgroundColor: hue, borderRadius: 4 }} />
+                    </div>
+                    <span style={{ width: 30, textAlign: 'right', fontSize: '0.85rem' }}>{count}</span>
                   </div>
-                  <span style={{ width: 30, textAlign: 'right', fontSize: '0.85rem' }}>{count}</span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {isLoading ? <LoadingState /> : reviews.length === 0 ? (
+      {isError ? (
+        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+      ) : isLoading ? <LoadingState /> : reviews.length === 0 ? (
         <div className="vw-card">
-          <EmptyState title="No reviews yet" />
+          <EmptyState title="No reviews yet" description="Driver feedback will appear here." />
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="vw-app-list">
           {reviews.map((r) => (
-            <div key={r.id} className="vw-card">
-              <div className="vw-card-body">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                  <div>
-                    <span style={{ fontWeight: 600 }}>{Array.from({ length: r.rating }, (_, i) => <IconReview key={i} size={14} style={{ color: 'var(--vw-primary)' }} />)}{Array.from({ length: 5 - r.rating }, (_, i) => <IconReview key={`empty-${i}`} size={14} style={{ color: 'var(--vw-border)' }} />)}</span>
-                    <span style={{ color: 'var(--vw-text-muted)', fontSize: '0.85rem', marginLeft: 8 }}>{r.rating}/5</span>
-                  </div>
-                  <span style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)' }}>{new Date(r.created_at).toLocaleDateString()}</span>
+            <article key={r.id} className="vw-app-card" style={{ alignItems: 'flex-start' }}>
+              <span className="vw-user-avatar" style={{ background: avatarColor(r.driver_email) }}>
+                {(r.driver_email || '?').slice(0, 2).toUpperCase()}
+              </span>
+
+              <div className="vw-app-main">
+                <div className="vw-owner-row-titlerow">
+                  <strong>{r.title || `${r.rating}/5 review`}</strong>
+                  <StarRating value={r.rating} size={13} />
+                  <small>{new Date(r.created_at).toLocaleDateString()}</small>
                 </div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)', marginBottom: 4 }}>{r.driver_email} · {r.station_name}</div>
-                {r.title && <h6 style={{ marginBottom: 4 }}>{r.title}</h6>}
-                <p style={{ marginBottom: 8 }}>{r.comment}</p>
-                {r.owner_response && (
-                  <div style={{ background: 'var(--vw-bg)', borderRadius: 4, padding: 8, fontSize: '0.85rem' }}>
-                    <strong>Owner response:</strong> {r.owner_response}
+                <div className="vw-app-meta">
+                  <small>{r.driver_email}</small>
+                  {r.station_name && <span>{r.station_name}</span>}
+                </div>
+                {r.comment && <p className="vw-review-comment">{r.comment}</p>}
+
+                {r.owner_response ? (
+                  <div className="vw-owner-response-box">
+                    <strong>Your response:</strong> {r.owner_response}
                   </div>
-                )}
-                {!r.owner_response && (
-                  respondingTo === r.id ? (
-                    <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                      <input className="vw-input" style={{ flex: 1 }} value={responseText} onChange={(e) => setResponseText(e.target.value)} placeholder="Write a response..." />
-                      <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => respondMutation.mutate({ id: r.id, response: responseText })} disabled={!responseText}>Send</button>
-                      <button className="vw-btn vw-btn-outline vw-btn-sm" onClick={() => { setRespondingTo(null); setResponseText(''); }}>Cancel</button>
+                ) : respondingTo === r.id ? (
+                  <div className="vw-response-inline">
+                    <textarea
+                      className="vw-textarea"
+                      rows={2}
+                      value={responseText}
+                      onChange={(e) => setResponseText(e.target.value)}
+                      placeholder="Write a professional response..."
+                    />
+                    <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                      <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => { setRespondingTo(null); setResponseText(''); }}>Cancel</button>
+                      <button
+                        className="vw-btn vw-btn-primary vw-btn-sm"
+                        onClick={() => respondMutation.mutate({ id: r.id, response: responseText })}
+                        disabled={!responseText.trim()}
+                      >
+                        Send
+                      </button>
                     </div>
-                  ) : (
-                    <button className="vw-btn vw-btn-outline vw-btn-sm" style={{ marginTop: 8 }} onClick={() => setRespondingTo(r.id)}>Respond</button>
-                  )
+                  </div>
+                ) : (
+                  <button
+                    className="vw-btn vw-btn-outline vw-btn-sm"
+                    onClick={() => { setRespondingTo(r.id); setResponseText(''); }}
+                  >
+                    Reply
+                  </button>
                 )}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

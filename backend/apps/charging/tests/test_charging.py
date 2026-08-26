@@ -99,7 +99,7 @@ class TestChargingServices:
 class TestChargingSessionAPI:
     @pytest.fixture
     def api(self, driver):
-        from rest_framework_simplejwt.tokens import RefreshToken
+        from apps.accounts.authentication import VoltWayRefreshToken as RefreshToken  # noqa: E501 (pwd-claim aware)
         client = APIClient()
         refresh = RefreshToken.for_user(driver)
         client.credentials(HTTP_AUTHORIZATION=f"Bearer {str(refresh.access_token)}")

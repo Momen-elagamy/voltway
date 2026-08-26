@@ -38,6 +38,12 @@ class Review(models.Model):
             models.Index(fields=["station", "rating"]),
             models.Index(fields=["driver"]),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["station", "driver"],
+                name="uniq_review_per_station_driver",
+            ),
+        ]
 
     def __str__(self):
         return f"Review #{self.pk} - {self.rating}/5 @ {self.station.name}"

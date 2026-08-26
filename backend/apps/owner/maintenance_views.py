@@ -1,4 +1,4 @@
-from rest_framework import permissions, status
+from rest_framework import permissions, status, serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
@@ -32,6 +32,45 @@ class OwnerMaintenanceViewSet(ModelViewSet):
             qs = qs.filter(priority=priority_filter)
 
         return qs
+
+    def create(self, request, *args, **kwargs):
+        from django.http import Http404
+
+        from apps.stations.models import Station
+
+        data = request.data.copy()
+
+        try:
+            station = Station.objects.get(
+                id=data.get("station"),
+                owner=request.user,
+            )
+        except (Station.DoesNotExist, TypeError, ValueError):
+            raise Http404("Station not found or does not belong to you.")
+
+        # Resolve a real charger on this station from the requested type.
+        wanted = (data.get("charger_type") or "").lower()
+        connectors = list(station.connectors.all())
+        connector = None
+        for c in connectors:
+            if wanted and c.connector_type.lower() == wanted:
+                connector = c
+                break
+        if connector is None and connectors:
+            connector = connectors[0]
+        if connector is None:
+            raise serializers.ValidationError(
+                {"detail": "This station has no chargers to attach a ticket to."}
+            )
+        data["connector"] = connector.pk
+
+        serializer = self.get_serializer(data=data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def perform_create(self, serializer):
+        serializer.save()
 
     @action(detail=True, methods=["get"], url_path="events")
     def list_events(self, request, pk=None):

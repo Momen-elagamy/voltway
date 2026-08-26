@@ -24,7 +24,7 @@ def admin(db):
 class TestDisputeAPI:
     @pytest.fixture
     def api(self, user):
-        from rest_framework_simplejwt.tokens import RefreshToken
+        from apps.accounts.authentication import VoltWayRefreshToken as RefreshToken  # noqa: E501 (pwd-claim aware)
         client = APIClient()
         refresh = RefreshToken.for_user(user)
         client.credentials(HTTP_AUTHORIZATION=f"Bearer {str(refresh.access_token)}")
@@ -32,7 +32,7 @@ class TestDisputeAPI:
 
     @pytest.fixture
     def admin_api(self, admin):
-        from rest_framework_simplejwt.tokens import RefreshToken
+        from apps.accounts.authentication import VoltWayRefreshToken as RefreshToken  # noqa: E501 (pwd-claim aware)
         client = APIClient()
         refresh = RefreshToken.for_user(admin)
         client.credentials(HTTP_AUTHORIZATION=f"Bearer {str(refresh.access_token)}")

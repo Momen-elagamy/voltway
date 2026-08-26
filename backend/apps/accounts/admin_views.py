@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
-from rest_framework import generics, permissions, filters
+from django.db.models import Count
+from rest_framework import generics, filters
 
 from apps.accounts.permissions import IsAdmin
 from apps.accounts.serializers import AdminUserSerializer
@@ -10,7 +11,11 @@ User = get_user_model()
 class AdminUserListView(generics.ListAPIView):
     serializer_class = AdminUserSerializer
     permission_classes = [IsAdmin]
-    queryset = User.objects.select_related('profile').all()
+    queryset = (
+        User.objects.select_related('profile', 'owner_application')
+        .annotate(station_count_annotated=Count('stations', distinct=True))
+        .all()
+    )
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['email', 'first_name', 'last_name']
     ordering_fields = ['date_joined', 'email', 'role']

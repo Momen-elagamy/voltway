@@ -1,15 +1,26 @@
-from rest_framework import permissions, viewsets
+from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.accounts.permissions import IsAdmin
-from apps.notifications.models import Notification
-from apps.notifications.serializers import NotificationCreateSerializer, NotificationSerializer
+from apps.notifications.models import (
+    Notification,
+    NotificationPreference,
+    NotificationTemplate,
+)
+from apps.notifications.serializers import (
+    NotificationCreateSerializer,
+    NotificationPreferenceSerializer,
+    NotificationSerializer,
+    NotificationTemplateSerializer,
+)
+from apps.notifications.services import send_notification
 
 
 class NotificationViewSet(viewsets.ModelViewSet):
     serializer_class = NotificationSerializer
     permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ["get", "post", "patch", "head", "options"]
 
     def get_queryset(self):
         return Notification.objects.filter(
@@ -33,6 +44,18 @@ class NotificationViewSet(viewsets.ModelViewSet):
         count = self.get_queryset().filter(is_read=False).count()
         return Response({"unread_count": count})
 
+    @action(detail=False, methods=["get", "patch"], url_path="preferences")
+    def preferences(self, request):
+        pref, _ = NotificationPreference.objects.get_or_create(user=request.user)
+        if request.method == "PATCH":
+            serializer = NotificationPreferenceSerializer(
+                pref, data=request.data, partial=True
+            )
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data)
+        return Response(NotificationPreferenceSerializer(pref).data)
+
 
 class AdminNotificationViewSet(viewsets.ModelViewSet):
     serializer_class = NotificationCreateSerializer
@@ -42,4 +65,37 @@ class AdminNotificationViewSet(viewsets.ModelViewSet):
         return Notification.objects.select_related("recipient")
 
     def perform_create(self, serializer):
-        serializer.save()
+        instance = send_notification(
+            recipient=serializer.validated_data["recipient"],
+            notification_type=serializer.validated_data.get(
+                "notification_type", "general"
+            ),
+            title=serializer.validated_data.get("title", ""),
+            message=serializer.validated_data.get("message", ""),
+            related_booking=serializer.validated_data.get("related_booking"),
+            related_station=serializer.validated_data.get("related_station"),
+            related_session=serializer.validated_data.get("related_session"),
+        )
+        if instance is None:
+            # Recipient muted this notification type.
+            self.permission_denied(
+                self.request,
+                message="Recipient has muted this notification type.",
+                code="notification_muted",
+            )
+        # Reflect the persisted (template-rendered) row in the response.
+        serializer.instance = instance
+
+
+class AdminNotificationTemplateViewSet(viewsets.ModelViewSet):
+    queryset = NotificationTemplate.objects.all()
+    serializer_class = NotificationTemplateSerializer
+    permission_classes = [permissions.IsAuthenticated, IsAdmin]
+    filter_backends = []
+    ordering = ["key"]
+
+    def perform_create(self, serializer):
+        serializer.save(updated_by=self.request.user)
+
+    def perform_update(self, serializer):
+        serializer.save(updated_by=self.request.user)

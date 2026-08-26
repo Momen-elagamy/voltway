@@ -52,7 +52,7 @@ def admin_user(db):
 
 
 def _make_client(owner):
-    from rest_framework_simplejwt.tokens import RefreshToken
+    from apps.accounts.authentication import VoltWayRefreshToken as RefreshToken  # noqa: E501 (pwd-claim aware)
     client = APIClient()
     refresh = RefreshToken.for_user(owner)
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {str(refresh.access_token)}")

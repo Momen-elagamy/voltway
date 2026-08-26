@@ -5,6 +5,7 @@ import {
 } from '../../api/admin';
 import { StatCard } from '../../components/ui';
 import { IconStation, IconSession, IconPayment, IconPayout } from '../../components/icons';
+import { PageHeader } from '../../components/ui';
 
 export default function AdminReportsPage() {
   const { data: stationsData } = useQuery({
@@ -39,9 +40,10 @@ export default function AdminReportsPage() {
 
   return (
     <div className="vw-page-container">
-      <div className="vw-page-header">
-        <h1 className="vw-page-title">Reports</h1>
-      </div>
+      <PageHeader
+        title="Reports"
+        subtitle="Revenue, energy, and network performance at a glance."
+      />
 
       <div className="vw-stats-grid" style={{ marginBottom: 24 }}>
         <StatCard label="Total Stations" value={stationsData?.count || 0} icon={<IconStation size={20} />} />
@@ -52,7 +54,7 @@ export default function AdminReportsPage() {
         <StatCard label="Energy Delivered" value={`${totalEnergy.toFixed(1)} kWh`} icon={<IconStation size={20} />} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+      <div className="vw-reports-grid">
         <div className="vw-card">
           <div className="vw-card-header">
             <h3 className="vw-card-title">Revenue Summary</h3>

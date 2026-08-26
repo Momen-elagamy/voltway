@@ -1,15 +1,24 @@
 import { useMemo, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getStation } from '../../api/stations';
+import { addFavorite, getStation, removeFavorite } from '../../api/stations';
 import { createBooking } from '../../api/bookings';
+import { getStationReviews, submitStationReview } from '../../api/reviews';
 import { getVehicles } from '../../api/vehicles';
+import { StarPicker, StarRating } from '../../components/StarRating';
+import SelectMenu from '../../components/SelectMenu';
 import { StatusBadge, LoadingState } from '../../components/ui';
-import { IconArrowLeft, IconClock, IconMapPin, IconUser } from '../../components/icons';
+import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../components/Toast';
+import {
+  IconArrowLeft, IconClock, IconHeart, IconMapPin, IconUser,
+} from '../../components/icons';
 
 export default function StationDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [bookingForm, setBookingForm] = useState({
     connector: '',
     vehicle: '',
@@ -27,12 +36,49 @@ export default function StationDetailPage() {
     queryFn: () => getVehicles().then((r) => r.data),
   });
 
+  const { data: reviews, isLoading: reviewsLoading } = useQuery({
+    queryKey: ['station-reviews', id],
+    queryFn: () => getStationReviews(id).then((r) => r.data),
+  });
+
+  const myReview = useMemo(
+    () => (reviews || []).find((review) => review.driver === user?.id),
+    [reviews, user],
+  );
+
+  // Draft follows the server copy until the user edits, then local changes win.
+  const [reviewDraft, setReviewDraft] = useState(null);
+  const reviewRating = reviewDraft ? reviewDraft.rating : (myReview?.rating ?? 0);
+  const reviewComment = reviewDraft ? reviewDraft.comment : (myReview?.comment ?? '');
+
+  const reviewMutation = useMutation({
+    mutationFn: (payload) => submitStationReview(id, payload),
+    onSuccess: () => {
+      setReviewDraft(null);
+      queryClient.invalidateQueries({ queryKey: ['station-reviews', id] });
+      queryClient.invalidateQueries({ queryKey: ['station', id] });
+      queryClient.invalidateQueries({ queryKey: ['stations'] });
+    },
+  });
+
   const bookingMutation = useMutation({
     mutationFn: createBooking,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
       setBookingForm({ connector: '', vehicle: '', start_time: '', notes: '' });
     },
+  });
+
+  const isFavorite = Boolean(station?.is_favorite);
+  const toast = useToast();
+  const favoriteMutation = useMutation({
+    mutationFn: () => (isFavorite ? removeFavorite(id) : addFavorite(id)),
+    onSuccess: ({ data }) => {
+      queryClient.invalidateQueries({ queryKey: ['station', id] });
+      queryClient.invalidateQueries({ queryKey: ['favorite-stations'] });
+      toast.success(data.is_favorite ? 'Added to favorites.' : 'Removed from favorites.');
+    },
+    onError: () => toast.error('Could not update favorites. Try again.'),
   });
 
   const connectors = station?.connectors || [];
@@ -50,10 +96,21 @@ export default function StationDetailPage() {
   }), [bookingForm, id]);
 
   const canBook = Boolean(bookingPayload.connector && bookingPayload.start_time);
+  const canSubmitReview = reviewRating > 0;
 
   const submitBooking = (event) => {
     event.preventDefault();
     if (canBook) bookingMutation.mutate(bookingPayload);
+  };
+
+  const submitReview = (event) => {
+    event.preventDefault();
+    if (canSubmitReview && !reviewMutation.isPending) {
+      reviewMutation.mutate({
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      });
+    }
   };
 
   if (isLoading) return <div className="vw-page-container"><LoadingState /></div>;
@@ -72,13 +129,40 @@ export default function StationDetailPage() {
         <IconArrowLeft size={16} /> All stations
       </Link>
 
-      <div className="vw-page-header">
-        <div className="vw-page-header-row">
-          <div>
-            <h1 className="vw-page-title">{station.name}</h1>
-            <p style={{ color: 'var(--vw-text-muted)', margin: 0 }}>{station.address}, {station.city}</p>
+      <div className="vw-station-hero-wrap">
+        {station.image ? (
+          <img src={station.image} alt={station.name} className="vw-station-hero" />
+        ) : (
+          <div className="vw-station-hero vw-station-hero-fallback">
+            <svg viewBox="0 0 24 24" width="72" height="72"><path d="M13 2 4.5 13.5h5L10 22l8.5-11.5h-5L13 2z" fill="#fff" opacity="0.35" /></svg>
           </div>
-          <StatusBadge status={station.status} />
+        )}
+        <div className="vw-station-hero-overlay">
+          <div className="vw-station-hero-text">
+            <h1>{station.name}</h1>
+            <p>
+              <IconMapPin size={14} /> {station.address}, {station.city}
+            </p>
+            <div className="vw-station-hero-meta">
+              <StatusBadge status={station.status} />
+              <span className="vw-hero-rating-chip">
+                <StarRating value={station.avg_rating || 0} size={12} />
+                {station.avg_rating != null ? Number(station.avg_rating).toFixed(1) : 'New'}
+                <em>({station.review_count})</em>
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className={`vw-favorite-btn${isFavorite ? ' is-active' : ''}`}
+            onClick={() => favoriteMutation.mutate()}
+            disabled={favoriteMutation.isPending}
+            aria-pressed={isFavorite}
+            aria-label={isFavorite ? `Remove ${station.name} from favorites` : `Add ${station.name} to favorites`}
+            title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          >
+            <IconHeart size={18} />
+          </button>
         </div>
       </div>
 
@@ -115,6 +199,99 @@ export default function StationDetailPage() {
               </div>
             </div>
           )}
+
+          <div className="vw-card" id="reviews">
+            <div className="vw-card-body">
+              <span className="vw-label" style={{ display: 'block' }}>Ratings &amp; Reviews</span>
+
+              <div className="vw-reviews-summary">
+                <span className="vw-reviews-summary-value">
+                  {station.avg_rating != null ? Number(station.avg_rating).toFixed(1) : '—'}
+                </span>
+                <div>
+                  <StarRating value={station.avg_rating || 0} size={16} />
+                  <div className="vw-reviews-count">
+                    {station.review_count} {station.review_count === 1 ? 'review' : 'reviews'}
+                  </div>
+                </div>
+              </div>
+
+              {user ? (
+                <form className="vw-review-form" onSubmit={submitReview}>
+                  <div className="vw-form-group">
+                    <span className="vw-label">{myReview ? 'Update your rating' : 'Your rating'}</span>
+                    <StarPicker
+                      value={reviewRating}
+                      onChange={(n) => setReviewDraft({ rating: n, comment: reviewComment })}
+                      disabled={reviewMutation.isPending}
+                    />
+                  </div>
+                  <textarea
+                    className="vw-textarea"
+                    rows="3"
+                    maxLength="2000"
+                    placeholder="Share your experience at this station (optional)"
+                    value={reviewComment}
+                    onChange={(e) => setReviewDraft({ rating: reviewRating, comment: e.target.value })}
+                  />
+                  {reviewMutation.isSuccess && (
+                    <div className="vw-alert vw-alert-success">
+                      {myReview ? 'Your review was updated.' : 'Thanks! Your review was posted.'}
+                    </div>
+                  )}
+                  {reviewMutation.isError && (
+                    <div className="vw-alert vw-alert-danger">
+                      {reviewMutation.error?.response?.status === 401 ? (
+                        <>Your session expired. <Link to="/login">Log in</Link> again to save your review.</>
+                      ) : (
+                        'Could not save your review. Please try again.'
+                      )}
+                    </div>
+                  )}
+                  <button
+                    type="submit"
+                    className="vw-btn vw-btn-primary vw-btn-sm"
+                    disabled={!canSubmitReview || reviewMutation.isPending}
+                    style={{ alignSelf: 'flex-start' }}
+                  >
+                    {reviewMutation.isPending ? 'Saving...' : myReview ? 'Update review' : 'Submit review'}
+                  </button>
+                </form>
+              ) : (
+                <div className="vw-login-rate">
+                  <StarPicker value={0} onChange={() => navigate('/login')} />
+                  <p>Click a star to rate — you&apos;ll be asked to log in first.</p>
+                  <Link to="/login" className="vw-btn vw-btn-primary vw-btn-sm">Log in to rate</Link>
+                </div>
+              )}
+
+              <div className="vw-reviews-list">
+                {reviewsLoading ? (
+                  <LoadingState />
+                ) : !reviews || reviews.length === 0 ? (
+                  <p className="vw-review-empty">No reviews yet. Be the first to rate this station.</p>
+                ) : (
+                  reviews.map((review) => (
+                    <div key={review.id} className="vw-review-item">
+                      <div className="vw-review-head">
+                        <StarRating value={review.rating} />
+                        <span className="vw-review-date">
+                          {new Date(review.created_at).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <div className="vw-review-author">{review.driver_email}</div>
+                      {review.comment && <p className="vw-review-comment">{review.comment}</p>}
+                      {review.owner_response && (
+                        <div className="vw-review-response">
+                          <strong>Owner response:</strong> {review.owner_response}
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
         </div>
 
         <aside className="vw-station-side">
@@ -150,26 +327,30 @@ export default function StationDetailPage() {
               <h2 className="vw-panel-title">Book a charger</h2>
               <label className="vw-form-group">
                 <span className="vw-label">Connector</span>
-                <select className="vw-select" value={bookingForm.connector} onChange={(e) => setBookingForm({ ...bookingForm, connector: e.target.value })}>
-                  <option value="">Choose connector</option>
-                  {availableConnectors.map((connector) => (
-                    <option key={connector.id} value={connector.id}>
-                      {connector.connector_type?.replace('_', ' ')} - {connector.power_kw} kW - ${Number(connector.price_per_kwh).toFixed(2)}/kWh
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu
+                  value={bookingForm.connector}
+                  onChange={(v) => setBookingForm({ ...bookingForm, connector: v })}
+                  placeholder="Choose connector"
+                  options={availableConnectors.map((connector) => ({
+                    value: String(connector.id),
+                    label: `${connector.connector_type?.replace('_', ' ')} - ${connector.power_kw} kW`,
+                    hint: `$${Number(connector.price_per_kwh).toFixed(2)}/kWh`,
+                  }))}
+                />
                 {availableConnectors.length === 0 && <div className="vw-form-hint">No available connectors right now.</div>}
               </label>
               <label className="vw-form-group">
                 <span className="vw-label">Vehicle</span>
-                <select className="vw-select" value={bookingForm.vehicle} onChange={(e) => setBookingForm({ ...bookingForm, vehicle: e.target.value })}>
-                  <option value="">No vehicle selected</option>
-                  {vehicles.map((vehicle) => (
-                    <option key={vehicle.id} value={vehicle.id}>
-                      {vehicle.make} {vehicle.model}
-                    </option>
-                  ))}
-                </select>
+                <SelectMenu
+                  value={bookingForm.vehicle}
+                  onChange={(v) => setBookingForm({ ...bookingForm, vehicle: v })}
+                  placeholder="No vehicle selected"
+                  options={vehicles.map((vehicle) => ({
+                    value: String(vehicle.id),
+                    label: `${vehicle.make} ${vehicle.model}`,
+                    hint: vehicle.license_plate || undefined,
+                  }))}
+                />
               </label>
               <label className="vw-form-group">
                 <span className="vw-label">Start time</span>
@@ -190,8 +371,13 @@ export default function StationDetailPage() {
                   placeholder="Optional instructions"
                 />
               </label>
-              {bookingMutation.isSuccess && <div className="vw-alert vw-alert-success">Booking created successfully.</div>}
-              {bookingMutation.isError && <div className="vw-alert vw-alert-danger">Could not create this booking. Please try another time or connector.</div>}
+              {bookingMutation.isSuccess && <div className="vw-alert vw-alert-success" role="status">Booking created successfully. Manage it from <Link to="/bookings">My Bookings</Link>.</div>}
+              {bookingMutation.isError && (
+                <div className="vw-alert vw-alert-danger" role="alert">
+                  {bookingMutation.error?.response?.data?.detail
+                    || 'Could not create this booking. Please try another time or connector.'}
+                </div>
+              )}
               <button className="vw-btn vw-btn-primary" disabled={!canBook || bookingMutation.isPending || availableConnectors.length === 0}>
                 {bookingMutation.isPending ? 'Booking...' : 'Book charger'}
               </button>

@@ -75,6 +75,20 @@ class Payment(models.Model):
             models.Index(fields=["user", "status"]),
             models.Index(fields=["status"]),
         ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=0),
+                name="payment_amount_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(platform_fee__gte=0),
+                name="payment_fee_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(owner_payout__gte=0),
+                name="payment_owner_payout_non_negative",
+            ),
+        ]
 
     def __str__(self):
         return f"Payment #{self.pk} - ${self.amount} ({self.status})"

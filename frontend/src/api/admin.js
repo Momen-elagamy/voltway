@@ -3,11 +3,11 @@ import client from './client';
 export const getAdminUsers = (params) =>
   client.get('/auth/admin/users/', { params });
 
-export const getAdminUser = (id) =>
-  client.get(`/auth/admin/users/${id}/`);
-
 export const updateAdminUser = (id, data) =>
   client.patch(`/auth/admin/users/${id}/`, data);
+
+export const getAdminOwnerApplications = (params) =>
+  client.get('/auth/admin/owner-applications/', { params });
 
 export const getCustomerDashboard = () =>
   client.get('/auth/customer/dashboard/');
@@ -53,3 +53,49 @@ export const getAdminReviews = (params) =>
 
 export const adminReviewRespond = (id, response) =>
   client.post(`/reviews/admin/${id}/respond/`, { response });
+
+export const getAdminDisputes = (params) =>
+  client.get('/disputes/admin/', { params });
+
+export const adminDisputeAssign = (id, userId) =>
+  client.patch(`/disputes/admin/${id}/assign/`, { user_id: userId });
+
+export const adminDisputeResolve = (id, data) =>
+  client.patch(`/disputes/admin/${id}/resolve/`, data);
+
+export const adminDisputeReject = (id, reason) =>
+  client.patch(`/disputes/admin/${id}/reject/`, { reason });
+
+export const adminDisputeMessages = (id) =>
+  client.get(`/disputes/admin/${id}/messages/`);
+
+export const adminDisputeReply = (id, body) =>
+  client.post(`/disputes/admin/${id}/messages/`, { body });
+
+/* ---- Operations center / network / analytics ---- */
+
+export const getAdminOperations = () =>
+  client.get('/admin/operations/overview/');
+
+export const getAdminNetwork = () =>
+  client.get('/admin/operations/network/');
+
+export const getAdminAnalytics = () =>
+  client.get('/admin/operations/analytics/');
+
+export const getAdminReconciliation = () =>
+  client.get('/admin/operations/reconciliation/');
+
+/* ---- Notification templates ---- */
+
+export const getNotificationTemplates = () =>
+  client.get('/notifications/admin/templates/');
+
+export const createNotificationTemplate = (data) =>
+  client.post('/notifications/admin/templates/', data);
+
+export const updateNotificationTemplate = (id, data) =>
+  client.patch(`/notifications/admin/templates/${id}/`, data);
+
+export const deleteNotificationTemplate = (id) =>
+  client.delete(`/notifications/admin/templates/${id}/`);

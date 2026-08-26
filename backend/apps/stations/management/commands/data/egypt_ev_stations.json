@@ -1,0 +1,2931 @@
+{
+ "meta": {
+  "description": "Verified Egyptian EV charging locations compiled from public sources.",
+  "sources": [
+   "Open Charge Map (openchargemap.io) — CC BY 4.0, mirrored from Infinity EV / TAQA Volt / MegaPlug / Elsewedy Plug / Sha7en / IKARUS / Electra app-API snapshots",
+   "Electra Egypt official public stations API (admin.electrachargers.com/api/stations)"
+  ],
+  "notes": [
+   "Coordinates are exact values published by the sources; nothing generated randomly.",
+   "Connector statuses and prices seeded by this command are DEMO application state, not live/verified real-world data.",
+   "GB/T connectors exist at some Egyptian sites but are not representable in the current schema, so they are omitted (documented in SEED_DATA_SOURCES.md)."
+  ]
+ },
+ "deduped": [
+  {
+   "kept": "ocm-501020",
+   "dropped": "ocm-501018",
+   "name": "Amwaj: 4"
+  },
+  {
+   "kept": "ocm-501022",
+   "dropped": "ocm-501017",
+   "name": "CFC: Podium 2/P9"
+  },
+  {
+   "kept": "ocm-501020",
+   "dropped": "ocm-501016",
+   "name": "Amwaj: 3"
+  },
+  {
+   "kept": "ocm-501020",
+   "dropped": "ocm-501015",
+   "name": "Amwaj: 1"
+  },
+  {
+   "kept": "ocm-501014",
+   "dropped": "ocm-501013",
+   "name": "Stella Marina: 2"
+  },
+  {
+   "kept": "ocm-499898",
+   "dropped": "ocm-499896",
+   "name": "Playa: Beach Parking 7"
+  },
+  {
+   "kept": "electra-14",
+   "dropped": "ocm-494929",
+   "name": "Green Plaza"
+  },
+  {
+   "kept": "electra-13",
+   "dropped": "ocm-494453",
+   "name": "Hilton Kings Ranch"
+  },
+  {
+   "kept": "ocm-494306",
+   "dropped": "ocm-493825",
+   "name": "Al Borouj Station 4"
+  },
+  {
+   "kept": "ocm-493823",
+   "dropped": "ocm-493822",
+   "name": "Al Borouj Station 5"
+  },
+  {
+   "kept": "ocm-493803",
+   "dropped": "ocm-493802",
+   "name": "Mountain View iCity: Mosque"
+  },
+  {
+   "kept": "ocm-302534",
+   "dropped": "ocm-306536",
+   "name": "Swan Lake: EV 09"
+  },
+  {
+   "kept": "ocm-302534",
+   "dropped": "ocm-306535",
+   "name": "Swan Lake: EV 06"
+  },
+  {
+   "kept": "electra-15",
+   "dropped": "ocm-492957",
+   "name": "West Park Mall"
+  }
+ ],
+ "stations": [
+  {
+   "key": "electra-2",
+   "name": "Mobil Gas Station - AUC",
+   "operator": "Electra (EG)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.015958,
+   "longitude": 31.517251,
+   "address": "Mobil Gas Station, AUC Avenue, New Cairo",
+   "status": "active",
+   "public_access": true,
+   "opening_hours_24": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 60.0,
+     "current": "DC"
+    },
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "2",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "electra-10",
+   "name": "A1 Gas Station - Sheikh Zayed",
+   "operator": "Electra (EG)",
+   "city": "Sheikh Zayed",
+   "governorate": "Giza",
+   "latitude": 30.048752,
+   "longitude": 30.977798,
+   "address": "A1 Gas Station, Second Al Sheikh Zayed",
+   "status": "active",
+   "public_access": true,
+   "opening_hours_24": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 60.0,
+     "current": "DC"
+    },
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "10",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "electra-11",
+   "name": "Galleria 40",
+   "operator": "Electra (EG)",
+   "city": "Sheikh Zayed",
+   "governorate": "Giza",
+   "latitude": 30.01656,
+   "longitude": 31.0012,
+   "address": "Galleria 40, 26th of July Corridor, First Al Sheikh Zayed",
+   "status": "active",
+   "public_access": true,
+   "opening_hours_24": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "11",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "electra-12",
+   "name": "Triumph Luxury Hotel - New Cairo",
+   "operator": "Electra (EG)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.00343,
+   "longitude": 31.400922,
+   "address": "Triumph Luxury Hotel, New Cairo",
+   "status": "active",
+   "public_access": true,
+   "opening_hours_24": false,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "12",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "electra-13",
+   "name": "Hilton Kings Ranch - Alexandria",
+   "operator": "Electra (EG)",
+   "city": "Alexandria",
+   "governorate": "Alexandria",
+   "latitude": 30.982135,
+   "longitude": 29.692754,
+   "address": "Hilton Kings Ranch, Alexandria",
+   "status": "active",
+   "public_access": true,
+   "opening_hours_24": false,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "13",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "electra-14",
+   "name": "Green Plaza - Alexandria",
+   "operator": "Electra (EG)",
+   "city": "Alexandria",
+   "governorate": "Alexandria",
+   "latitude": 31.206585,
+   "longitude": 29.964204,
+   "address": "Green Plaza Mall, 14 May St, Alexandria",
+   "status": "inactive",
+   "public_access": true,
+   "opening_hours_24": false,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "14",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "electra-15",
+   "name": "West Park Mall - 6th Of October",
+   "operator": "Electra (EG)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 30.0073,
+   "longitude": 30.963835,
+   "address": "West Park Mall, 6th of October City",
+   "status": "active",
+   "public_access": true,
+   "opening_hours_24": false,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": null,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "15",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "electra-16",
+   "name": "New Giza Sports Club -Giza",
+   "operator": "Electra (EG)",
+   "city": "Giza",
+   "governorate": "Giza",
+   "latitude": 30.004528,
+   "longitude": 31.066161,
+   "address": "New Giza Sports Club, Giza",
+   "status": "active",
+   "public_access": true,
+   "opening_hours_24": false,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "16",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "electra-17",
+   "name": "Polaris Industrial Park HQ - 6th of October",
+   "operator": "Electra (EG)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.958999,
+   "longitude": 30.885824,
+   "address": "Polaris Industrial Park HQ, 6th of October City",
+   "status": "active",
+   "public_access": true,
+   "opening_hours_24": false,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": null,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "17",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "electra-18",
+   "name": "Coral Sea Resort - Ain Sokhna",
+   "operator": "Electra (EG)",
+   "city": "Ain Sokhna",
+   "governorate": "Suez",
+   "latitude": 29.216131,
+   "longitude": 32.620768,
+   "address": "Coral Sea Resort, Ain Sokhna",
+   "status": "inactive",
+   "public_access": true,
+   "opening_hours_24": false,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Electra official website API",
+    "ref": "18",
+    "url": "https://admin.electrachargers.com/api/stations"
+   }
+  },
+  {
+   "key": "ocm-505824",
+   "name": "Watanya: El Dabaa",
+   "operator": "MegaPlug (EG)",
+   "city": "El Dabaa",
+   "governorate": "Matrouh",
+   "latitude": 31.058483,
+   "longitude": 28.214249,
+   "address": "El Dabaa, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 80.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "505824",
+    "url": "https://openchargemap.io/poi/details/505824"
+   }
+  },
+  {
+   "key": "ocm-505662",
+   "name": "Mena Oasis",
+   "operator": "IKARUS (Egypt)",
+   "city": "Ain Sokhna",
+   "governorate": "Suez",
+   "latitude": 29.532616,
+   "longitude": 32.372033,
+   "address": "Ain Sokhna, Suez Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    },
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "505662",
+    "url": "https://openchargemap.io/poi/details/505662"
+   }
+  },
+  {
+   "key": "ocm-505661",
+   "name": "Porto Said Hotel",
+   "operator": "Sha7en (Egypt)",
+   "city": "Port Said",
+   "governorate": "Port Said",
+   "latitude": 31.355131,
+   "longitude": 32.077535,
+   "address": "Port Said, Port Said Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "505661",
+    "url": "https://openchargemap.io/poi/details/505661"
+   }
+  },
+  {
+   "key": "ocm-505436",
+   "name": "Moria Mall",
+   "operator": "IKARUS (Egypt)",
+   "city": "New Damietta",
+   "governorate": "Damietta",
+   "latitude": 31.453716,
+   "longitude": 31.69102,
+   "address": "New Damietta, Damietta Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    },
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "505436",
+    "url": "https://openchargemap.io/poi/details/505436"
+   }
+  },
+  {
+   "key": "ocm-505364",
+   "name": "Watanya: Sahrawy 2",
+   "operator": "MegaPlug (EG)",
+   "city": "Cairo-Alexandria Desert Road",
+   "governorate": "Beheira",
+   "latitude": 30.484927,
+   "longitude": 30.261816,
+   "address": "Cairo-Alexandria Desert Road, Beheira Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 120.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "505364",
+    "url": "https://openchargemap.io/poi/details/505364"
+   }
+  },
+  {
+   "key": "ocm-505363",
+   "name": "Watanya: New Capital",
+   "operator": "MegaPlug (EG)",
+   "city": "New Administrative Capital",
+   "governorate": "Cairo",
+   "latitude": 30.01363,
+   "longitude": 31.604136,
+   "address": "New Administrative Capital, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 80.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "505363",
+    "url": "https://openchargemap.io/poi/details/505363"
+   }
+  },
+  {
+   "key": "ocm-505061",
+   "name": "Watanya: Road El Farag",
+   "operator": "MegaPlug (EG)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 30.106623,
+   "longitude": 31.010135,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 160.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "505061",
+    "url": "https://openchargemap.io/poi/details/505061"
+   }
+  },
+  {
+   "key": "ocm-504924",
+   "name": "Watanya: Dabaa 5",
+   "operator": "MegaPlug (EG)",
+   "city": "El Dabaa",
+   "governorate": "Beheira",
+   "latitude": 30.214641,
+   "longitude": 29.790057,
+   "address": "El Dabaa, Beheira Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 160.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "504924",
+    "url": "https://openchargemap.io/poi/details/504924"
+   }
+  },
+  {
+   "key": "ocm-504148",
+   "name": "Three Corners Rihana",
+   "operator": "TAQA Volt (EG)",
+   "city": "El Gouna",
+   "governorate": "Red Sea",
+   "latitude": 27.398707,
+   "longitude": 33.673378,
+   "address": "El Gouna, Red Sea Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "504148",
+    "url": "https://openchargemap.io/poi/details/504148"
+   }
+  },
+  {
+   "key": "ocm-504147",
+   "name": "Watanya: New Capital 6",
+   "operator": "TAQA Volt (EG)",
+   "city": "New Administrative Capital",
+   "governorate": "Cairo",
+   "latitude": 30.022542,
+   "longitude": 31.668373,
+   "address": "New Administrative Capital, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "504147",
+    "url": "https://openchargemap.io/poi/details/504147"
+   }
+  },
+  {
+   "key": "ocm-504146",
+   "name": "Watanya: New Capital 4",
+   "operator": "TAQA Volt (EG)",
+   "city": "New Administrative Capital",
+   "governorate": "Cairo",
+   "latitude": 30.007709,
+   "longitude": 31.672536,
+   "address": "New Administrative Capital, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "504146",
+    "url": "https://openchargemap.io/poi/details/504146"
+   }
+  },
+  {
+   "key": "ocm-503674",
+   "name": "Al Assuty Rest",
+   "operator": "",
+   "city": "Assiut",
+   "governorate": "Assiut",
+   "latitude": 28.129249,
+   "longitude": 30.522289,
+   "address": "Assiut, Assiut Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "503674",
+    "url": "https://openchargemap.io/poi/details/503674"
+   }
+  },
+  {
+   "key": "ocm-501971",
+   "name": "Ashjar District",
+   "operator": "Sha7en (Egypt)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.953597,
+   "longitude": 31.066768,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501971",
+    "url": "https://openchargemap.io/poi/details/501971"
+   }
+  },
+  {
+   "key": "ocm-501970",
+   "name": "La Centerra",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "El Alamein",
+   "governorate": "Matrouh",
+   "latitude": 30.850782,
+   "longitude": 28.946604,
+   "address": "El Alamein, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501970",
+    "url": "https://openchargemap.io/poi/details/501970"
+   }
+  },
+  {
+   "key": "ocm-501969",
+   "name": "Stella di Mare",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "Ain Sokhna",
+   "governorate": "Suez",
+   "latitude": 29.669035,
+   "longitude": 32.351715,
+   "address": "Ain Sokhna, Suez Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501969",
+    "url": "https://openchargemap.io/poi/details/501969"
+   }
+  },
+  {
+   "key": "ocm-501968",
+   "name": "O West: Sports Club",
+   "operator": "Infinity EV (Egypt)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.959324,
+   "longitude": 30.999802,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 6,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501968",
+    "url": "https://openchargemap.io/poi/details/501968"
+   }
+  },
+  {
+   "key": "ocm-501025",
+   "name": "Stone Residence - 239 - water tank",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "Katameya",
+   "governorate": "Cairo",
+   "latitude": 29.982862,
+   "longitude": 31.387215,
+   "address": "Katameya, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501025",
+    "url": "https://openchargemap.io/poi/details/501025"
+   }
+  },
+  {
+   "key": "ocm-501024",
+   "name": "Amwaj: Community HUB",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "Sidi Abdel Rahman",
+   "governorate": "Matrouh",
+   "latitude": 30.992262,
+   "longitude": 28.683268,
+   "address": "Sidi Abdel Rahman, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501024",
+    "url": "https://openchargemap.io/poi/details/501024"
+   }
+  },
+  {
+   "key": "ocm-501023",
+   "name": "Bay 7",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "Sidi Heneish",
+   "governorate": "Matrouh",
+   "latitude": 31.191401,
+   "longitude": 27.629738,
+   "address": "Sidi Heneish, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501023",
+    "url": "https://openchargemap.io/poi/details/501023"
+   }
+  },
+  {
+   "key": "ocm-501022",
+   "name": "CFC: Podium 2/P8",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.024673,
+   "longitude": 31.405157,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501022",
+    "url": "https://openchargemap.io/poi/details/501022"
+   }
+  },
+  {
+   "key": "ocm-501021",
+   "name": "Zahra: North Coast",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "Sidi Abdel Rahman",
+   "governorate": "Matrouh",
+   "latitude": 30.933748,
+   "longitude": 28.802534,
+   "address": "Sidi Abdel Rahman, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501021",
+    "url": "https://openchargemap.io/poi/details/501021"
+   }
+  },
+  {
+   "key": "ocm-501020",
+   "name": "Amwaj: 2",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "Sidi Abdel Rahman",
+   "governorate": "Matrouh",
+   "latitude": 30.99577,
+   "longitude": 28.685057,
+   "address": "Sidi Abdel Rahman, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501020",
+    "url": "https://openchargemap.io/poi/details/501020"
+   }
+  },
+  {
+   "key": "ocm-501014",
+   "name": "Stella Marina: 1",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "El Alamein",
+   "governorate": "Matrouh",
+   "latitude": 30.845018,
+   "longitude": 28.934406,
+   "address": "El Alamein, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501014",
+    "url": "https://openchargemap.io/poi/details/501014"
+   }
+  },
+  {
+   "key": "ocm-501012",
+   "name": "Stone Residence - Club House",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "Katameya",
+   "governorate": "Cairo",
+   "latitude": 29.97828,
+   "longitude": 31.381973,
+   "address": "Katameya, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "chademo",
+     "count": 1,
+     "kw": 50.0,
+     "current": "DC"
+    },
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    },
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 50.0,
+     "current": "DC"
+    },
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 50.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501012",
+    "url": "https://openchargemap.io/poi/details/501012"
+   }
+  },
+  {
+   "key": "ocm-501010",
+   "name": "Mountain View Chillout",
+   "operator": "Sha7en (Egypt)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.987929,
+   "longitude": 30.888904,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "501010",
+    "url": "https://openchargemap.io/poi/details/501010"
+   }
+  },
+  {
+   "key": "ocm-500558",
+   "name": "MV Ras Elhekma Yellow beach",
+   "operator": "Sha7en (Egypt)",
+   "city": "Ras El Hekma",
+   "governorate": "Matrouh",
+   "latitude": 31.086014,
+   "longitude": 28.025132,
+   "address": "Ras El Hekma, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "500558",
+    "url": "https://openchargemap.io/poi/details/500558"
+   }
+  },
+  {
+   "key": "ocm-500408",
+   "name": "Raya HQ",
+   "operator": "Electra (EG)",
+   "city": "Maadi",
+   "governorate": "Cairo",
+   "latitude": 29.962501,
+   "longitude": 31.3203,
+   "address": "Maadi, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "500408",
+    "url": "https://openchargemap.io/poi/details/500408"
+   }
+  },
+  {
+   "key": "ocm-500195",
+   "name": "Porto Golf",
+   "operator": "IKARUS (Egypt)",
+   "city": "El Alamein",
+   "governorate": "Matrouh",
+   "latitude": 30.844555,
+   "longitude": 28.924395,
+   "address": "El Alamein, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 9,
+     "kw": 22.0,
+     "current": "AC"
+    },
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "500195",
+    "url": "https://openchargemap.io/poi/details/500195"
+   }
+  },
+  {
+   "key": "ocm-499904",
+   "name": "Porto Matrouh",
+   "operator": "Sha7en (Egypt)",
+   "city": "Marsa Matruh",
+   "governorate": "Matrouh",
+   "latitude": 31.369666,
+   "longitude": 27.169511,
+   "address": "Marsa Matruh, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499904",
+    "url": "https://openchargemap.io/poi/details/499904"
+   }
+  },
+  {
+   "key": "ocm-499903",
+   "name": "The View Residence",
+   "operator": "Sha7en (Egypt)",
+   "city": "Hurghada",
+   "governorate": "Red Sea",
+   "latitude": 27.204611,
+   "longitude": 33.846008,
+   "address": "Hurghada, Red Sea Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499903",
+    "url": "https://openchargemap.io/poi/details/499903"
+   }
+  },
+  {
+   "key": "ocm-499902",
+   "name": "Eamar Mall",
+   "operator": "Sha7en (Egypt)",
+   "city": "Tanta",
+   "governorate": "Gharbia",
+   "latitude": 30.797903,
+   "longitude": 31.007656,
+   "address": "Tanta, Gharbia Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499902",
+    "url": "https://openchargemap.io/poi/details/499902"
+   }
+  },
+  {
+   "key": "ocm-499901",
+   "name": "New Moon Hotel",
+   "operator": "TAQA Volt (EG)",
+   "city": "Nuweiba",
+   "governorate": "South Sinai",
+   "latitude": 29.122082,
+   "longitude": 34.682123,
+   "address": "Nuweiba, South Sinai Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499901",
+    "url": "https://openchargemap.io/poi/details/499901"
+   }
+  },
+  {
+   "key": "ocm-499900",
+   "name": "Polaris Parks",
+   "operator": "TAQA Volt (EG)",
+   "city": "Sadat City",
+   "governorate": "Monufia",
+   "latitude": 30.428914,
+   "longitude": 30.592499,
+   "address": "Sadat City, Monufia Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499900",
+    "url": "https://openchargemap.io/poi/details/499900"
+   }
+  },
+  {
+   "key": "ocm-499899",
+   "name": "Fiord Club Resort",
+   "operator": "TAQA Volt (EG)",
+   "city": "Nuweiba",
+   "governorate": "South Sinai",
+   "latitude": 29.028654,
+   "longitude": 34.673154,
+   "address": "Nuweiba, South Sinai Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499899",
+    "url": "https://openchargemap.io/poi/details/499899"
+   }
+  },
+  {
+   "key": "ocm-499898",
+   "name": "Playa: Beach Parking 6",
+   "operator": "Infinity EV (Egypt)",
+   "city": "El Dabaa",
+   "governorate": "Matrouh",
+   "latitude": 31.033129,
+   "longitude": 28.579164,
+   "address": "El Dabaa, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 11.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499898",
+    "url": "https://openchargemap.io/poi/details/499898"
+   }
+  },
+  {
+   "key": "ocm-499897",
+   "name": "Diplo",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Sidi Abdel Rahman",
+   "governorate": "Matrouh",
+   "latitude": 30.955888,
+   "longitude": 28.773006,
+   "address": "Sidi Abdel Rahman, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499897",
+    "url": "https://openchargemap.io/poi/details/499897"
+   }
+  },
+  {
+   "key": "ocm-499895",
+   "name": "Mobil: New Sohag",
+   "operator": "Infinity EV (Egypt)",
+   "city": "New Sohag",
+   "governorate": "Sohag",
+   "latitude": 26.456013,
+   "longitude": 31.678917,
+   "address": "New Sohag, Sohag Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499895",
+    "url": "https://openchargemap.io/poi/details/499895"
+   }
+  },
+  {
+   "key": "ocm-499893",
+   "name": "Allegria: Club S",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Sheikh Zayed",
+   "governorate": "Giza",
+   "latitude": 30.06813,
+   "longitude": 30.964403,
+   "address": "Sheikh Zayed, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "499893",
+    "url": "https://openchargemap.io/poi/details/499893"
+   }
+  },
+  {
+   "key": "ocm-498827",
+   "name": "Watanya: Waha",
+   "operator": "MegaPlug (EG)",
+   "city": "Nasr City",
+   "governorate": "Cairo",
+   "latitude": 30.043786,
+   "longitude": 31.381232,
+   "address": "Nasr City, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 40.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "498827",
+    "url": "https://openchargemap.io/poi/details/498827"
+   }
+  },
+  {
+   "key": "ocm-498477",
+   "name": "Kayan",
+   "operator": "Electra (EG)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 30.003724,
+   "longitude": 30.904086,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 8,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "498477",
+    "url": "https://openchargemap.io/poi/details/498477"
+   }
+  },
+  {
+   "key": "ocm-498178",
+   "name": "Latin District",
+   "operator": "Electra (EG)",
+   "city": "El Alamein",
+   "governorate": "Matrouh",
+   "latitude": 30.856749,
+   "longitude": 28.901829,
+   "address": "El Alamein, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "498178",
+    "url": "https://openchargemap.io/poi/details/498178"
+   }
+  },
+  {
+   "key": "ocm-497436",
+   "name": "Watanya: El Fashen",
+   "operator": "MegaPlug (EG)",
+   "city": "Beni Suef",
+   "governorate": "Beni Suef",
+   "latitude": 28.829629,
+   "longitude": 30.717137,
+   "address": "Beni Suef, Beni Suef Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 40.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "497436",
+    "url": "https://openchargemap.io/poi/details/497436"
+   }
+  },
+  {
+   "key": "ocm-497435",
+   "name": "Safir",
+   "operator": "IKARUS (Egypt)",
+   "city": "Marsa Matruh",
+   "governorate": "Matrouh",
+   "latitude": 31.371868,
+   "longitude": 27.200088,
+   "address": "Marsa Matruh, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "497435",
+    "url": "https://openchargemap.io/poi/details/497435"
+   }
+  },
+  {
+   "key": "ocm-497092",
+   "name": "Porto Marina",
+   "operator": "IKARUS (Egypt)",
+   "city": "El Alamein",
+   "governorate": "Matrouh",
+   "latitude": 30.826599,
+   "longitude": 29.006373,
+   "address": "El Alamein, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "497092",
+    "url": "https://openchargemap.io/poi/details/497092"
+   }
+  },
+  {
+   "key": "ocm-496801",
+   "name": "Raya HQ",
+   "operator": "Electra (EG)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.995258,
+   "longitude": 30.968997,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 3,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "496801",
+    "url": "https://openchargemap.io/poi/details/496801"
+   }
+  },
+  {
+   "key": "ocm-495546",
+   "name": "Chillout: Waslet Dahshour",
+   "operator": "MegaPlug (EG)",
+   "city": "Sheikh Zayed",
+   "governorate": "Giza",
+   "latitude": 30.02977,
+   "longitude": 30.964361,
+   "address": "Sheikh Zayed, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 80.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "495546",
+    "url": "https://openchargemap.io/poi/details/495546"
+   }
+  },
+  {
+   "key": "ocm-495515",
+   "name": "Heritage City",
+   "operator": "Electra (EG)",
+   "city": "El Alamein",
+   "governorate": "Matrouh",
+   "latitude": 30.853932,
+   "longitude": 28.904536,
+   "address": "El Alamein, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 180.0,
+     "current": "DC"
+    },
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "495515",
+    "url": "https://openchargemap.io/poi/details/495515"
+   }
+  },
+  {
+   "key": "ocm-495514",
+   "name": "The Gate Mall",
+   "operator": "Electra (EG)",
+   "city": "New Sohag",
+   "governorate": "Sohag",
+   "latitude": 26.454082,
+   "longitude": 31.677819,
+   "address": "New Sohag, Sohag Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 120.0,
+     "current": "DC"
+    },
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "495514",
+    "url": "https://openchargemap.io/poi/details/495514"
+   }
+  },
+  {
+   "key": "ocm-495513",
+   "name": "Down Town Mall",
+   "operator": "Electra (EG)",
+   "city": "New Sohag",
+   "governorate": "Sohag",
+   "latitude": 26.43913,
+   "longitude": 31.670346,
+   "address": "New Sohag, Sohag Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "495513",
+    "url": "https://openchargemap.io/poi/details/495513"
+   }
+  },
+  {
+   "key": "ocm-495450",
+   "name": "Polaris Parks",
+   "operator": "TAQA Volt (EG)",
+   "city": "Sadat City",
+   "governorate": "Monufia",
+   "latitude": 30.424455,
+   "longitude": 30.593399,
+   "address": "Sadat City, Monufia Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "495450",
+    "url": "https://openchargemap.io/poi/details/495450"
+   }
+  },
+  {
+   "key": "ocm-495320",
+   "name": "Heliopolis Residence",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "El Shorouk",
+   "governorate": "Cairo",
+   "latitude": 30.13867,
+   "longitude": 31.626097,
+   "address": "El Shorouk, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "495320",
+    "url": "https://openchargemap.io/poi/details/495320"
+   }
+  },
+  {
+   "key": "ocm-494676",
+   "name": "Chillout: Ras El Hekma 2",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "Ras El Hekma",
+   "governorate": "Matrouh",
+   "latitude": 31.100187,
+   "longitude": 27.846561,
+   "address": "Ras El Hekma, Matrouh Governorate, Egypt",
+   "status": "pending_review",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 40.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "494676",
+    "url": "https://openchargemap.io/poi/details/494676"
+   }
+  },
+  {
+   "key": "ocm-494306",
+   "name": "Al Borouj Station 3",
+   "operator": "TAQA Volt (EG)",
+   "city": "New Heliopolis",
+   "governorate": "Cairo",
+   "latitude": 30.200862,
+   "longitude": 31.668984,
+   "address": "New Heliopolis, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "494306",
+    "url": "https://openchargemap.io/poi/details/494306"
+   }
+  },
+  {
+   "key": "ocm-494304",
+   "name": "Westin Katameya Hotel",
+   "operator": "Infinity EV (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.003335,
+   "longitude": 31.521796,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "494304",
+    "url": "https://openchargemap.io/poi/details/494304"
+   }
+  },
+  {
+   "key": "ocm-494160",
+   "name": "Polaris Industrial Park",
+   "operator": "TAQA Volt (EG)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.961389,
+   "longitude": 30.883611,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "494160",
+    "url": "https://openchargemap.io/poi/details/494160"
+   }
+  },
+  {
+   "key": "ocm-494159",
+   "name": "Polaris Industrial Park",
+   "operator": "TAQA Volt (EG)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.9367,
+   "longitude": 30.8565,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "494159",
+    "url": "https://openchargemap.io/poi/details/494159"
+   }
+  },
+  {
+   "key": "ocm-494158",
+   "name": "CPC: Industrial Zone",
+   "operator": "TAQA Volt (EG)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.94877,
+   "longitude": 30.876411,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "494158",
+    "url": "https://openchargemap.io/poi/details/494158"
+   }
+  },
+  {
+   "key": "ocm-493826",
+   "name": "Watanya: Abu Tatlat",
+   "operator": "TAQA Volt (EG)",
+   "city": "Alexandria",
+   "governorate": "Alexandria",
+   "latitude": 31.062559,
+   "longitude": 29.710485,
+   "address": "Alexandria, Alexandria Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493826",
+    "url": "https://openchargemap.io/poi/details/493826"
+   }
+  },
+  {
+   "key": "ocm-493824",
+   "name": "CFC: Taxi Drop",
+   "operator": "TAQA Volt (EG)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.027229,
+   "longitude": 31.40769,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493824",
+    "url": "https://openchargemap.io/poi/details/493824"
+   }
+  },
+  {
+   "key": "ocm-493823",
+   "name": "Al Borouj Station 6",
+   "operator": "TAQA Volt (EG)",
+   "city": "New Heliopolis",
+   "governorate": "Cairo",
+   "latitude": 30.197702,
+   "longitude": 31.661791,
+   "address": "New Heliopolis, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493823",
+    "url": "https://openchargemap.io/poi/details/493823"
+   }
+  },
+  {
+   "key": "ocm-493821",
+   "name": "Azad",
+   "operator": "TAQA Volt (EG)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.012713,
+   "longitude": 31.508705,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493821",
+    "url": "https://openchargemap.io/poi/details/493821"
+   }
+  },
+  {
+   "key": "ocm-493820",
+   "name": "Bloomfield",
+   "operator": "TAQA Volt (EG)",
+   "city": "Mostakbal City",
+   "governorate": "Cairo",
+   "latitude": 30.070807,
+   "longitude": 31.648159,
+   "address": "Mostakbal City, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493820",
+    "url": "https://openchargemap.io/poi/details/493820"
+   }
+  },
+  {
+   "key": "ocm-493819",
+   "name": "Paradisio Hotel",
+   "operator": "TAQA Volt (EG)",
+   "city": "El Gouna",
+   "governorate": "Red Sea",
+   "latitude": 27.386157,
+   "longitude": 33.682336,
+   "address": "El Gouna, Red Sea Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493819",
+    "url": "https://openchargemap.io/poi/details/493819"
+   }
+  },
+  {
+   "key": "ocm-493818",
+   "name": "Watanya: El Mahmoudeya",
+   "operator": "TAQA Volt (EG)",
+   "city": "Alexandria",
+   "governorate": "Alexandria",
+   "latitude": 31.222505,
+   "longitude": 29.971454,
+   "address": "Alexandria, Alexandria Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 90.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493818",
+    "url": "https://openchargemap.io/poi/details/493818"
+   }
+  },
+  {
+   "key": "ocm-493816",
+   "name": "Porto Sokhna: Panorama",
+   "operator": "Sha7en (Egypt)",
+   "city": "Ain Sokhna",
+   "governorate": "Suez",
+   "latitude": 29.434084,
+   "longitude": 32.478818,
+   "address": "Ain Sokhna, Suez Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493816",
+    "url": "https://openchargemap.io/poi/details/493816"
+   }
+  },
+  {
+   "key": "ocm-493815",
+   "name": "Porto Sokhna: Telefrique",
+   "operator": "Sha7en (Egypt)",
+   "city": "Ain Sokhna",
+   "governorate": "Suez",
+   "latitude": 29.442135,
+   "longitude": 32.479161,
+   "address": "Ain Sokhna, Suez Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493815",
+    "url": "https://openchargemap.io/poi/details/493815"
+   }
+  },
+  {
+   "key": "ocm-493814",
+   "name": "Louly Beach",
+   "operator": "Sha7en (Egypt)",
+   "city": "Ain Sokhna",
+   "governorate": "Suez",
+   "latitude": 29.541529,
+   "longitude": 32.368782,
+   "address": "Ain Sokhna, Suez Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493814",
+    "url": "https://openchargemap.io/poi/details/493814"
+   }
+  },
+  {
+   "key": "ocm-493813",
+   "name": "Nile View Mall",
+   "operator": "Sha7en (Egypt)",
+   "city": "Banha",
+   "governorate": "Qalyubia",
+   "latitude": 30.464204,
+   "longitude": 31.177408,
+   "address": "Banha, Qalyubia Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493813",
+    "url": "https://openchargemap.io/poi/details/493813"
+   }
+  },
+  {
+   "key": "ocm-493812",
+   "name": "CIC New Cairo",
+   "operator": "Sha7en (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.034527,
+   "longitude": 31.429372,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493812",
+    "url": "https://openchargemap.io/poi/details/493812"
+   }
+  },
+  {
+   "key": "ocm-493811",
+   "name": "Mobil: Somabay",
+   "operator": "Sha7en (Egypt)",
+   "city": "Somabay",
+   "governorate": "Red Sea",
+   "latitude": 26.872106,
+   "longitude": 33.98001,
+   "address": "Somabay, Red Sea Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493811",
+    "url": "https://openchargemap.io/poi/details/493811"
+   }
+  },
+  {
+   "key": "ocm-493810",
+   "name": "Banque Misr Club",
+   "operator": "Sha7en (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.017927,
+   "longitude": 31.527935,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493810",
+    "url": "https://openchargemap.io/poi/details/493810"
+   }
+  },
+  {
+   "key": "ocm-493809",
+   "name": "Ashgar City October",
+   "operator": "Sha7en (Egypt)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.939451,
+   "longitude": 31.023157,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493809",
+    "url": "https://openchargemap.io/poi/details/493809"
+   }
+  },
+  {
+   "key": "ocm-493808",
+   "name": "The Address East",
+   "operator": "Sha7en (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.072399,
+   "longitude": 31.577592,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493808",
+    "url": "https://openchargemap.io/poi/details/493808"
+   }
+  },
+  {
+   "key": "ocm-493807",
+   "name": "The Address East",
+   "operator": "Sha7en (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.071811,
+   "longitude": 31.573206,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493807",
+    "url": "https://openchargemap.io/poi/details/493807"
+   }
+  },
+  {
+   "key": "ocm-493806",
+   "name": "Sarai S2",
+   "operator": "Sha7en (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.100872,
+   "longitude": 31.707832,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493806",
+    "url": "https://openchargemap.io/poi/details/493806"
+   }
+  },
+  {
+   "key": "ocm-493805",
+   "name": "Sarai S1",
+   "operator": "Sha7en (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.087935,
+   "longitude": 31.702734,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493805",
+    "url": "https://openchargemap.io/poi/details/493805"
+   }
+  },
+  {
+   "key": "ocm-493804",
+   "name": "Granda Life Shorouk",
+   "operator": "Sha7en (Egypt)",
+   "city": "El Shorouk",
+   "governorate": "Cairo",
+   "latitude": 30.120301,
+   "longitude": 31.665949,
+   "address": "El Shorouk, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493804",
+    "url": "https://openchargemap.io/poi/details/493804"
+   }
+  },
+  {
+   "key": "ocm-493803",
+   "name": "Mountain View iCity: Villas",
+   "operator": "Sha7en (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.067152,
+   "longitude": 31.58919,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493803",
+    "url": "https://openchargemap.io/poi/details/493803"
+   }
+  },
+  {
+   "key": "ocm-493801",
+   "name": "Mountain View 1",
+   "operator": "Sha7en (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.051322,
+   "longitude": 31.507733,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493801",
+    "url": "https://openchargemap.io/poi/details/493801"
+   }
+  },
+  {
+   "key": "ocm-493800",
+   "name": "KODE Sports Club",
+   "operator": "Sha7en (Egypt)",
+   "city": "New Cairo",
+   "governorate": "Cairo",
+   "latitude": 30.070473,
+   "longitude": 31.462268,
+   "address": "New Cairo, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 3,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493800",
+    "url": "https://openchargemap.io/poi/details/493800"
+   }
+  },
+  {
+   "key": "ocm-493799",
+   "name": "A1: Maadi Autostorad",
+   "operator": "Sha7en (Egypt)",
+   "city": "Maadi",
+   "governorate": "Cairo",
+   "latitude": 29.967901,
+   "longitude": 31.287454,
+   "address": "Maadi, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493799",
+    "url": "https://openchargemap.io/poi/details/493799"
+   }
+  },
+  {
+   "key": "ocm-493706",
+   "name": "Smart Village: Arab Academy",
+   "operator": "Infinity EV (Egypt)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 30.08202,
+   "longitude": 31.014699,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493706",
+    "url": "https://openchargemap.io/poi/details/493706"
+   }
+  },
+  {
+   "key": "ocm-493705",
+   "name": "Palm Hills Village Gardens Katameya VGK",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Katameya",
+   "governorate": "Cairo",
+   "latitude": 30.038919,
+   "longitude": 31.549509,
+   "address": "Katameya, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493705",
+    "url": "https://openchargemap.io/poi/details/493705"
+   }
+  },
+  {
+   "key": "ocm-493704",
+   "name": "Tala",
+   "operator": "Infinity EV (Egypt)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.983627,
+   "longitude": 30.919301,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493704",
+    "url": "https://openchargemap.io/poi/details/493704"
+   }
+  },
+  {
+   "key": "ocm-493703",
+   "name": "Smart Village: CircleK",
+   "operator": "Infinity EV (Egypt)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 30.076101,
+   "longitude": 31.017158,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493703",
+    "url": "https://openchargemap.io/poi/details/493703"
+   }
+  },
+  {
+   "key": "ocm-493702",
+   "name": "Sodic October Plaza",
+   "operator": "Infinity EV (Egypt)",
+   "city": "6th of October",
+   "governorate": "Giza",
+   "latitude": 29.99827,
+   "longitude": 30.925307,
+   "address": "6th of October, Giza Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493702",
+    "url": "https://openchargemap.io/poi/details/493702"
+   }
+  },
+  {
+   "key": "ocm-493701",
+   "name": "Uptown: Alto",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Mokattam",
+   "governorate": "Cairo",
+   "latitude": 30.019139,
+   "longitude": 31.302374,
+   "address": "Mokattam, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493701",
+    "url": "https://openchargemap.io/poi/details/493701"
+   }
+  },
+  {
+   "key": "ocm-493700",
+   "name": "Lavida",
+   "operator": "Infinity EV (Egypt)",
+   "city": "New Heliopolis",
+   "governorate": "Cairo",
+   "latitude": 30.148346,
+   "longitude": 31.674954,
+   "address": "New Heliopolis, Cairo Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "493700",
+    "url": "https://openchargemap.io/poi/details/493700"
+   }
+  },
+  {
+   "key": "ocm-290751",
+   "name": "Chillout: Ras El Hekma",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Ras El Hekma",
+   "governorate": "Matrouh",
+   "latitude": 31.101222,
+   "longitude": 27.850056,
+   "address": "Ras El Hekma, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 80.0,
+     "current": "DC"
+    },
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "290751",
+    "url": "https://openchargemap.io/poi/details/290751"
+   }
+  },
+  {
+   "key": "ocm-290750",
+   "name": "Chillout: Hacienda",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Sidi Abdel Rahman",
+   "governorate": "Matrouh",
+   "latitude": 30.998972,
+   "longitude": 28.647167,
+   "address": "Sidi Abdel Rahman, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 60.0,
+     "current": "DC"
+    },
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 150.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "290750",
+    "url": "https://openchargemap.io/poi/details/290750"
+   }
+  },
+  {
+   "key": "ocm-459427",
+   "name": "Ceasar",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Ras El Hekma",
+   "governorate": "Matrouh",
+   "latitude": 31.085772,
+   "longitude": 28.007589,
+   "address": "Ras El Hekma, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "459427",
+    "url": "https://openchargemap.io/poi/details/459427"
+   }
+  },
+  {
+   "key": "ocm-459428",
+   "name": "Ceasar Matcha",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Ras El Hekma",
+   "governorate": "Matrouh",
+   "latitude": 31.07201,
+   "longitude": 28.007828,
+   "address": "Ras El Hekma, Matrouh Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "459428",
+    "url": "https://openchargemap.io/poi/details/459428"
+   }
+  },
+  {
+   "key": "ocm-305069",
+   "name": "Ein Bay",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Ain Sokhna",
+   "governorate": "Suez",
+   "latitude": 29.722723,
+   "longitude": 32.385392,
+   "address": "Ain Sokhna, Suez Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 4,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "305069",
+    "url": "https://openchargemap.io/poi/details/305069"
+   }
+  },
+  {
+   "key": "ocm-290735",
+   "name": "Chillout: Zafarana",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Zafarana",
+   "governorate": "Red Sea",
+   "latitude": 29.097667,
+   "longitude": 32.64575,
+   "address": "Zafarana, Red Sea Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    },
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 50.0,
+     "current": "DC"
+    },
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "290735",
+    "url": "https://openchargemap.io/poi/details/290735"
+   }
+  },
+  {
+   "key": "ocm-290736",
+   "name": "Chillout: El Galala",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Ain Sokhna",
+   "governorate": "Suez",
+   "latitude": 29.641194,
+   "longitude": 32.227861,
+   "address": "Ain Sokhna, Suez Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "ccs",
+     "count": 2,
+     "kw": 60.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "290736",
+    "url": "https://openchargemap.io/poi/details/290736"
+   }
+  },
+  {
+   "key": "ocm-305070",
+   "name": "Somabay: Mesca",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Somabay",
+   "governorate": "Red Sea",
+   "latitude": 26.864542,
+   "longitude": 33.969565,
+   "address": "Somabay, Red Sea Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "305070",
+    "url": "https://openchargemap.io/poi/details/305070"
+   }
+  },
+  {
+   "key": "ocm-306742",
+   "name": "Blue Blue: Khair Zaman Parking",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Ain Sokhna",
+   "governorate": "Suez",
+   "latitude": 29.234344,
+   "longitude": 32.622515,
+   "address": "Ain Sokhna, Suez Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "306742",
+    "url": "https://openchargemap.io/poi/details/306742"
+   }
+  },
+  {
+   "key": "ocm-461153",
+   "name": "Watanya: Eyoun Moussa 1",
+   "operator": "Infinity EV (Egypt)",
+   "city": "Ras Sedr",
+   "governorate": "South Sinai",
+   "latitude": 29.835077,
+   "longitude": 32.667362,
+   "address": "Ras Sedr, South Sinai Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    },
+    {
+     "type": "ccs",
+     "count": 1,
+     "kw": 50.0,
+     "current": "DC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "461153",
+    "url": "https://openchargemap.io/poi/details/461153"
+   }
+  },
+  {
+   "key": "ocm-305593",
+   "name": "Möwenpick Hotel",
+   "operator": "TAQA Volt (EG)",
+   "city": "El Gouna",
+   "governorate": "Red Sea",
+   "latitude": 27.395612,
+   "longitude": 33.683935,
+   "address": "El Gouna, Red Sea Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 2,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "305593",
+    "url": "https://openchargemap.io/poi/details/305593"
+   }
+  },
+  {
+   "key": "ocm-302534",
+   "name": "Swan Lake: EV 14",
+   "operator": "Elsewedy Plug (EG)",
+   "city": "El Gouna",
+   "governorate": "Red Sea",
+   "latitude": 27.404426,
+   "longitude": 33.660453,
+   "address": "El Gouna, Red Sea Governorate, Egypt",
+   "status": "active",
+   "public_access": true,
+   "connectors": [
+    {
+     "type": "type2",
+     "count": 1,
+     "kw": 22.0,
+     "current": "AC"
+    }
+   ],
+   "source": {
+    "provider": "Open Charge Map",
+    "ref": "302534",
+    "url": "https://openchargemap.io/poi/details/302534"
+   }
+  }
+ ]
+}

@@ -18,7 +18,6 @@ export const getStationChargers = (stationId) => client.get(`/owner/stations/${s
 export const createStationCharger = (stationId, data) => client.post(`/owner/stations/${stationId}/chargers/`, data);
 
 export const getOwnerChargers = (params) => client.get('/owner/chargers/', { params });
-export const getOwnerCharger = (id) => client.get(`/owner/chargers/${id}/`);
 export const updateOwnerCharger = (id, data) => client.patch(`/owner/chargers/${id}/`, data);
 export const deleteOwnerCharger = (id) => client.delete(`/owner/chargers/${id}/`);
 
@@ -35,9 +34,6 @@ export const updateOwnerPricing = (id, data) => client.patch(`/owner/pricing/${i
 export const deleteOwnerPricing = (id) => client.delete(`/owner/pricing/${id}/`);
 
 export const getOwnerSchedule = (params) => client.get('/owner/schedule/', { params });
-export const createOwnerSchedule = (data) => client.post('/owner/schedule/', data);
-export const updateOwnerSchedule = (id, data) => client.patch(`/owner/schedule/${id}/`, data);
-export const deleteOwnerSchedule = (id) => client.delete(`/owner/schedule/${id}/`);
 export const bulkUpdateSchedule = (data) => client.post('/owner/schedule/bulk/', data);
 
 export const getOwnerPayouts = (params) => client.get('/owner/payouts/', { params });
@@ -47,13 +43,9 @@ export const cancelPayout = (id) => client.post(`/owner/payouts/${id}/cancel/`);
 export const getOwnerMaintenance = (params) => client.get('/owner/maintenance/', { params });
 export const createMaintenanceTicket = (data) => client.post('/owner/maintenance/', data);
 export const resolveTicket = (id) => client.patch(`/owner/maintenance/${id}/resolve/`);
-export const assignTicket = (id, data) => client.patch(`/owner/maintenance/${id}/assign/`, data);
-export const getTicketEvents = (id) => client.get(`/owner/maintenance/${id}/events/`);
-export const createTicketEvent = (id, data) => client.post(`/owner/maintenance/${id}/events/`, data);
 
 export const getOwnerStaff = (params) => client.get('/owner/staff/', { params });
 export const addStaff = (data) => client.post('/owner/staff/', data);
-export const updateStaff = (id, data) => client.patch(`/owner/staff/${id}/`, data);
 export const removeStaff = (id) => client.delete(`/owner/staff/${id}/`);
 
 export const getOwnerReviews = (params) => client.get('/owner/reviews/', { params });

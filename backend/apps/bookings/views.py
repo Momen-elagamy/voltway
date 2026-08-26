@@ -1,8 +1,10 @@
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 
 from apps.accounts.permissions import IsAdmin
+from apps.bookings.filters import BookingFilter
 from apps.bookings.models import Booking
 from apps.bookings.serializers import BookingSerializer, BookingCreateSerializer
 
@@ -10,6 +12,13 @@ from apps.bookings.serializers import BookingSerializer, BookingCreateSerializer
 class BookingViewSet(viewsets.ModelViewSet):
     serializer_class = BookingSerializer
     permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+
+    def get_throttles(self):
+        if self.action == "create":
+            self.throttle_scope = "booking_create"
+            return [ScopedRateThrottle()]
+        return []
 
     def get_queryset(self):
         return Booking.objects.select_related(
@@ -61,20 +70,11 @@ class BookingViewSet(viewsets.ModelViewSet):
 class AdminBookingViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = BookingSerializer
     permission_classes = [permissions.IsAuthenticated, IsAdmin]
+    filterset_class = BookingFilter
+    ordering_fields = ["start_time", "created_at", "status"]
+    ordering = ["-start_time"]
 
     def get_queryset(self):
-        qs = Booking.objects.select_related(
+        return Booking.objects.select_related(
             "station", "connector", "driver", "vehicle"
         )
-        status_filter = self.request.query_params.get("status")
-        station_filter = self.request.query_params.get("station_id")
-        driver_filter = self.request.query_params.get("driver_id")
-
-        if status_filter:
-            qs = qs.filter(status=status_filter)
-        if station_filter:
-            qs = qs.filter(station_id=station_filter)
-        if driver_filter:
-            qs = qs.filter(driver_id=driver_filter)
-
-        return qs

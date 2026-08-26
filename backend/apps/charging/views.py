@@ -3,6 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.accounts.permissions import IsAdmin
+from apps.charging.filters import ChargingSessionFilter
 from apps.charging.models import ChargingSession
 from apps.charging.serializers import ChargingSessionSerializer
 
@@ -17,26 +18,17 @@ class CustomerSessionViewSet(viewsets.ReadOnlyModelViewSet):
         ).filter(driver=self.request.user)
 
 
-class AdminSessionViewSet(viewsets.ModelViewSet):
+class AdminSessionViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ChargingSessionSerializer
     permission_classes = [permissions.IsAuthenticated, IsAdmin]
+    filterset_class = ChargingSessionFilter
+    ordering_fields = ["start_time", "end_time", "created_at", "status"]
+    ordering = ["-start_time"]
 
     def get_queryset(self):
-        qs = ChargingSession.objects.select_related(
+        return ChargingSession.objects.select_related(
             "station", "connector", "driver", "vehicle"
         )
-        status_filter = self.request.query_params.get("status")
-        station_filter = self.request.query_params.get("station_id")
-        driver_filter = self.request.query_params.get("driver_id")
-
-        if status_filter:
-            qs = qs.filter(status=status_filter)
-        if station_filter:
-            qs = qs.filter(station_id=station_filter)
-        if driver_filter:
-            qs = qs.filter(driver_id=driver_filter)
-
-        return qs
 
 
 class SessionManagementViewSet(viewsets.GenericViewSet):
@@ -89,6 +81,13 @@ class SessionManagementViewSet(viewsets.GenericViewSet):
     def stop_session(self, request, pk=None):
         from apps.charging.services import stop_session
         energy_kwh = request.data.get("energy_kwh")
+        payment_method = request.data.get("payment_method", "credit_card")
+
+        if payment_method not in ("credit_card", "debit_card", "wallet"):
+            return Response(
+                {"detail": "Unsupported payment method."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         if energy_kwh is None:
             return Response(
@@ -97,7 +96,7 @@ class SessionManagementViewSet(viewsets.GenericViewSet):
             )
 
         try:
-            session = stop_session(self.get_object().id, energy_kwh)
+            session = stop_session(self.get_object().id, energy_kwh, payment_method=payment_method)
         except ValueError as e:
             return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 

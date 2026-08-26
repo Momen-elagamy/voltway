@@ -1,19 +1,53 @@
+import re
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from apps.accounts.models import OwnerApplication, UserProfile, UserRole
+from apps.accounts.models import OwnerApplication, UserProfile
 
 User = get_user_model()
+
+PHONE_RE = re.compile(r"^\+?[0-9][0-9\s\-()]{5,19}$")
+
+# Roles a public registration endpoint is allowed to assign. Admin accounts are
+# only ever created internally (createsuperuser / admin panel) — never here.
+PUBLIC_REGISTRATION_ROLES = {"customer", "station_owner"}
+
+
+def validate_phone_number(value):
+    """Optional phone field: empty is fine, garbage is not."""
+    if not value:
+        return value
+    if not PHONE_RE.match(value.strip()):
+        raise serializers.ValidationError(
+            "Enter a valid phone number (digits, spaces, dashes or parentheses, optionally starting with +)."
+        )
+    return value.strip()
 
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[validate_password])
     password_confirm = serializers.CharField(write_only=True)
+    phone_number = serializers.CharField(required=False, allow_blank=True, validators=[validate_phone_number])
 
     class Meta:
         model = User
-        fields = ["email", "password", "password_confirm", "first_name", "last_name"]
+        fields = ["email", "password", "password_confirm", "first_name", "last_name", "phone_number"]
+
+    def validate_email(self, value):
+        email = value.strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError(
+                "An account with this email already exists. Try signing in instead."
+            )
+        return email
+
+    def validate_first_name(self, value):
+        return (value or "").strip()
+
+    def validate_last_name(self, value):
+        return (value or "").strip()
 
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
@@ -54,12 +88,17 @@ class UserSerializer(serializers.ModelSerializer):
             "last_name",
             "phone_number",
             "role",
+            "email_verified",
+            "totp_enabled",
             "date_joined",
             "updated_at",
             "profile",
             "onboarding_status",
         ]
-        read_only_fields = ["id", "role", "date_joined", "updated_at"]
+        read_only_fields = [
+            "id", "role", "email_verified", "totp_enabled",
+            "date_joined", "updated_at",
+        ]
 
     def get_onboarding_status(self, obj):
         if obj.role != "station_owner":
@@ -73,10 +112,25 @@ class UserSerializer(serializers.ModelSerializer):
 class OwnerRegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[validate_password])
     password_confirm = serializers.CharField(write_only=True)
+    phone_number = serializers.CharField(required=False, allow_blank=True, validators=[validate_phone_number])
 
     class Meta:
         model = User
         fields = ["email", "password", "password_confirm", "first_name", "last_name", "phone_number"]
+
+    def validate_email(self, value):
+        email = value.strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError(
+                "An account with this email already exists. Try signing in instead."
+            )
+        return email
+
+    def validate_first_name(self, value):
+        return (value or "").strip()
+
+    def validate_last_name(self, value):
+        return (value or "").strip()
 
     def validate(self, attrs):
         if attrs["password"] != attrs["password_confirm"]:
@@ -159,12 +213,64 @@ class AdminUserSerializer(serializers.ModelSerializer):
     def get_onboarding_status(self, obj):
         if obj.role != 'station_owner':
             return None
-        try:
-            return obj.owner_application.status
-        except OwnerApplication.DoesNotExist:
-            return None
+        application = getattr(obj, 'owner_application', None)
+        return application.status if application else None
 
     def get_station_count(self, obj):
         if obj.role != 'station_owner':
             return None
+        count = getattr(obj, 'station_count_annotated', None)
+        if count is not None:
+            return count
         return obj.stations.count()
+
+
+# ---- Security: password + 2FA ----
+
+
+class PasswordForgotSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetSerializer(serializers.Serializer):
+    uid = serializers.IntegerField()
+    token = serializers.CharField()
+    password = serializers.CharField(write_only=True, validators=[validate_password])
+    password_confirm = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        if attrs["password"] != attrs["password_confirm"]:
+            raise serializers.ValidationError({"password_confirm": "Passwords do not match."})
+        return attrs
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True, validators=[validate_password])
+    new_password_confirm = serializers.CharField(write_only=True)
+
+    def validate_current_password(self, value):
+        user = self.context["request"].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("Current password is incorrect.")
+        return value
+
+    def validate(self, attrs):
+        if attrs["new_password"] != attrs["new_password_confirm"]:
+            raise serializers.ValidationError(
+                {"new_password_confirm": "Passwords do not match."}
+            )
+        return attrs
+
+
+class TwoFactorSetupSerializer(serializers.Serializer):
+    """No input: generates (or regenerates) a pending TOTP secret."""
+
+
+class TwoFactorActivateSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=10)
+
+
+class TwoFactorDisableSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True)
+    code = serializers.CharField(max_length=10)

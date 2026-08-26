@@ -1,0 +1,332 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  getAdminDisputes,
+  adminDisputeAssign,
+  adminDisputeResolve,
+  adminDisputeReject,
+  getAdminUsers,
+} from '../../api/admin';
+import SelectMenu from '../../components/SelectMenu';
+import { EmptyState, ErrorState, LoadingState, Modal } from '../../components/ui';
+
+const TYPE_OPTIONS = [
+  ['payment', 'Payment'],
+  ['charging', 'Charging'],
+  ['station', 'Station'],
+  ['booking', 'Booking'],
+  ['other', 'Other'],
+];
+
+const STATUS_FILTERS = [
+  { value: '', label: 'All statuses' },
+  { value: 'open', label: 'Open', color: '#ef4444' },
+  { value: 'under_review', label: 'Under Review', color: '#3b82f6' },
+  { value: 'resolved', label: 'Resolved', color: '#10b981' },
+  { value: 'rejected', label: 'Rejected', color: '#64748b' },
+  { value: 'closed', label: 'Closed', color: '#94a3b8' },
+];
+
+const TYPE_LABELS = Object.fromEntries(TYPE_OPTIONS);
+
+function formatDate(iso) {
+  if (!iso) return '-';
+  return new Date(iso).toLocaleString(undefined, {
+    month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+}
+
+function DisputeDetailModal({ dispute, onClose }) {
+  const queryClient = useQueryClient();
+  const [assignee, setAssignee] = useState('');
+  const [resolution, setResolution] = useState(dispute.resolution || '');
+  const [refundAmount, setRefundAmount] = useState(
+    dispute.refund_amount ? String(dispute.refund_amount) : '0'
+  );
+  const [rejectReason, setRejectReason] = useState('');
+  const [actionError, setActionError] = useState(null);
+
+  const { data: usersData } = useQuery({
+    queryKey: ['admin', 'users', 'for-assign'],
+    queryFn: () => getAdminUsers({ page_size: 100 }).then((r) => r.data),
+    enabled: Boolean(dispute),
+  });
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin', 'disputes'] });
+    onClose();
+  };
+
+  const assignMutation = useMutation({
+    mutationFn: () => adminDisputeAssign(dispute.id, Number(assignee)),
+    onSuccess: invalidate,
+    onError: (err) => setActionError(err?.response?.data?.detail || 'Failed to assign.'),
+  });
+
+  const resolveMutation = useMutation({
+    mutationFn: () => adminDisputeResolve(dispute.id, {
+      resolution,
+      refund_amount: Number(refundAmount) || 0,
+    }),
+    onSuccess: invalidate,
+    onError: (err) => setActionError(err?.response?.data?.detail || 'Failed to resolve.'),
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: () => adminDisputeReject(dispute.id, rejectReason),
+    onSuccess: invalidate,
+    onError: (err) => setActionError(err?.response?.data?.detail || 'Failed to reject.'),
+  });
+
+  if (!dispute) return null;
+
+  const busy = assignMutation.isPending || resolveMutation.isPending || rejectMutation.isPending;
+  const actionable = !['resolved', 'rejected', 'closed'].includes(dispute.status);
+
+  return (
+    <Modal open={Boolean(dispute)} onClose={onClose} labelledBy="dispute-detail-title" size="lg">
+        <div className="vw-modal-header">
+          <div>
+            <h3 id="dispute-detail-title" className="vw-modal-title">{dispute.subject}</h3>
+            <p className="vw-cell-subtitle">
+              #{dispute.id} &middot; Filed by {dispute.user_email} &middot; {formatDate(dispute.created_at)}
+            </p>
+          </div>
+          <span className={`vw-st-pill dp-${dispute.status}`}>
+            <i />
+            {(STATUS_FILTERS.find((f) => f.value === dispute.status)?.label) || dispute.status}
+          </span>
+        </div>
+
+        <div className="vw-detail-grid">
+          <div className="vw-detail-item">
+            <span className="vw-detail-label">Type</span>
+            <span>{TYPE_LABELS[dispute.dispute_type] || dispute.dispute_type}</span>
+          </div>
+          <div className="vw-detail-item">
+            <span className="vw-detail-label">Assigned To</span>
+            <span>{dispute.assigned_to_email || 'Unassigned'}</span>
+          </div>
+          <div className="vw-detail-item">
+            <span className="vw-detail-label">Related Booking</span>
+            <span>{dispute.booking ? `#${dispute.booking}` : '-'}</span>
+          </div>
+          <div className="vw-detail-item">
+            <span className="vw-detail-label">Charging Session</span>
+            <span>{dispute.charging_session ? `#${dispute.charging_session}` : '-'}</span>
+          </div>
+          <div className="vw-detail-item">
+            <span className="vw-detail-label">Payment</span>
+            <span>{dispute.payment ? `#${dispute.payment}` : '-'}</span>
+          </div>
+          <div className="vw-detail-item">
+            <span className="vw-detail-label">Last Updated</span>
+            <span>{formatDate(dispute.updated_at)}</span>
+          </div>
+        </div>
+
+        <div className="vw-form-group">
+          <span className="vw-detail-label">Description</span>
+          <p className="vw-dispute-description">{dispute.description}</p>
+        </div>
+
+        {actionable && (
+          <>
+            <div className="vw-form-group">
+              <label className="vw-label">Assign to staff member</label>
+              <div className="vw-inline-actions">
+                <select
+                  className="vw-select"
+                  value={assignee}
+                  onChange={(e) => setAssignee(e.target.value)}
+                >
+                  <option value="">Select user...</option>
+                  {(usersData?.results || []).map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.email} ({u.role})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  className="vw-btn vw-btn-ghost"
+                  disabled={!assignee || busy}
+                  onClick={() => assignMutation.mutate()}
+                >
+                  Assign
+                </button>
+              </div>
+            </div>
+
+            <div className="vw-form-group">
+              <label className="vw-label">Resolution notes</label>
+              <textarea
+                className="vw-textarea"
+                rows={2}
+                value={resolution}
+                onChange={(e) => setResolution(e.target.value)}
+                placeholder="Describe how the dispute was resolved..."
+              />
+            </div>
+
+            <div className="vw-form-group">
+              <label className="vw-label">Refund amount ($)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                className="vw-input"
+                value={refundAmount}
+                onChange={(e) => setRefundAmount(e.target.value)}
+              />
+            </div>
+
+            <div className="vw-form-group">
+              <label className="vw-label">Rejection reason (only used when rejecting)</label>
+              <input
+                className="vw-input"
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="Why is this dispute being rejected?"
+              />
+            </div>
+          </>
+        )}
+
+        {!actionable && dispute.resolution && (
+          <div className="vw-form-group">
+            <span className="vw-detail-label">Resolution</span>
+            <p className="vw-dispute-description">{dispute.resolution}</p>
+          </div>
+        )}
+
+        {actionError && <div className="vw-alert vw-alert-danger" role="alert">{actionError}</div>}
+
+        <div className="vw-modal-actions">
+          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Close</button>
+          {actionable && (
+            <>
+              <button
+                type="button"
+                className="vw-btn vw-btn-danger"
+                disabled={busy || !rejectReason.trim()}
+                onClick={() => rejectMutation.mutate()}
+              >
+                Reject
+              </button>
+              <button
+                type="button"
+                className="vw-btn vw-btn-primary"
+                disabled={busy || !resolution.trim()}
+                onClick={() => resolveMutation.mutate()}
+              >
+                Resolve
+              </button>
+            </>
+          )}
+        </div>
+    </Modal>
+  );
+}
+
+export default function AdminDisputesPage() {
+  const [statusFilter, setStatusFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
+
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['admin', 'disputes', statusFilter, typeFilter],
+    queryFn: () => getAdminDisputes({
+      ...(statusFilter ? { status: statusFilter } : {}),
+      ...(typeFilter ? { dispute_type: typeFilter } : {}),
+    }).then((r) => r.data),
+  });
+
+  const disputes = data?.results || [];
+  const selected = disputes.find((d) => d.id === selectedId) || null;
+
+  return (
+    <div className="vw-page-container">
+      <div className="vw-page-header">
+        <h1 className="vw-page-title">
+          Disputes
+          <span className="vw-map-count">{data?.count ?? disputes.length}</span>
+        </h1>
+        <div className="vw-page-filters">
+          <SelectMenu
+            value={typeFilter}
+            onChange={setTypeFilter}
+            options={[{ value: '', label: 'All types' }, ...TYPE_OPTIONS.map(([value, label]) => ({ value, label }))]}
+            placeholder="All types"
+            searchable={false}
+          />
+          <SelectMenu
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={STATUS_FILTERS}
+            placeholder="All statuses"
+            searchable={false}
+          />
+        </div>
+      </div>
+
+      {isError ? (
+        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+      ) : isLoading ? <LoadingState /> : disputes.length === 0 ? (
+        <EmptyState title="No disputes found" description="No disputes match your filters." />
+      ) : (
+        <div className="vw-table-wrap">
+          <table className="vw-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Subject</th>
+                <th>Customer</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {disputes.map((d) => (
+                <tr key={d.id} style={{ cursor: 'pointer' }} onClick={() => setSelectedId(d.id)}>
+                  <td data-label="ID" className="vw-text-muted">#{d.id}</td>
+                  <td data-label="Subject">
+                    <div className="vw-user-cell-text">
+                      <strong>{d.subject}</strong>
+                      {d.description && (
+                        <small>{d.description.length > 60 ? `${d.description.slice(0, 60)}â€¦` : d.description}</small>
+                      )}
+                    </div>
+                  </td>
+                  <td data-label="Customer">
+                    <span className="vw-owner-cell" title={d.user_email}>{d.user_email}</span>
+                  </td>
+                  <td data-label="Type">
+                    <span className={`vw-type-chip dt-${d.dispute_type}`}>
+                      {TYPE_LABELS[d.dispute_type] || d.dispute_type}
+                    </span>
+                  </td>
+                  <td data-label="Status">
+                    <span className={`vw-st-pill dp-${d.status}`}>
+                      <i />
+                      {(STATUS_FILTERS.find((f) => f.value === d.status)?.label) || d.status}
+                    </span>
+                  </td>
+                  <td data-label="Assigned To" className="vw-text-muted">
+                    {d.assigned_to_email || <em>Unassigned</em>}
+                  </td>
+                  <td data-label="Created">{formatDate(d.created_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {selected && (
+        <DisputeDetailModal dispute={selected} onClose={() => setSelectedId(null)} />
+      )}
+    </div>
+  );
+}

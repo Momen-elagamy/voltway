@@ -1,7 +1,17 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { getAdminReviews } from '../../api/admin';
-import { EmptyState, LoadingState } from '../../components/ui';
+﻿import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getAdminReviews, adminReviewRespond } from '../../api/admin';
+import { EmptyState, LoadingState, Modal } from '../../components/ui';
+import SelectMenu from '../../components/SelectMenu';
+
+const RATING_FILTERS = [
+  { value: '', label: 'All ratings' },
+  { value: '5', label: '5 stars', color: '#10b981' },
+  { value: '4', label: '4 stars', color: '#84cc16' },
+  { value: '3', label: '3 stars', color: '#f59e0b' },
+  { value: '2', label: '2 stars', color: '#f97316' },
+  { value: '1', label: '1 star', color: '#ef4444' },
+];
 
 function StarRating({ rating }) {
   return (
@@ -11,8 +21,68 @@ function StarRating({ rating }) {
   );
 }
 
+function ReplyModal({ review, onClose }) {
+  const queryClient = useQueryClient();
+  const [text, setText] = useState('');
+
+  const replyMutation = useMutation({
+    mutationFn: () => adminReviewRespond(review.id, text.trim()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'reviews'] });
+      onClose();
+    },
+  });
+
+  if (!review) return null;
+  return (
+    <Modal
+      open={Boolean(review)}
+      onClose={onClose}
+      labelledBy={`reply-title-${review.id}`}
+      title={`Reply to Review #${review.id}`}
+    >
+        <p className="vw-modal-message">
+          {review.station_name} &middot; <StarRating rating={review.rating} />
+          {review.title ? ` &middot; "${review.title}"` : ''}
+        </p>
+        <p className="vw-cell-subtitle">{review.comment}</p>
+
+        <label className="vw-form-group" style={{ display: 'block' }}>
+          <span className="vw-label">Official response</span>
+          <textarea
+            className="vw-textarea"
+            rows={4}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Write the response that will be attached to this review..."
+            autoFocus
+          />
+        </label>
+
+        {replyMutation.isError && (
+          <div className="vw-alert vw-alert-danger" role="alert">
+            {replyMutation.error?.response?.data?.detail || 'Failed to post the reply.'}
+          </div>
+        )}
+
+        <div className="vw-modal-actions">
+          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Cancel</button>
+          <button
+            type="button"
+            className="vw-btn vw-btn-primary"
+            disabled={!text.trim() || replyMutation.isPending}
+            onClick={() => replyMutation.mutate()}
+          >
+            {replyMutation.isPending ? 'Posting...' : 'Post Reply'}
+          </button>
+        </div>
+    </Modal>
+  );
+}
+
 export default function AdminReviewsPage() {
   const [ratingFilter, setRatingFilter] = useState('');
+  const [replyId, setReplyId] = useState(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin', 'reviews', ratingFilter],
@@ -22,20 +92,23 @@ export default function AdminReviewsPage() {
   });
 
   const reviews = data?.results || [];
+  const replying = reviews.find((r) => r.id === replyId) || null;
 
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
-        <h1 className="vw-page-title">Reviews</h1>
+        <h1 className="vw-page-title">
+          Reviews
+          <span className="vw-map-count">{data?.count ?? reviews.length}</span>
+        </h1>
         <div className="vw-page-filters">
-          <select className="vw-select" value={ratingFilter} onChange={(e) => setRatingFilter(e.target.value)}>
-            <option value="">All ratings</option>
-            <option value="5">5 Stars</option>
-            <option value="4">4 Stars</option>
-            <option value="3">3 Stars</option>
-            <option value="2">2 Stars</option>
-            <option value="1">1 Star</option>
-          </select>
+          <SelectMenu
+            value={ratingFilter}
+            onChange={setRatingFilter}
+            options={RATING_FILTERS}
+            placeholder="All ratings"
+            searchable={false}
+          />
         </div>
       </div>
 
@@ -53,28 +126,42 @@ export default function AdminReviewsPage() {
                 <th>Comment</th>
                 <th>Owner Response</th>
                 <th>Date</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               {reviews.map((r) => (
                 <tr key={r.id}>
-                  <td className="vw-text-primary">{r.station_name}</td>
-                  <td className="vw-text-muted">{r.driver_email}</td>
-                  <td><StarRating rating={r.rating} /></td>
-                  <td>{r.title || '—'}</td>
-                  <td className="vw-text-muted" style={{ maxWidth: 250, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <td data-label="Station" className="vw-text-primary">{r.station_name}</td>
+                  <td data-label="Driver" className="vw-text-muted">{r.driver_email}</td>
+                  <td data-label="Rating"><StarRating rating={r.rating} /></td>
+                  <td data-label="Title">{r.title || '?'}</td>
+                  <td data-label="Comment" className="vw-text-muted" style={{ maxWidth: 250, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {r.comment || '—'}
                   </td>
-                  <td className="vw-text-muted" style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <td data-label="Owner Response" className="vw-text-muted" style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {r.owner_response || '—'}
                   </td>
-                  <td>{new Date(r.created_at).toLocaleDateString()}</td>
+                  <td data-label="Date">{new Date(r.created_at).toLocaleDateString()}</td>
+                  <td data-label="">
+                    <button
+                      className="vw-btn vw-btn-sm vw-btn-outline"
+                      onClick={() => setReplyId(r.id)}
+                    >
+                      {r.owner_response ? 'Edit Reply' : 'Reply'}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+
+      {replying && (
+        <ReplyModal review={replying} onClose={() => setReplyId(null)} />
+      )}
     </div>
   );
 }
+

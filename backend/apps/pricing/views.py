@@ -7,6 +7,7 @@ from apps.pricing.serializers import OperatingHoursSerializer, PricingRuleSerial
 from apps.pricing.services import resolve_price
 
 
+# TODO: frontend pending
 class PricingRuleViewSet(viewsets.ModelViewSet):
     serializer_class = PricingRuleSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -23,6 +24,7 @@ class PricingRuleViewSet(viewsets.ModelViewSet):
         serializer.save(station=station)
 
 
+# TODO: frontend pending
 class OperatingHoursViewSet(viewsets.ModelViewSet):
     serializer_class = OperatingHoursSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -39,6 +41,7 @@ class OperatingHoursViewSet(viewsets.ModelViewSet):
         serializer.save(station=station)
 
 
+# TODO: frontend pending
 @api_view(["POST"])
 @permission_classes([permissions.IsAuthenticated])
 def calculate_price(request):

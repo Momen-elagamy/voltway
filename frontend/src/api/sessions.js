@@ -3,9 +3,6 @@ import client from './client';
 export const getSessions = (params) =>
   client.get('/charging/my/', { params });
 
-export const getSession = (id) =>
-  client.get(`/charging/my/${id}/`);
-
 export const startSession = (data) =>
   client.post('/charging/manage/start/', data);
 

@@ -5,14 +5,24 @@ from apps.accounts.admin_audit import AdminAuditLogListView
 from apps.accounts.views import (
     AdminOwnerApplicationActionView,
     AdminOwnerApplicationListView,
+    AvatarUploadView,
     CustomerDashboardView,
     CurrentUserView,
     LoginView,
+    LogoutView,
     OwnerApplicationStatusView,
     OwnerLoginView,
     OwnerOnboardingView,
     OwnerRegisterView,
+    PasswordChangeView,
+    PasswordForgotView,
+    PasswordResetView,
     RegisterView,
+    SendEmailVerificationView,
+    TwoFactorActivateView,
+    TwoFactorDisableView,
+    TwoFactorSetupView,
+    VerifyEmailView,
 )
 from rest_framework_simplejwt.views import TokenRefreshView
 
@@ -21,8 +31,19 @@ app_name = "accounts"
 urlpatterns = [
     path("register/", RegisterView.as_view(), name="register"),
     path("login/", LoginView.as_view(), name="login"),
+    path("logout/", LogoutView.as_view(), name="logout"),
     path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    # Security
+    path("password/forgot/", PasswordForgotView.as_view(), name="password_forgot"),
+    path("password/reset/", PasswordResetView.as_view(), name="password_reset"),
+    path("password/change/", PasswordChangeView.as_view(), name="password_change"),
+    path("email/send-verification/", SendEmailVerificationView.as_view(), name="email_send_verification"),
+    path("email/verify/", VerifyEmailView.as_view(), name="email_verify"),
+    path("2fa/setup/", TwoFactorSetupView.as_view(), name="2fa_setup"),
+    path("2fa/activate/", TwoFactorActivateView.as_view(), name="2fa_activate"),
+    path("2fa/disable/", TwoFactorDisableView.as_view(), name="2fa_disable"),
     path("me/", CurrentUserView.as_view(), name="current_user"),
+    path("me/avatar/", AvatarUploadView.as_view(), name="avatar_upload"),
     # Owner auth
     path("owner/register/", OwnerRegisterView.as_view(), name="owner_register"),
     path("owner/login/", OwnerLoginView.as_view(), name="owner_login"),

@@ -1,27 +1,24 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { getHomePathForRole } from '../navigation/roleNavigation';
+import { LoadingState } from './ui';
+import { ForbiddenPage } from './ErrorPages';
 
 export default function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '60vh' }}>
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    );
+    return <LoadingState />;
   }
 
   if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // Visible 403 instead of a silent redirect: the user understands why the
+  // area is off-limits (the API still enforces real permissions server-side).
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to={getHomePathForRole(user.role)} replace />;
+    return <ForbiddenPage />;
   }
 
   return children;

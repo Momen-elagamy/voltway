@@ -1,8 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getOwnerChargers } from '../../api/owner';
-import { LoadingState, EmptyState, StatusDot } from '../../components/ui';
+import { getBackendOrigin } from '../../api/client';
 import { IconLive } from '../../components/icons';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+
+const STATUS_META = {
+  available: { label: 'Available', color: '#10b981', cls: 'cs-available' },
+  occupied: { label: 'Charging', color: '#f59e0b', cls: 'cs-occupied' },
+  offline: { label: 'Offline', color: '#9aa0a8', cls: 'cs-offline' },
+  maintenance: { label: 'Maintenance', color: '#f97316', cls: 'cs-maintenance' },
+};
 
 export default function OwnerLivePage() {
   const [liveData, setLiveData] = useState({});
@@ -10,7 +18,7 @@ export default function OwnerLivePage() {
   const wsRef = useRef(null);
   const reconnectRef = useRef(null);
 
-  const { data: chargersData, isLoading } = useQuery({
+  const { data: chargersData, isLoading, isError, refetch } = useQuery({
     queryKey: ['owner', 'chargers'],
     queryFn: () => getOwnerChargers().then((r) => r.data),
   });
@@ -18,14 +26,20 @@ export default function OwnerLivePage() {
   const chargers = chargersData?.results || [];
 
   useEffect(() => {
+    let attempts = 0;
+
     const connect = () => {
-      const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-      const wsUrl = `${protocol}://${window.location.host}/ws/owner/live/`;
-      const ws = new WebSocket(wsUrl);
+      const backend = getBackendOrigin();
+      const protocol = backend.startsWith('https') ? 'wss' : 'ws';
+      const access = localStorage.getItem('access_token');
+      const suffix = access ? `?token=${encodeURIComponent(access)}` : '';
+      const ws = new WebSocket(
+        `${protocol}://${backend.replace(/^https?:\/\//, '')}/ws/owner/live/${suffix}`,
+      );
       wsRef.current = ws;
 
       ws.onopen = () => {
-        console.log('[Live] Connected');
+        attempts = 0;
         setIsConnected(true);
         if (reconnectRef.current) {
           clearTimeout(reconnectRef.current);
@@ -38,15 +52,19 @@ export default function OwnerLivePage() {
         if (data.type === 'charger.status_changed') {
           setLiveData((prev) => ({
             ...prev,
-            [data.charger_id]: { status: data.status, timestamp: Date.now() },
+            [data.charger_id]: { status: data.status },
           }));
         }
       };
 
       ws.onclose = () => {
-        console.log('[Live] Disconnected, reconnecting in 3s...');
         setIsConnected(false);
-        reconnectRef.current = setTimeout(connect, 3000);
+        // Cap reconnection attempts so a dead backend doesn't cause an
+        // endless reconnect loop that burns battery/CPU in the background.
+        if (attempts < 8) {
+          attempts += 1;
+          reconnectRef.current = setTimeout(connect, Math.min(3000 * attempts, 30000));
+        }
       };
 
       ws.onerror = () => ws.close();
@@ -60,52 +78,71 @@ export default function OwnerLivePage() {
     };
   }, []);
 
-  const getStatusDisplay = (charger) => {
+  const getStatusKey = (charger) => {
     const live = liveData[charger.id];
-    const status = live?.status || charger.status;
-    const map = {
-      available: { label: 'Available', color: 'var(--vw-primary)' },
-      occupied: { label: 'Charging', color: 'var(--vw-warning)' },
-      offline: { label: 'Offline', color: '#999' },
-      maintenance: { label: 'Maintenance', color: 'var(--vw-danger)' },
-    };
-    return map[status] || map.offline;
+    return live?.status || charger.status || 'offline';
   };
 
   return (
     <div className="vw-page-container">
       <div className="vw-page-header">
         <div className="vw-page-header-row">
-          <h1 className="vw-page-title"><IconLive size={20} /> Live Operations</h1>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <StatusDot status={isConnected ? 'available' : 'maintenance'} />
-            <span style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)' }}>
-              {isConnected ? 'Connected' : 'Disconnected'}
-            </span>
-          </div>
+          <h1 className="vw-page-title">
+            <IconLive size={20} /> Live Operations
+            <span className="vw-map-count">{chargers.length}</span>
+          </h1>
+          <span className={`vw-conn-pill ${isConnected ? 'is-on' : 'is-off'}`}>
+            <i />
+            {isConnected ? 'Connected' : 'Disconnected'}
+          </span>
         </div>
       </div>
 
-      {isLoading ? <LoadingState /> : chargers.length === 0 ? (
+      {isError ? (
+        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+      ) : isLoading ? <LoadingState /> : chargers.length === 0 ? (
         <div className="vw-card">
           <EmptyState title="No chargers to monitor" />
         </div>
       ) : (
-        <div className="vw-stations-grid">
-          {chargers.map((c) => {
-            const display = getStatusDisplay(c);
-            return (
-              <div key={c.id} className="vw-card" style={{ borderLeft: `4px solid ${display.color}` }}>
-                <div className="vw-card-body">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
-                    <h6 className="vw-card-title" style={{ margin: 0 }}>{c.connector_type?.toUpperCase()}</h6>
-                    <span style={{ fontSize: '0.75rem', color: display.color, fontWeight: 600 }}>{display.label}</span>
-                  </div>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)' }}>{c.power_kw} kW</div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="vw-table-wrap">
+          <table className="vw-table">
+            <thead>
+              <tr>
+                <th>Charger</th>
+                <th>Type</th>
+                <th>Power</th>
+                <th>Station</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {chargers.map((c) => {
+                const key = getStatusKey(c);
+                const meta = STATUS_META[key] || STATUS_META.offline;
+                return (
+                  <tr key={c.id}>
+                    <td data-label="Charger" className="vw-text-muted">#{c.id}</td>
+                    <td data-label="Type">
+                      <span className={`vw-conn-chip t-${String(c.connector_type || '').toLowerCase().replace(/\s+/g, '')}`}>
+                        {c.connector_type?.toUpperCase()}
+                      </span>
+                    </td>
+                    <td data-label="Power">
+                      <span className="vw-power-value"><strong>{c.power_kw}</strong> kW</span>
+                    </td>
+                    <td data-label="Station">{c.station_name || `Station #${c.station}`}</td>
+                    <td data-label="Status">
+                      <span className={`vw-st-pill ${meta.cls}`}>
+                        <i style={key === 'occupied' ? { animation: 'vw-pulse-dot 1.4s infinite' } : undefined} />
+                        {meta.label}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

@@ -63,10 +63,24 @@ def fail_payment(payment_id, reason=""):
 
 
 @transaction.atomic
-def refund_payment(payment_id, reason=""):
+def refund_payment(payment_id, reason="", amount=None):
+    from decimal import InvalidOperation
+
     payment = Payment.objects.select_for_update().get(id=payment_id)
     if payment.status != PaymentStatus.COMPLETED:
         return payment
+
+    if amount is None:
+        refund_amount = payment.amount
+    else:
+        try:
+            refund_amount = Decimal(str(amount))
+        except (InvalidOperation, TypeError, ValueError):
+            raise ValueError("Refund amount is invalid.")
+        if refund_amount <= 0 or refund_amount > payment.amount:
+            raise ValueError(
+                "Refund amount must be positive and cannot exceed the payment amount."
+            )
 
     payment.status = PaymentStatus.REFUNDED
     payment.save(update_fields=["status", "updated_at"])
@@ -74,7 +88,7 @@ def refund_payment(payment_id, reason=""):
     TransactionRecord.objects.create(
         payment=payment,
         type="refund",
-        amount=payment.amount,
+        amount=refund_amount,
         description=f"Refund: {reason}" if reason else "Refund",
     )
 

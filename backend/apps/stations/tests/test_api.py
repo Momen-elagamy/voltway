@@ -122,6 +122,6 @@ class StationPermissionTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def _get_token(self, user):
-        from rest_framework_simplejwt.tokens import RefreshToken
+        from apps.accounts.authentication import VoltWayRefreshToken as RefreshToken  # noqa: E501 (pwd-claim aware)
 
         return str(RefreshToken.for_user(user).access_token)

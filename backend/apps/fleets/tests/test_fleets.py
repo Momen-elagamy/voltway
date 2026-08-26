@@ -36,14 +36,14 @@ def fleet(db, fleet_owner):
 class TestFleetAPI:
     @pytest.fixture
     def api(self, fleet_owner):
-        from rest_framework_simplejwt.tokens import RefreshToken
+        from apps.accounts.authentication import VoltWayRefreshToken as RefreshToken  # noqa: E501 (pwd-claim aware)
         client = APIClient()
         refresh = RefreshToken.for_user(fleet_owner)
         client.credentials(HTTP_AUTHORIZATION=f"Bearer {str(refresh.access_token)}")
         return client
 
     def test_create_fleet(self, api):
-        resp = api.post("/api/v1/fleets/fleets/", {
+        resp = api.post("/api/v1/fleets/", {
             "name": "My Fleet",
             "description": "Fleet description",
         }, format="json")
@@ -51,7 +51,7 @@ class TestFleetAPI:
         assert resp.data["name"] == "My Fleet"
 
     def test_list_fleets(self, api, fleet):
-        resp = api.get("/api/v1/fleets/fleets/")
+        resp = api.get("/api/v1/fleets/")
         assert resp.status_code == 200
 
     def test_create_fleet_member(self, api, fleet, db):
@@ -74,6 +74,6 @@ class TestFleetAPI:
 
     def test_fleet_vehicle_count(self, api, fleet, vehicle):
         FleetVehicle.objects.create(fleet=fleet, vehicle=vehicle)
-        resp = api.get(f"/api/v1/fleets/fleets/{fleet.id}/")
+        resp = api.get(f"/api/v1/fleets/{fleet.id}/")
         assert resp.status_code == 200
         assert resp.data["vehicle_count"] == 1
