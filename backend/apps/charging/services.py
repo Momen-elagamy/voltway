@@ -55,6 +55,8 @@ def start_session(driver, station_id, connector_id, vehicle_id=None, booking=Non
     broadcast_charger_status(station_id, connector_id, ConnectorStatus.OCCUPIED)
     broadcast_session_event("session.started", session)
 
+    _notify_async_session_started(session, connector)
+
     return session
 
 
@@ -150,6 +152,21 @@ def stop_session(session_id, energy_kwh, payment_method="credit_card"):
         complete_booking(session.booking, energy_kwh=energy_kwh, total_cost=total_cost)
 
     return session
+
+
+def _notify_async_session_started(session, connector):
+    try:
+        from apps.notifications.tasks import send_notification_task
+        send_notification_task.delay(
+            session.driver_id,
+            "charging_started",
+            "Charging started",
+            f"Your charging session at {session.station.name} has started.",
+            related_session=session.id,
+            related_station=session.station_id,
+        )
+    except Exception:
+        logger.debug("notify.session_started_failed", exc_info=True)
 
 
 def _notify_async_session_complete(session):

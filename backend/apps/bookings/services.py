@@ -106,7 +106,7 @@ def create_booking(driver, station_id, connector_id, vehicle_id, start_time, not
     )
     _notify_async(
         connector.station.owner_id,
-        "booking",
+        "booking_created",
         "New booking received",
         f"A new booking was placed for {connector.station.name}.",
         related_booking=booking.id,
@@ -153,10 +153,10 @@ def _notify_async(recipient_id, notification_type, title, message, related_booki
             logger.exception("Failed to deliver notification synchronously.")
 
 
-def _driver_notify(booking, title, message):
+def _driver_notify(booking, notification_type, title, message):
     _notify_async(
         booking.driver_id,
-        "booking",
+        notification_type,
         title,
         message,
         related_booking=booking.id,
@@ -179,7 +179,7 @@ def confirm_booking(booking):
     booking.status = BookingStatus.CONFIRMED
     booking.save(update_fields=["status", "updated_at"])
     logger.info("booking.confirmed booking=%s", booking.id)
-    _driver_notify(booking, "Booking confirmed", "Your booking has been confirmed by the station owner.")
+    _driver_notify(booking, "booking_confirmed", "Booking confirmed", "Your booking has been confirmed by the station owner.")
     _broadcast_update(booking)
     return booking
 
@@ -193,10 +193,11 @@ def cancel_booking(booking, cancelled_by=None):
     booking.save(update_fields=["status", "updated_at"])
     logger.info("booking.cancelled booking=%s by=%s", booking.id, cancelled_by)
     if cancelled_by != "system":
-        _driver_notify(booking, "Booking cancelled", "Your booking has been cancelled.")
+        _driver_notify(booking, "booking_cancelled", "Booking cancelled", "Your booking has been cancelled.")
     else:
         _driver_notify(
             booking,
+            "booking_expired",
             "Booking expired",
             "Your booking was automatically cancelled because it was not used in time.",
         )
@@ -225,6 +226,7 @@ def complete_booking(booking, energy_kwh=Decimal("0.00"), total_cost=Decimal("0.
     booking.save(update_fields=["status", "end_time", "energy_delivered_kwh", "total_cost", "updated_at"])
     _driver_notify(
         booking,
+        "charging_completed",
         "Charging complete",
         "Your charging session has finished. Thanks for charging with VoltWay!",
     )
@@ -240,7 +242,7 @@ def mark_no_show(booking):
     # end_time stays NULL: the driver never plugged in, so there is no session end.
     booking.save(update_fields=["status", "updated_at"])
     logger.info("booking.no_show booking=%s", booking.id)
-    _driver_notify(booking, "Booking marked as no-show", "You were marked as a no-show for this booking.")
+    _driver_notify(booking, "booking_no_show", "Booking marked as no-show", "You were marked as a no-show for this booking.")
     _broadcast_update(booking)
     return booking
 

@@ -48,6 +48,17 @@ class AdminStationActionView(APIView):
         if action == "approve":
             station.status = StationStatus.ACTIVE
             station.save(update_fields=["status", "updated_at"])
+            try:
+                from apps.notifications.tasks import send_notification_task
+                send_notification_task.delay(
+                    station.owner_id,
+                    "station_approved",
+                    "Station approved",
+                    f"Your station '{station.name}' has been approved and is now live.",
+                    related_station=station.pk,
+                )
+            except Exception:
+                pass
         elif action == "reject":
             station.status = StationStatus.INACTIVE
             station.save(update_fields=["status", "updated_at"])

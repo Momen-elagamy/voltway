@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+﻿import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useAuth } from '../../contexts/AuthContext';
-import { updateProfile, uploadAvatar } from '../../api/auth';
-import { PageHeader } from '../../components/ui';
+import { useAuth } from '../contexts/AuthContext';
+import { updateProfile, uploadAvatar } from '../api/auth';
+import { PageHeader } from '../components/ui';
 
 const profileSchema = z.object({
   first_name: z.string().min(1, 'First name is required'),
@@ -12,7 +12,7 @@ const profileSchema = z.object({
   phone_number: z.string().optional(),
 });
 
-export default function AdminProfilePage() {
+export default function WorkspaceProfilePage() {
   const { user, updateUser } = useAuth();
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);
@@ -77,8 +77,8 @@ export default function AdminProfilePage() {
   return (
     <div className="vw-page-container vw-profile-page">
       <PageHeader
-        title="Admin Profile"
-        subtitle="Manage your administrator identity and contact details."
+        title={`${user?.role === "station_owner" ? "Owner" : "Admin"} Profile`}
+        subtitle="Manage your identity and contact details."
         actions={(
           <button
             type="button"
@@ -86,7 +86,7 @@ export default function AdminProfilePage() {
             onClick={() => fileInputRef.current?.click()}
             disabled={avatarBusy}
           >
-            {avatarBusy ? 'Uploading…' : avatarUrl ? 'Change photo' : 'Upload photo'}
+            {avatarBusy ? 'Uploadingâ€¦' : avatarUrl ? 'Change photo' : 'Upload photo'}
           </button>
         )}
       />
@@ -124,8 +124,8 @@ export default function AdminProfilePage() {
             {roleLabel && <span className="vw-profile-role">{roleLabel}</span>}
             {joined && (
               <span className="vw-profile-joined">
-                Administrator since {joined}
-                {avatarBusy ? ' • Uploading photo…' : ''}
+                Member since {joined}
+                {avatarBusy ? ' â€¢ Uploading photoâ€¦' : ''}
               </span>
             )}
           </div>
@@ -191,7 +191,7 @@ export default function AdminProfilePage() {
               <span className="vw-info-value">{joined || '-'}</span>
             </div>
             <p className="vw-form-hint" style={{ marginTop: 'var(--vw-space-3)' }}>
-              Administrator accounts are managed by the platform owner.
+              Email and role are managed by VoltWay.
             </p>
           </div>
         </div>
@@ -199,3 +199,4 @@ export default function AdminProfilePage() {
     </div>
   );
 }
+

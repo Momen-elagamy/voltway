@@ -110,7 +110,7 @@ describe('LoginPage failure handling', () => {
 });
 
 describe('LoginPage return-to-intended-page', () => {
-  it('returns the owner to a protected page captured by the route guard', async () => {
+  it('routes the owner to their workspace home regardless of captured page', async () => {
     getMeMock.mockResolvedValue({
       data: { id: 7, email: 'owner@example.com', role: 'station_owner' },
     });
@@ -126,6 +126,7 @@ describe('LoginPage return-to-intended-page', () => {
         <AuthProvider>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/owner" element={<LocationProbe />} />
             <Route path="/owner/stations" element={<LocationProbe />} />
           </Routes>
         </AuthProvider>
@@ -135,9 +136,8 @@ describe('LoginPage return-to-intended-page', () => {
     await submitCredentials(user, 'owner@example.com', 'OwnerPass123!');
 
     const probe = await screen.findByTestId('location-probe');
-    expect(probe).toHaveTextContent('/owner/stations');
-    // The API call itself carries credentials + optional OTP only;
-    // the return-to path is honoured by the router navigation above.
+    // Owners always land on /owner after login — cross-role redirects ignored.
+    expect(probe).toHaveTextContent('/owner');
     expect(loginApiMock).toHaveBeenCalledWith('owner@example.com', 'OwnerPass123!', undefined);
   });
 

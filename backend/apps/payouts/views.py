@@ -33,6 +33,16 @@ class AdminPayoutViewSet(viewsets.ModelViewSet):
         payout.status = PayoutStatus.COMPLETED
         payout.processed_at = timezone.now()
         payout.save(update_fields=["status", "processed_at", "updated_at"])
+        try:
+            from apps.notifications.tasks import send_notification_task
+            send_notification_task.delay(
+                payout.owner_id,
+                "payout_completed",
+                "Payout completed",
+                f"Your payout of ${payout.amount} has been processed.",
+            )
+        except Exception:
+            pass
         return Response(PayoutSerializer(payout).data)
 
     @action(detail=True, methods=["post"])

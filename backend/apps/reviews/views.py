@@ -23,7 +23,19 @@ class CustomerReviewViewSet(ModelViewSet):
         return ReviewSerializer
 
     def perform_create(self, serializer):
-        serializer.save(driver=self.request.user)
+        review = serializer.save(driver=self.request.user)
+        station = Review.objects.select_related("station__owner").get(pk=review.pk).station
+        try:
+            from apps.notifications.tasks import send_notification_task
+            send_notification_task.delay(
+                station.owner_id,
+                "review_received",
+                "New review received",
+                f"{self.request.user.email} left a {review.rating}/5 review on {station.name}.",
+                related_station=station.pk,
+            )
+        except Exception:
+            pass
 
 
 class AdminReviewViewSet(ReadOnlyModelViewSet):

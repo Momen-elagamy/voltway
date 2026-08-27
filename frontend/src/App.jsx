@@ -78,7 +78,8 @@ const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
 const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage'));
 const AdminReportsPage = lazy(() => import('./pages/admin/AdminReportsPage'));
 const AdminAuditLogsPage = lazy(() => import('./pages/admin/AdminAuditLogsPage'));
-const AdminProfilePage = lazy(() => import('./pages/admin/AdminProfilePage'));
+const AdminNotificationCenterPage = lazy(() => import('./pages/admin/AdminNotificationCenterPage'));
+const WorkspaceProfilePage = lazy(() => import('./pages/WorkspaceProfilePage'));
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 
 // Error pages (already statically imported by guards/boundary; keep static
@@ -173,6 +174,7 @@ export default function App() {
                 <Route path="reports" element={<OwnerReportsPage />} />
                 <Route path="support" element={<SupportPage />} />
                 <Route path="notifications" element={<NotificationListPage />} />
+                <Route path="profile" element={<WorkspaceProfilePage />} />
               </Route>
 
               {/* Admin routes */}
@@ -195,9 +197,9 @@ export default function App() {
                 <Route path="disputes" element={<AdminDisputesPage />} />
                 <Route path="reports" element={<AdminReportsPage />} />
                 <Route path="audit-logs" element={<AdminAuditLogsPage />} />
-                <Route path="settings" element={<AdminSettingsPage />} />
-                <Route path="profile" element={<AdminProfilePage />} />
-                <Route path="notifications" element={<NotificationListPage />} />
+                        <Route path="settings" element={<AdminSettingsPage />} />
+                <Route path="profile" element={<WorkspaceProfilePage />} />
+                <Route path="notifications" element={<AdminNotificationCenterPage />} />
               </Route>
 
               {/* Error pages */}

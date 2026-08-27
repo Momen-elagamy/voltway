@@ -12,7 +12,7 @@ export default function WorkspaceLayout({ role }) {
   const location = useLocation();
   const navSections = useMemo(() => getNavSectionsForRole(role), [role]);
   const roleLabel = getRoleLabel(role);
-  const profilePath = role === 'admin' ? '/admin/profile' : '/profile';
+  const profilePath = role === 'admin' ? '/admin/profile' : role === 'station_owner' ? '/owner/profile' : '/profile';
 
   // Lock scroll and support Escape while the mobile drawer is open.
   useEffect(() => {

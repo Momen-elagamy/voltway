@@ -62,7 +62,18 @@ class AdminNotificationViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated, IsAdmin]
 
     def get_queryset(self):
-        return Notification.objects.select_related("recipient")
+        qs = Notification.objects.select_related("recipient")
+        notification_type = self.request.query_params.get("type")
+        is_read = self.request.query_params.get("is_read")
+        search = self.request.query_params.get("search")
+        if notification_type:
+            qs = qs.filter(notification_type=notification_type)
+        if is_read is not None and is_read != "":
+            qs = qs.filter(is_read=is_read.lower() in ("true", "1", "yes"))
+        if search:
+            from django.db.models import Q
+            qs = qs.filter(Q(title__icontains=search) | Q(message__icontains=search))
+        return qs.order_by("-created_at")
 
     def perform_create(self, serializer):
         instance = send_notification(
@@ -77,13 +88,11 @@ class AdminNotificationViewSet(viewsets.ModelViewSet):
             related_session=serializer.validated_data.get("related_session"),
         )
         if instance is None:
-            # Recipient muted this notification type.
             self.permission_denied(
                 self.request,
                 message="Recipient has muted this notification type.",
                 code="notification_muted",
             )
-        # Reflect the persisted (template-rendered) row in the response.
         serializer.instance = instance
 
 

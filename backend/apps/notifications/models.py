@@ -3,8 +3,11 @@ from django.db import models
 
 
 class NotificationType(models.TextChoices):
+    BOOKING_CREATED = "booking_created", "Booking Created"
     BOOKING_CONFIRMED = "booking_confirmed", "Booking Confirmed"
     BOOKING_CANCELLED = "booking_cancelled", "Booking Cancelled"
+    BOOKING_EXPIRED = "booking_expired", "Booking Expired"
+    BOOKING_NO_SHOW = "booking_no_show", "Booking No-Show"
     CHARGING_STARTED = "charging_started", "Charging Started"
     CHARGING_COMPLETED = "charging_completed", "Charging Completed"
     PAYMENT_SUCCESSFUL = "payment_successful", "Payment Successful"

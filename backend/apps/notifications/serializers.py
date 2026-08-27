@@ -19,13 +19,17 @@ class NotificationSerializer(serializers.ModelSerializer):
 
 
 class NotificationCreateSerializer(serializers.ModelSerializer):
+    recipient_email = serializers.CharField(
+        source="recipient.email", read_only=True, default=None
+    )
+
     class Meta:
         model = Notification
         fields = [
-            "id", "recipient", "notification_type", "title", "message",
-            "related_booking", "related_station", "related_session",
+            "id", "recipient", "recipient_email", "notification_type", "title", "message",
+            "related_booking", "related_station", "related_session", "is_read", "created_at",
         ]
-        read_only_fields = ["id"]
+        read_only_fields = ["id", "recipient_email", "created_at"]
 
 
 class NotificationPreferenceSerializer(serializers.ModelSerializer):

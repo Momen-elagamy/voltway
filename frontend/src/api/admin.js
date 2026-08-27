@@ -88,8 +88,8 @@ export const getAdminReconciliation = () =>
 
 /* ---- Notification templates ---- */
 
-export const getNotificationTemplates = () =>
-  client.get('/notifications/admin/templates/');
+export const getNotificationTemplates = (params) =>
+  client.get('/notifications/admin/templates/', { params });
 
 export const createNotificationTemplate = (data) =>
   client.post('/notifications/admin/templates/', data);
@@ -99,3 +99,11 @@ export const updateNotificationTemplate = (id, data) =>
 
 export const deleteNotificationTemplate = (id) =>
   client.delete(`/notifications/admin/templates/${id}/`);
+
+/* ---- Admin notifications ---- */
+
+export const getAdminNotifications = (params) =>
+  client.get('/notifications/admin/', { params });
+
+export const deleteAdminNotification = (id) =>
+  client.delete(`/notifications/admin/${id}/`);

@@ -48,6 +48,18 @@ def complete_payment(payment_id):
 
     payment.status = PaymentStatus.COMPLETED
     payment.save(update_fields=["status", "updated_at"])
+
+    try:
+        from apps.notifications.tasks import send_notification_task
+        send_notification_task.delay(
+            payment.user_id,
+            "payment_successful",
+            "Payment successful",
+            f"Your payment of ${payment.amount} has been processed successfully.",
+        )
+    except Exception:
+        pass
+
     return payment
 
 
@@ -59,6 +71,18 @@ def fail_payment(payment_id, reason=""):
 
     payment.status = PaymentStatus.FAILED
     payment.save(update_fields=["status", "updated_at"])
+
+    try:
+        from apps.notifications.tasks import send_notification_task
+        send_notification_task.delay(
+            payment.user_id,
+            "payment_failed",
+            "Payment failed",
+            f"Your payment of ${payment.amount} could not be processed. {reason}".strip(),
+        )
+    except Exception:
+        pass
+
     return payment
 
 

@@ -28,6 +28,21 @@ class AdminMaintenanceViewSet(viewsets.ModelViewSet):
 
         return qs
 
+    def perform_create(self, serializer):
+        ticket = serializer.save()
+        station = MaintenanceTicket.objects.select_related("station__owner").get(pk=ticket.pk).station
+        try:
+            from apps.notifications.tasks import send_notification_task
+            send_notification_task.delay(
+                station.owner_id,
+                "maintenance_created",
+                "New maintenance ticket",
+                f"A maintenance issue was reported for {station.name}: {ticket.title}.",
+                related_station=station.pk,
+            )
+        except Exception:
+            pass
+
     @action(detail=True, methods=["get"], url_path="events")
     def list_events(self, request, pk=None):
         ticket = self.get_object()
@@ -57,6 +72,7 @@ class AdminMaintenanceViewSet(viewsets.ModelViewSet):
         ticket.assigned_to = user
         ticket.status = "assigned"
         ticket.save(update_fields=["assigned_to", "status", "updated_at"])
+        _notify_maintenance_updated(ticket, "Ticket assigned")
         return Response(MaintenanceTicketSerializer(ticket).data)
 
     @action(detail=True, methods=["patch"], url_path="resolve")
@@ -65,7 +81,23 @@ class AdminMaintenanceViewSet(viewsets.ModelViewSet):
         ticket.status = "resolved"
         ticket.resolved_at = timezone.now()
         ticket.save(update_fields=["status", "resolved_at", "updated_at"])
+        _notify_maintenance_updated(ticket, "Ticket resolved")
         return Response(MaintenanceTicketSerializer(ticket).data)
+
+
+def _notify_maintenance_updated(ticket, summary):
+    station = ticket.station if hasattr(ticket, "station") else MaintenanceTicket.objects.select_related("station__owner").get(pk=ticket.pk).station
+    try:
+        from apps.notifications.tasks import send_notification_task
+        send_notification_task.delay(
+            station.owner_id,
+            "maintenance_updated",
+            summary,
+            f"Maintenance ticket '{ticket.title}' on {station.name} has been updated to '{ticket.status}'.",
+            related_station=station.pk,
+        )
+    except Exception:
+        pass
 
 
 from django.utils import timezone

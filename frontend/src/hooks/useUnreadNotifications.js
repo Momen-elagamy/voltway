@@ -49,6 +49,11 @@ export default function useUnreadNotifications(enabled) {
               payload.unread_count ?? 0,
             );
             queryClient.invalidateQueries({ queryKey: ['notifications'] });
+          } else if (payload.type === 'notification.read') {
+            queryClient.setQueryData(
+              ['notifications', 'unread-count'],
+              payload.unread_count ?? 0,
+            );
           }
         } catch {
           /* ignore malformed frames */

@@ -43,7 +43,22 @@ class CustomerDisputeViewSet(
         )
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        dispute = serializer.save(user=self.request.user)
+        try:
+            from apps.accounts.models import User
+            from apps.notifications.tasks import send_notification_task
+            admin_ids = list(
+                User.objects.filter(role="admin").values_list("id", flat=True)
+            )
+            for admin_id in admin_ids:
+                send_notification_task.delay(
+                    admin_id,
+                    "dispute_opened",
+                    "New dispute opened",
+                    f"{self.request.user.email} opened a dispute: {dispute.subject}.",
+                )
+        except Exception:
+            pass
 
     def create(self, request, *args, **kwargs):
         serializer = DisputeCreateSerializer(data=request.data, context={"request": request})
@@ -131,6 +146,17 @@ class AdminDisputeViewSet(viewsets.ModelViewSet):
         dispute.status = DisputeStatus.RESOLVED
         dispute.save(update_fields=["resolution", "refund_amount", "status", "updated_at"])
         _log_dispute_action(request.user, "dispute.resolved", dispute)
+
+        try:
+            from apps.notifications.tasks import send_notification_task
+            send_notification_task.delay(
+                dispute.user_id,
+                "dispute_resolved",
+                "Dispute resolved",
+                f"Your dispute '{dispute.subject}' has been resolved. {resolution}".strip(),
+            )
+        except Exception:
+            pass
 
         if refund_amount > 0 and dispute.payment_id:
             from apps.payments.services import refund_payment

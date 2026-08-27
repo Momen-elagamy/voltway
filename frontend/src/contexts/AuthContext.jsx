@@ -40,8 +40,11 @@ export function AuthProvider({ children }) {
   };
 
   const resolvePostLoginPath = (role, redirectTo) => {
-    // Honour "return to intended page" when the guard captured one; the
-    // role guards will bounce wrong-role visits to their own homes anyway.
+    // Owners and admins always land on their workspace — never cross-role.
+    if (role !== 'customer') {
+      return getHomePathForRole(role);
+    }
+    // Customers honour "return to intended page" when the guard captured one.
     if (redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('/login')) {
       return redirectTo;
     }
