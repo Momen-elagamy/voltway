@@ -252,3 +252,32 @@ section[id] { scroll-margin-top: 76px; }
   border-color: #fff !important;
   color: #fff !important;
 }
+
+/* Tabs: the active tab kept the light-theme ink, so in dark it was dark text on
+   a dark tab. Inactive was already light; the active one now reads too. */
+[data-theme='dark'] .vw-tab.active,
+[data-theme='dark'] .vw-tab[aria-selected='true'] {
+  color: var(--vw-text) !important;
+  background: var(--vw-surface-muted) !important;
+  border-color: var(--vw-border) !important;
+}
+
+/* Map in dark: OSM tiles are light by nature, so the tile pane is inverted into
+   a dark map, and the station panel stops being a grey block on a dark page. */
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.92) saturate(0.7);
+}
+[data-theme='dark'] .leaflet-container { background: var(--vw-surface-muted); }
+[data-theme='dark'] .vw-map-panel,
+[data-theme='dark'] .vw-panel-search,
+[data-theme='dark'] .vw-near-card {
+  background: var(--vw-surface) !important;
+  border-color: var(--vw-border) !important;
+  color: var(--vw-text) !important;
+}
+[data-theme='dark'] .vw-near-card.is-active { background: var(--vw-surface-muted) !important; }
+[data-theme='dark'] .vw-near-name { color: var(--vw-text) !important; }
+[data-theme='dark'] .vw-near-sub,
+[data-theme='dark'] .vw-near-distance { color: var(--vw-muted) !important; }
+[data-theme='dark'] .vw-map-fab { background: var(--vw-surface) !important; color: var(--vw-text) !important; border-color: var(--vw-border) !important; }
+[data-theme='dark'] .leaflet-control-attribution { background: rgba(20, 23, 26, 0.8) !important; color: var(--vw-muted) !important; }

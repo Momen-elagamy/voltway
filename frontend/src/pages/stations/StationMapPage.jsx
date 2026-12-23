@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getStations } from '../../api/stations';
 import { LoadingState, EmptyState } from '../../components/ui';
 import { IconCheck, IconClose } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
@@ -68,10 +69,12 @@ function MapController({ bounds, flyTarget }) {
   return null;
 }
 
-function formatDuration(mins) {
+function formatDuration(mins, t) {
   const total = Math.round(mins);
-  if (total < 60) return `${total} min`;
-  return `${Math.floor(total / 60)} hr ${total % 60} min`;
+  const min = t ? t('map.min') : 'min';
+  if (total < 60) return `${total} ${min}`;
+  const hr = t ? t('map.hr') : 'hr';
+  return `${Math.floor(total / 60)} ${hr} ${total % 60} ${min}`;
 }
 
 function playChime() {
@@ -95,6 +98,7 @@ function playChime() {
 }
 
 export default function StationMapPage() {
+  const { t, dir } = useUi();
   const [userPos, setUserPos] = useState(null);
   const [locating, setLocating] = useState(false);
   const [live, setLive] = useState(false);
@@ -161,7 +165,7 @@ export default function StationMapPage() {
       setRoute(result);
     } catch {
       setRoute(null);
-      setRouteError("Couldn't build the route right now.");
+      setRouteError(t('map.errRoute'));
     } finally {
       setRouteLoading(false);
     }
@@ -231,7 +235,7 @@ export default function StationMapPage() {
 
   const locateMe = () => {
     if (!navigator.geolocation) {
-      setLocationError('Geolocation is not supported by this browser.');
+      setLocationError(t('map.errUnsupported'));
       return;
     }
     setLocating(true);
@@ -245,7 +249,7 @@ export default function StationMapPage() {
       },
       () => {
         setLocating(false);
-        setLocationError('Location permission denied.');
+        setLocationError(t('map.errDenied'));
       },
       { enableHighAccuracy: true, timeout: 10000 },
     );
@@ -270,7 +274,7 @@ export default function StationMapPage() {
     setSelectedId(station.id);
     setFlyTarget([station.lat, station.lng]);
     if (userPosRef.current) requestRoute(userPosRef.current, station.id);
-    else setLocationError('Enable your location first to draw the route.');
+    else setLocationError(t('map.errEnableFirst'));
   };
 
   const clearRoute = () => {
@@ -290,12 +294,12 @@ export default function StationMapPage() {
   const selectedStation = withDistance.find((s) => s.id === selectedId);
 
   return (
-    <div className="vw-page-container vw-map-page">
+    <div className="vw-page-container vw-map-page" dir={dir}>
       <div className="vw-map-header">
-        <h1>Station Map</h1>
+        <h1>{t('map.title')}</h1>
         <p>
-          <span className="vw-map-count">{positioned.length} stations</span>
-          Click any station to build a live driving route.
+          <span className="vw-map-count">{positioned.length} {positioned.length === 1 ? t('map.stationOne') : t('map.stations')}</span>
+          {t('map.hint')}
         </p>
       </div>
 
@@ -304,13 +308,16 @@ export default function StationMapPage() {
           {isLoading ? (
             <LoadingState />
           ) : positioned.length === 0 ? (
-            <EmptyState title="No stations with coordinates found." />
+            <EmptyState title={t('map.empty')} />
           ) : (
             <>
               <MapContainer center={CAIRO_CENTER} zoom={6} style={{ height: '100%', width: '100%' }}>
+                {/* CARTO's basemap now answers "API KEY REQUIRED" without a key,
+                    so the map uses OpenStreetMap's own tiles. */}
                 <TileLayer
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                  url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                  url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  maxZoom={19}
                 />
                 <MapController bounds={bounds} flyTarget={flyTarget} />
                 {filtered.map((s) => (
@@ -334,17 +341,17 @@ export default function StationMapPage() {
 
               <div className="vw-map-fabs">
                 <button type="button" className={`vw-btn vw-btn-ghost vw-map-fab${userPos ? ' is-on' : ''}`} onClick={locateMe} disabled={locating}>
-                  {locating ? 'Locating...' : 'Locate me'}
+                  {locating ? t('map.locating') : t('map.locateMe')}
                 </button>
                 <button
                   type="button"
                   className={`vw-btn vw-btn-ghost vw-map-fab${live ? ' is-live' : ''}`}
                   onClick={toggleLive}
                   disabled={!userPos && !live}
-                  title={live ? 'Stop live tracking' : 'Track my location live'}
+                  title={live ? t('map.stopLive') : t('map.trackLive')}
                 >
                   <span className="vw-live-dot" />
-                  {live ? 'Live' : 'Go live'}
+                  {live ? t('map.live') : t('map.goLive')}
                 </button>
               </div>
 
@@ -354,10 +361,10 @@ export default function StationMapPage() {
                     <>
                       <span className="vw-nav-trophy" aria-hidden="true"><IconCheck size={15} /></span>
                       <span className="vw-nav-success">
-                        You&apos;ve arrived!
-                        <small>Your charger is right here</small>
+                        {t('map.arrived')}
+                        <small>{t('map.arrivedHint')}</small>
                       </span>
-                      <button type="button" className="vw-btn vw-nav-action" onClick={clearRoute}>Done</button>
+                      <button type="button" className="vw-btn vw-nav-action" onClick={clearRoute}>{t('map.done')}</button>
                     </>
                   )}
 
@@ -365,34 +372,34 @@ export default function StationMapPage() {
                     <>
                       <span className="vw-route-title">{selectedStation?.name}</span>
                       <span className="vw-route-meta">
-                        remaining {route.km.toFixed(1)} km • {formatDuration(route.mins)}
+                        {t('map.remaining')} {route.km.toFixed(1)} {t('map.km')} • {formatDuration(route.mins, t)}
                       </span>
-                      <span className="vw-route-live">nav</span>
-                      <button type="button" className="vw-route-close" onClick={clearRoute} aria-label="Exit navigation"><IconClose size={14} /></button>
+                      <span className="vw-route-live">{t('map.nav')}</span>
+                      <button type="button" className="vw-route-close" onClick={clearRoute} aria-label={t('map.exitNav')}><IconClose size={14} /></button>
                     </>
                   )}
 
                   {!arrived && !navigating && routeLoading && (
-                    <span className="vw-route-loading">Building route...</span>
+                    <span className="vw-route-loading">{t('map.buildingRoute')}</span>
                   )}
 
                   {!arrived && !navigating && !routeLoading && route && (
                     <>
                       <span className="vw-route-title">{selectedStation?.name}</span>
                       <span className="vw-route-meta">
-                        {route.km.toFixed(1)} km • {formatDuration(route.mins)}
+                        {route.km.toFixed(1)} {t('map.km')} • {formatDuration(route.mins, t)}
                       </span>
                       <button type="button" className="vw-btn vw-nav-action" onClick={beginNavigation}>
-                        Start navigation
+                        {t('map.startNav')}
                       </button>
-                      <button type="button" className="vw-route-close" onClick={clearRoute} aria-label="Clear route"><IconClose size={14} /></button>
+                      <button type="button" className="vw-route-close" onClick={clearRoute} aria-label={t('map.clearRoute')}><IconClose size={14} /></button>
                     </>
                   )}
 
                   {!arrived && !navigating && !routeLoading && !route && routeError && (
                     <>
                       <span className="vw-route-error">{routeError}</span>
-                      <button type="button" className="vw-route-close" onClick={() => setRouteError('')} aria-label="Dismiss"><IconClose size={14} /></button>
+                      <button type="button" className="vw-route-close" onClick={() => setRouteError('')} aria-label={t('map.dismiss')}><IconClose size={14} /></button>
                     </>
                   )}
                 </div>
@@ -404,13 +411,13 @@ export default function StationMapPage() {
         <aside className="vw-map-panel">
           <input
             className="vw-input vw-panel-search"
-            placeholder="Search stations..."
-            aria-label="Search stations"
+            placeholder={t('map.searchPlaceholder')}
+            aria-label={t('map.searchAria')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <div className="vw-panel-heading">
-            <strong>{userPos ? 'Nearest stations' : 'All stations'}</strong>
+            <strong>{userPos ? t('map.nearest') : t('map.allStations')}</strong>
             <span>{filtered.length}</span>
           </div>
           <div className="vw-near-list">
@@ -436,13 +443,13 @@ export default function StationMapPage() {
                 )}
               </button>
             ))}
-            {filtered.length === 0 && <div className="vw-select-empty">No stations match.</div>}
+            {filtered.length === 0 && <div className="vw-select-empty">{t('map.noMatch')}</div>}
           </div>
           {locationError && <div className="vw-form-hint vw-map-hint">{locationError}</div>}
-          {geoError && !locationError && <div className="vw-form-hint vw-map-hint">Location tracking is unavailable — enable location permissions for live navigation.</div>}
+          {geoError && !locationError && <div className="vw-form-hint vw-map-hint">{t('map.errTracking')}</div>}
           {selectedStation && (
             <Link className="vw-btn vw-btn-primary vw-panel-details" to={`/stations/${selectedStation.id}`}>
-              View station details
+              {t('map.details')}
             </Link>
           )}
         </aside>

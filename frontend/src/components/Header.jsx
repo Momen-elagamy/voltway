@@ -3,9 +3,10 @@ import { useAuth } from '../contexts/AuthContext';
 import { useUi } from '../lib/ui/UiContext';
 import { DEMO_MODE } from '../api/demoBackend';
 
-/* The Arabic switch comes back per screen as each one's copy lands; a switch
-   that leaves English body copy inside an RTL page is a mixed-language view. */
-const LANG_SWITCH_READY = false;
+/* The switch is shown where every screen in the role's navigation is written in
+   both languages. Driver screens are done; the owner and admin workspaces are
+   still English, so those roles keep the switch hidden until their copy lands. */
+const LANG_SWITCH_ROLES = new Set(['customer']);
 import { getNavItemsForRole, getNavSectionsForRole, getRoleLabel } from '../navigation/roleNavigation';
 import { IconUser, IconLogout, IconMenu, IconClose, IconZap } from './icons';
 import { useEffect, useRef, useState } from 'react';
@@ -93,7 +94,7 @@ export default function Header() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg>
               )}
             </button>
-            {LANG_SWITCH_READY && <button
+            {user && LANG_SWITCH_ROLES.has(user.role) && <button
               type="button"
               className="vw-btn-icon"
               onClick={toggleLang}
