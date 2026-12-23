@@ -1,4 +1,5 @@
 ﻿import { useState } from 'react';
+import { DEMO_LOGIN, DEMO_MODE } from '../../api/demoBackend';
 import { Link, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -36,6 +37,7 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -116,6 +118,23 @@ export default function LoginPage() {
             Sign in
           </SubmitButton>
         </form>
+
+        {DEMO_MODE && (
+          <div className="vw-demo-login">
+            <p className="vw-demo-login-title">Demo build — no live network behind this</p>
+            <p className="vw-demo-login-body">
+              Sign in with <strong>{DEMO_LOGIN.email}</strong> and <strong>{DEMO_LOGIN.password}</strong>,
+              or use the button below. Stations and bookings in this build are demo data.
+            </p>
+            <button
+              type="button"
+              className="vw-btn vw-btn-ghost vw-btn-block"
+              onClick={() => { setValue('email', DEMO_LOGIN.email); setValue('password', DEMO_LOGIN.password); handleSubmit(onSubmit)(); }}
+            >
+              Sign in with the demo account
+            </button>
+          </div>
+        )}
 
         <p className="vw-auth-footer">
           <Link to="/forgot-password">Forgot your password?</Link>

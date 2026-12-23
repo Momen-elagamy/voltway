@@ -6,8 +6,10 @@ import SelectMenu from '../../components/SelectMenu';
 import { SkeletonList, EmptyState, ErrorState, PageHeader } from '../../components/ui';
 import { IconHeart, IconSearch, IconFilter } from '../../components/icons';
 import { useDebouncedValue } from '../../hooks/useDebounce';
+import { useUi } from '../../lib/ui/UiContext';
 
 export default function StationListPage() {
+  const { t, dir } = useUi();
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput, 350);
   const [city, setCity] = useState('');
@@ -40,7 +42,7 @@ export default function StationListPage() {
   });
 
   const cityOptions = [
-    { value: '', label: 'All cities' },
+    { value: '', label: t('stations.allCities') },
     ...(citiesData || []).map((row) => ({
       value: row.city,
       label: row.city,
@@ -49,10 +51,10 @@ export default function StationListPage() {
   ];
 
   const statusOptions = [
-    { value: '', label: 'All statuses' },
-    { value: 'active', label: 'Active' },
-    { value: 'inactive', label: 'Inactive' },
-    { value: 'maintenance', label: 'Maintenance' },
+    { value: '', label: t('stations.allStatuses') },
+    { value: 'active', label: t('stations.active') },
+    { value: 'inactive', label: t('stations.inactive') },
+    { value: 'maintenance', label: t('stations.maintenance') },
   ];
 
   const stations = favoritesOnly ? (favoritesData || []) : (data?.results || []);
@@ -61,46 +63,46 @@ export default function StationListPage() {
   const hasFilters = Boolean(search || city || status || favoritesOnly);
 
   return (
-    <div className="vw-page-container vw-stations-page">
+    <div className="vw-page-container vw-stations-page" dir={dir}>
       <PageHeader
-        title="Charging Stations"
-        subtitle="Find reliable charging locations by name, city, and operating status."
-        actions={<span className="vw-hero-count">{data?.count ?? 0} stations</span>}
+        title={t('stations.title')}
+        subtitle={t('stations.subtitle')}
+        actions={<span className="vw-hero-count">{data?.count ?? 0} {t('stations.count')}</span>}
       />
 
       <div className="vw-card vw-filter-card">
         <div className="vw-card-body">
           <div className="vw-filter-grid">
             <div className="vw-form-group">
-              <label className="vw-label" htmlFor="station-search">Search</label>
+              <label className="vw-label" htmlFor="station-search">{t('common.search')}</label>
               <div className="vw-input-wrapper">
                 <IconSearch size={16} className="vw-search-icon" />
                 <input
                   id="station-search"
                   type="text"
                   className="vw-input vw-input-with-icon"
-                  placeholder="Search stations..."
+                  placeholder={t('stations.search')}
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                 />
               </div>
             </div>
             <div className="vw-form-group">
-              <span className="vw-label">City</span>
+              <span className="vw-label">{t('stations.city')}</span>
               <SelectMenu
                 value={city}
                 onChange={setCity}
                 options={cityOptions}
-                placeholder="All cities"
+                placeholder={t('stations.allCities')}
               />
             </div>
             <div className="vw-form-group">
-              <span className="vw-label">Status</span>
+              <span className="vw-label">{t('stations.status')}</span>
               <SelectMenu
                 value={status}
                 onChange={setStatus}
                 options={statusOptions}
-                placeholder="All statuses"
+                placeholder={t('stations.allStatuses')}
               />
             </div>
             <button
@@ -109,14 +111,7 @@ export default function StationListPage() {
               onClick={() => setFavoritesOnly((v) => !v)}
               aria-pressed={favoritesOnly}
             >
-              <IconHeart size={15} /> {favoritesOnly ? 'Showing favorites' : 'Favorites'}
-            </button>
-            <button
-              className="vw-btn vw-btn-ghost"
-              onClick={() => { setSearchInput(''); setCity(''); setStatus(''); setFavoritesOnly(false); }}
-              disabled={!hasFilters}
-            >
-              Reset
+              <IconHeart size={15} /> {favoritesOnly ? t('stations.favorites') : t('stations.favorites')}
             </button>
           </div>
 
@@ -140,6 +135,13 @@ export default function StationListPage() {
                   <button type="button" onClick={() => setStatus('')} aria-label="Clear status">&#10005;</button>
                 </span>
               )}
+              <button
+                type="button"
+                className="vw-chip-clear"
+                onClick={() => { setSearchInput(''); setCity(''); setStatus(''); setFavoritesOnly(false); }}
+              >
+                {t('stations.clear')}
+              </button>
             </div>
           )}
         </div>

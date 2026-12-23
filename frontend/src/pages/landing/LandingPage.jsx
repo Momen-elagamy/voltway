@@ -3,416 +3,207 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { getHomePathForRole } from '../../navigation/roleNavigation';
-import { EASE } from '../../lib/motionPresets';
 import { usePageTitle } from '../../hooks/usePageTitle';
-import {
-  IconBooking,
-  IconMaintenance,
-  IconMap,
-  IconPricing,
-  IconRevenue,
-  IconShield,
-  IconStation,
-  IconZap,
-} from '../../components/icons';
+import { IconZap } from '../../components/icons';
 import './LandingPage.css';
 
-/* Curated EV-charging photography only (ChutterSnap EV series + Tesla charging). */
+/* Curated EV-charging photography (same source the app already used). */
 const HERO_IMAGE =
-  'https://images.pexels.com/photos/9800029/pexels-photo-9800029.jpeg?auto=compress&cs=tinysrgb&w=1920';
+  'https://images.pexels.com/photos/9800029/pexels-photo-9800029.jpeg?auto=compress&cs=tinysrgb&w=1600';
 
-const STATS = [
-  { value: '24/7', label: 'Live availability' },
-  { value: '4 min', label: 'Average booking flow' },
-  { value: '150 kW', label: 'Fast-hub ready' },
-  { value: '360°', label: 'Owner operations' },
-];
+const COPY = {
+  en: {
+    signIn: 'Sign in',
+    kicker: 'EV charging network',
+    titleA: 'Charge smarter.',
+    titleB: 'Everywhere you go.',
+    lede: 'Reserve a charger before you arrive, then pay inside the app. No queues, no guessing.',
+    primary: 'Find a charger',
+    primaryAuthed: 'Open dashboard',
+    secondary: 'Manage a station',
+    steps: [
+      { n: '01', t: 'Reserve a slot' },
+      { n: '02', t: 'Charge on arrival' },
+      { n: '03', t: 'Pay in the app' },
+    ],
+    trust: ['No queues', 'Pay in app', '24/7 network'],
+    ownerTitle: 'Run a charging station?',
+    ownerText: 'See the owner workspace',
+    chip: 'Live availability',
+    switchTo: 'العربية',
+    themeLabel: 'Switch theme',
+  },
+  ar: {
+    signIn: 'دخول',
+    kicker: 'شبكة شحن السيارات الكهربائية',
+    titleA: 'اشحن بذكاء.',
+    titleB: 'في كل مكان تذهب إليه.',
+    lede: 'احجز الشاحن قبل وصولك، وادفع من التطبيق. بلا انتظار وبلا تخمين.',
+    primary: 'ابحث عن شاحن',
+    primaryAuthed: 'لوحة التحكم',
+    secondary: 'إدارة محطة',
+    steps: [
+      { n: '٠١', t: 'احجز موعدك' },
+      { n: '٠٢', t: 'اشحن عند الوصول' },
+      { n: '٠٣', t: 'ادفع من التطبيق' },
+    ],
+    trust: ['بلا انتظار', 'الدفع من التطبيق', 'شبكة على مدار الساعة'],
+    ownerTitle: 'تدير محطة شحن؟',
+    ownerText: 'اطّلع على مساحة المالك',
+    chip: 'المحطات المتاحة الآن',
+    switchTo: 'English',
+    themeLabel: 'تبديل المظهر',
+  },
+};
 
-const AUDIENCES = [
-  {
-    id: 'drivers',
-    eyebrow: 'For drivers',
-    title: 'Reserve first. Charge with confidence.',
-    text: 'See nearby stations, live connector status and pricing before you arrive - then book, charge and pay in one simple journey.',
-    points: ['Live map & availability', 'Guaranteed time slots', 'Sessions history & receipts'],
-    image:
-      'https://images.pexels.com/photos/110844/pexels-photo-110844.jpeg?auto=compress&cs=tinysrgb&w=1400',
-    cta: { label: 'Start as Driver', to: '/register/driver' },
-  },
-  {
-    id: 'owners',
-    eyebrow: 'For station owners',
-    title: 'Control every charger from one workspace.',
-    text: 'Manage stations, chargers, schedules, staff, maintenance, payouts and revenue reports - without spreadsheets.',
-    points: ['Central station management', 'Dynamic kWh pricing', 'Revenue & payout reports'],
-    image:
-      'https://images.pexels.com/photos/9800009/pexels-photo-9800009.jpeg?auto=compress&cs=tinysrgb&w=1400',
-    cta: { label: 'Join as Owner', to: '/register/owner' },
-  },
-];
-
-const FEATURES = [
-  { icon: IconMap, title: 'Live Map', text: 'Search stations and view availability before arrival.' },
-  { icon: IconBooking, title: 'Smart Booking', text: 'Reserve slots and keep every session predictable.' },
-  { icon: IconPricing, title: 'Pricing Control', text: 'Set kWh rates, charger pricing and schedules.' },
-  { icon: IconRevenue, title: 'Revenue View', text: 'Track sessions, payouts and performance live.' },
-  { icon: IconMaintenance, title: 'Maintenance Flow', text: 'Resolve charger issues before downtime spreads.' },
-  { icon: IconShield, title: 'Admin Review', text: 'Approve owners and audit network-wide activity.' },
-];
-
-const OPERATIONS = [
-  'Connector health',
-  'Queue pressure',
-  'Daily sessions',
-  'Revenue trend',
-  'Maintenance alerts',
-];
-
-const STATION_TYPES = [
-  {
-    key: 'dc',
-    name: 'DC Fast Hub',
-    metric: '150 kW',
-    text: 'High-power corridors and commercial destinations.',
-  },
-  {
-    key: 'city',
-    name: 'Urban Station',
-    metric: '24/7',
-    text: 'Neighborhood charging with simple reservations.',
-  },
-  {
-    key: 'fleet',
-    name: 'Fleet Depot',
-    metric: 'Multi-bay',
-    text: 'Operational charging for teams and repeat usage.',
-  },
-];
+function readPref(key, fallback) {
+  try {
+    return localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 26 },
+  hidden: { opacity: 0, y: 14 },
   show: { opacity: 1, y: 0 },
 };
 
 export default function LandingPage() {
-  usePageTitle('Find & reserve EV charging');
   const { user } = useAuth();
-  const [scrolled, setScrolled] = useState(false);
+  const [theme, setTheme] = useState(() => readPref('vwlp.theme', 'light'));
+  const [lang, setLang] = useState(() => readPref('vwlp.lang', 'en'));
+  const t = COPY[lang] || COPY.en;
+
+  usePageTitle(lang === 'ar' ? 'ابحث واحجز شحن سيارتك' : 'Find & reserve EV charging');
 
   const dashboardPath = useMemo(() => {
-    if (!user) return '/login';
+    if (!user) return '/register/driver';
     return getHomePathForRole(user.role);
   }, [user]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    try { localStorage.setItem('vwlp.theme', theme); } catch { /* ignore */ }
+  }, [theme]);
+  useEffect(() => {
+    try { localStorage.setItem('vwlp.lang', lang); } catch { /* ignore */ }
+  }, [lang]);
+
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <div className="vwlp-page">
-      <header className={`vwlp-nav-wrap ${scrolled ? 'is-scrolled' : ''}`}>
-        <nav className="vwlp-nav" aria-label="Landing navigation">
-          <a href="#top" className="vwlp-brand">
+    <div className="vwlp" data-theme={theme} dir={dir} lang={lang}>
+      <div className="vwlp-inner">
+        <header className="vwlp-top">
+          <Link to="/" className="vwlp-brand">
             <span className="vwlp-brand-mark"><IconZap size={13} /></span>
             VoltWay
-          </a>
-
-          <div className="vwlp-menu">
-            <a href="#drivers">Drivers</a>
-            <a href="#owners">Owners</a>
-            <a href="#platform">Platform</a>
-            <a href="#stations">Stations</a>
+          </Link>
+          <div className="vwlp-top-actions">
+            <button
+              type="button"
+              className="vwlp-lang"
+              onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+            >
+              {t.switchTo}
+            </button>
+            <button
+              type="button"
+              className="vwlp-icon-btn"
+              aria-label={t.themeLabel}
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            >
+              {theme === 'dark' ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                </svg>
+              )}
+            </button>
+            {!user && (
+              <Link to="/login" className="vwlp-signin">{t.signIn}</Link>
+            )}
           </div>
+        </header>
 
-          <div className="vwlp-nav-actions">
-            <Link to={dashboardPath} className="vwlp-nav-link">Account</Link>
-            {!user && <Link to="/register" className="vwlp-nav-pill">Get Started</Link>}
+        <motion.section
+          className="vwlp-hero"
+          initial="hidden"
+          animate="show"
+          variants={fadeUp}
+          transition={{ duration: 0.35, ease: [0.2, 0.7, 0.3, 1] }}
+        >
+          <div className="vwlp-hero-media">
+            <img src={HERO_IMAGE} alt="" loading="eager" />
+            <span className="vwlp-chip"><span className="vwlp-dot pulse" />{t.chip}</span>
           </div>
-        </nav>
-      </header>
-
-      <main>
-        {/* ================= HERO ================= */}
-        <section id="top" className="vwlp-hero">
-          <img
-            className="vwlp-hero-img"
-            src={HERO_IMAGE}
-            alt="An electric vehicle plugged into a fast charging station"
-            fetchPriority="high"
-            decoding="async"
-          />
-          <div className="vwlp-hero-shade" />
-          <motion.div
-            className="vwlp-hero-content"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, ease: EASE }}
-          >
-            <p className="vwlp-kicker">EV charging network</p>
-            <h1>
-              Charge smarter.{' '}
-              <span className="vwlp-accent">Everywhere you go.</span>
-            </h1>
-            <p className="vwlp-hero-lede">
-              One network connecting drivers to reliable chargers - and giving owners complete
-              control of every charger, price and payout.
-            </p>
-            <div className="vwlp-hero-actions">
-              <Link to="/register/driver" className="vwlp-button vwlp-button-primary vwlp-glow">
-                Find a Charger
-              </Link>
-              <Link to="/register/owner" className="vwlp-button vwlp-button-frost">
-                Manage a Station
-              </Link>
-            </div>
-            <ul className="vwlp-hero-meta">
-              <li>No queue surprises</li>
-              <li>Pay inside the app</li>
-              <li>Live connector status</li>
-            </ul>
-          </motion.div>
-        </section>
-
-        {/* ================= STATS ================= */}
-        <section className="vwlp-stats-wrap">
-          <div className="vwlp-stats" aria-label="VoltWay highlights">
-            {STATS.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                className="vwlp-stat"
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{ duration: 0.5, ease: EASE, delay: index * 0.08 }}
-              >
-                <strong>{stat.value}</strong>
-                <span>{stat.label}</span>
-              </motion.div>
+          <div className="vwlp-steps">
+            {t.steps.map((s) => (
+              <div className="vwlp-step" key={s.n}>
+                <div className="vwlp-step-n">{s.n}</div>
+                <div className="vwlp-step-t">{s.t}</div>
+              </div>
             ))}
           </div>
-        </section>
+        </motion.section>
 
-        {/* ================= AUDIENCES ================= */}
-        <section className="vwlp-audience-grid">
-          {AUDIENCES.map((item, index) => (
-            <article
-              key={item.id}
-              id={item.id}
-              className={`vwlp-audience ${index % 2 ? 'is-reversed' : ''}`}
-            >
-              <motion.div
-                className="vwlp-audience-media"
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.55, ease: EASE }}
-              >
-                <img src={item.image} alt={item.title} loading="lazy" referrerPolicy="no-referrer" />
-              </motion.div>
+        <motion.div
+          className="vwlp-copy"
+          initial="hidden"
+          animate="show"
+          variants={fadeUp}
+          transition={{ duration: 0.35, delay: 0.05, ease: [0.2, 0.7, 0.3, 1] }}
+        >
+          <p className="vwlp-kicker">{t.kicker}</p>
+          <h1 className="vwlp-title">
+            {t.titleA}
+            <em>{t.titleB}</em>
+          </h1>
+          <p className="vwlp-lede">{t.lede}</p>
+        </motion.div>
 
-              <motion.div
-                className="vwlp-audience-copy"
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.55, ease: EASE, delay: 0.08 }}
-              >
-                <p className="vwlp-kicker">{item.eyebrow}</p>
-                <h2>{item.title}</h2>
-                <p>{item.text}</p>
-                <ul className="vwlp-check-list">
-                  {item.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-                <Link to={item.cta.to} className="vwlp-inline-link">{item.cta.label}</Link>
-              </motion.div>
-            </article>
-          ))}
-        </section>
-
-        {/* ================= PLATFORM ================= */}
-        <section id="platform" className="vwlp-section vwlp-platform">
-          <div className="vwlp-section-head">
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.5, ease: EASE }}
-            >
-              <p className="vwlp-kicker">Platform modules</p>
-              <h2>Everything the network needs, arranged in focused tools.</h2>
-            </motion.div>
-          </div>
-
-          <div className="vwlp-feature-grid">
-            {FEATURES.map((feature, index) => (
-              <motion.article
-                key={feature.title}
-                className="vwlp-feature-card"
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.45, ease: EASE, delay: (index % 3) * 0.07 }}
-              >
-                <span className="vwlp-feature-icon">{<feature.icon size={19} />}</span>
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
-              </motion.article>
-            ))}
-          </div>
-        </section>
-
-        {/* ================= MID CTA ================= */}
-        <section className="vwlp-mid-cta">
-          <motion.div
-            className="vwlp-mid-cta-inner"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.55, ease: EASE }}
-          >
-            <div>
-              <h2>Ready to plug in?</h2>
-              <p>Create a free account in under two minutes.</p>
-            </div>
-            <Link to="/register/driver" className="vwlp-button vwlp-button-light">
-              Create your account
-            </Link>
-          </motion.div>
-        </section>
-
-        {/* ================= LIVE OPS ================= */}
-        <section className="vwlp-ops">
-          <motion.div
-            className="vwlp-ops-copy"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.55, ease: EASE }}
-          >
-            <p className="vwlp-kicker">Live operations</p>
-            <h2>See what matters before it becomes a queue.</h2>
-            <p>Owners and admins get a fast read on charger state, demand, revenue and maintenance pressure.</p>
-          </motion.div>
-
-          <motion.div
-            className="vwlp-ops-panel"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.55, ease: EASE, delay: 0.1 }}
-          >
-            <div className="vwlp-ops-header">
-              <span>Network Command</span>
-              <strong><span className="vwlp-live-dot" /> Live</strong>
-            </div>
-            <div className="vwlp-ops-chart" aria-hidden="true">
-              {[42, 68, 54, 82, 73, 91, 63].map((height, i) => (
-                <motion.span
-                  key={i}
-                  initial={{ scaleY: 0 }}
-                  whileInView={{ scaleY: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.55, ease: EASE, delay: i * 0.06 }}
-                  style={{ height: `${height}%`, transformOrigin: 'bottom' }}
-                />
-              ))}
-            </div>
-            <div className="vwlp-ops-list">
-              {OPERATIONS.map((item, index) => (
-                <div key={item}>
-                  <span>{item}</span>
-                  <strong>{index === 1 ? 'Moderate' : index === 4 ? '2 open' : 'Healthy'}</strong>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </section>
-
-        {/* ================= STATION TYPES ================= */}
-        <section id="stations" className="vwlp-section vwlp-stations-section">
-          <div className="vwlp-section-head">
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.5, ease: EASE }}
-            >
-              <p className="vwlp-kicker">Station profiles</p>
-              <h2>Built for every kind of charge point.</h2>
-            </motion.div>
-          </div>
-
-          <div className="vwlp-type-grid">
-            {STATION_TYPES.map((type, index) => (
-              <motion.article
-                key={type.key}
-                className="vwlp-type-card"
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.45, ease: EASE, delay: index * 0.09 }}
-              >
-                <div className="vwlp-type-top">
-                  <span className="vwlp-type-icon"><IconStation size={22} /></span>
-                  <em className="vwlp-type-metric">{type.metric}</em>
-                </div>
-                <h3>{type.name}</h3>
-                <p>{type.text}</p>
-              </motion.article>
-            ))}
-          </div>
-        </section>
-
-        {/* ================= FINAL CTA ================= */}
-        <section className="vwlp-final">
-          <motion.div
-            className="vwlp-final-copy"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.55, ease: EASE }}
-          >
-            <p className="vwlp-kicker">Start now</p>
-            <h2>Power the next stop.</h2>
-            <p>VoltWay gives drivers a faster way to charge and owners a sharper way to run stations.</p>
-            <Link to={dashboardPath} className="vwlp-button vwlp-button-primary vwlp-glow vwlp-button-lg">
-              {user ? 'Open Dashboard' : 'Start with VoltWay'}
-            </Link>
-          </motion.div>
-        </section>
-      </main>
-
-      <footer className="vwlp-footer">
-        <div className="vwlp-footer-inner">
-          <div className="vwlp-footer-brand">
-            <span className="vwlp-footer-mark"><IconZap size={12} /></span>
-            VoltWay
-          </div>
-          <nav className="vwlp-footer-links" aria-label="Footer">
-            <a href="#drivers">Drivers</a>
-            <a href="#owners">Owners</a>
-            <a href="#platform">Platform</a>
-            <Link to="/login">Sign in</Link>
-          </nav>
-          <p className="vwlp-footer-note">© {new Date().getFullYear()} VoltWay. All rights reserved.</p>
+        <div className="vwlp-actions">
+          <Link className="vwlp-primary" to={dashboardPath}>
+            {user ? t.primaryAuthed : t.primary}
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+          <Link className="vwlp-secondary" to="/register/owner">
+            {t.secondary}
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 17 17 7m0 0h-7m7 0v7" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
         </div>
-      </footer>
+
+        <div className="vwlp-trust">
+          {t.trust.map((item) => (
+            <span key={item}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 12.5 9 17.5 20 6.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {item}
+            </span>
+          ))}
+        </div>
+
+        <Link className="vwlp-owner" to="/register/owner">
+          <p>
+            <strong>{t.ownerTitle}</strong>
+            {t.ownerText}
+          </p>
+          <span className="vwlp-owner-arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </Link>
+      </div>
     </div>
   );
 }

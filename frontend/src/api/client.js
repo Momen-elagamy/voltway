@@ -1,9 +1,14 @@
 import axios from 'axios';
+import demoAdapter, { DEMO_MODE } from './demoBackend';
 
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api/v1',
   headers: { 'Content-Type': 'application/json' },
 });
+
+/* No backend URL configured: the app runs on the demo backend, which answers
+   the same routes in the browser. Set VITE_API_URL and this line goes quiet. */
+if (DEMO_MODE) client.defaults.adapter = demoAdapter;
 
 /**
  * Origin of the backend (scheme + host), used to build WebSocket URLs.

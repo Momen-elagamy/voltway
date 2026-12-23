@@ -8,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import OwnerRoute from './components/owner/OwnerRoute';
 import OwnerLayout from './components/owner/OwnerLayout';
 import ErrorBoundary from './components/ErrorBoundary';
+import { UiProvider } from './lib/ui/UiContext';
 import { ToastProvider } from './components/Toast';
 import { LoadingState } from './components/ui';
 
@@ -109,6 +110,7 @@ const CustomerShell = ({ children }) => (
 
 export default function App() {
   return (
+    <UiProvider>
     <BrowserRouter>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
@@ -213,5 +215,6 @@ export default function App() {
         </AuthProvider>
       </QueryClientProvider>
     </BrowserRouter>
+    </UiProvider>
   );
 }

@@ -1,0 +1,254 @@
+/* VoltWay design layer: one place for the app's type, colour and shape.
+   Loaded after index.css so it retunes the existing system instead of
+   replacing it. Light and dark both live here; Arabic swaps the type. */
+
+:root {
+  --vw-bg: #f4f6f4;
+  --vw-surface: #ffffff;
+  --vw-surface-muted: #f3f5f3;
+  --vw-text: #0f1a14;
+  --vw-muted: #616965;
+  --vw-text-muted: #616965;
+  --vw-border: #e2e6e3;
+  --vw-primary: #0f7b4b;
+  --vw-primary-strong: #0c6a40;
+  --vw-primary-light: #e6f3ec;
+  --vw-shadow-sm: 0 1px 2px rgba(15, 26, 20, 0.04), 0 8px 22px rgba(15, 26, 20, 0.05);
+  --vw-shadow-md: 0 16px 40px rgba(15, 26, 20, 0.10);
+  --vw-radius-sm: 10px;
+  --vw-radius-md: 14px;
+}
+
+[data-theme='dark'] {
+  --vw-bg: #0f1113;
+  --vw-surface: #14171a;
+  --vw-surface-muted: #1c211e;
+  --vw-text: #eaf1f9;
+  --vw-muted: #9aa39d;
+  --vw-text-muted: #9aa39d;
+  --vw-border: #262c28;
+  --vw-primary: #37c98c;
+  --vw-primary-strong: #5bdba2;
+  --vw-primary-light: #14301f;
+  --vw-danger: #f08a5d;
+  --vw-warning: #e0a94a;
+  --vw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(0, 0, 0, 0.35);
+  --vw-shadow-md: 0 18px 44px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* the app paints a few surfaces by hand; keep them on the tokens */
+
+[data-theme='dark'] body { background: var(--vw-bg); color: var(--vw-text); }
+
+/* type: Arabic gets its own face, and never letter-spacing or uppercasing */
+html[lang='ar'] body,
+html[lang='ar'] input,
+html[lang='ar'] button,
+html[lang='ar'] select,
+html[lang='ar'] textarea {
+  font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+html[lang='ar'] * { letter-spacing: normal !important; }
+html[lang='ar'] .vw-kicker,
+html[lang='ar'] .vw-hero-count { text-transform: none; }
+
+/* ---------- shape: buttons, cards, inputs ---------- */
+.vw-btn {
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.vw-btn-primary {
+  background: var(--vw-primary);
+  color: #ffffff;
+  box-shadow: none;
+}
+[data-theme='dark'] .vw-btn-primary { color: #08251a; }
+.vw-btn-ghost {
+  background: var(--vw-surface);
+  border: 1px solid var(--vw-border);
+  color: var(--vw-text);
+}
+.vw-btn-ghost:hover { border-color: var(--vw-primary); color: var(--vw-primary); }
+
+.vw-card {
+  border-radius: var(--vw-radius-md);
+  border: 1px solid var(--vw-border);
+  box-shadow: none;
+}
+
+.vw-input,
+.vw-chip {
+  min-height: 44px;
+  border-radius: var(--vw-radius-sm);
+}
+
+/* ---------- page header ---------- */
+.vw-page-container { padding-inline: 20px; }
+.vw-hero-count { color: var(--vw-muted); }
+
+/* ---------- demo build markers ---------- */
+.vw-demo-login {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px dashed var(--vw-border);
+  border-radius: var(--vw-radius-md);
+  background: var(--vw-surface-muted);
+}
+.vw-demo-login-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--vw-text); }
+.vw-demo-login-body { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--vw-muted); }
+.vw-demo-login strong { color: var(--vw-text); }
+.vw-demo-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 9px; margin-inline-end: 8px;
+  border-radius: 999px;
+  background: var(--vw-primary-light);
+  color: var(--vw-primary);
+  font-size: 11px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase;
+}
+html[lang='ar'] .vw-demo-badge { letter-spacing: normal; text-transform: none; font-size: 11.5px; }
+
+/* anchored sections must not slide under the sticky header */
+#reviews,
+.vw-card[id],
+section[id] { scroll-margin-top: 76px; }
+
+/* surfaces that were painted by hand */
+[data-theme='dark'] .vw-auth-card,
+[data-theme='dark'] .vw-auth-shell,
+[data-theme='dark'] .vw-sidebar,
+[data-theme='dark'] .vw-customer-header,
+[data-theme='dark'] .vw-select-menu,
+[data-theme='dark'] .vw-modal-card,
+[data-theme='dark'] .vw-table-wrap,
+[data-theme='dark'] .vw-toast {
+  background: var(--vw-surface);
+  color: var(--vw-text);
+  border-color: var(--vw-border);
+}
+[data-theme='dark'] .vw-auth-card { box-shadow: var(--vw-shadow-md); }
+
+/* ---------- dark sweep: surfaces the old stylesheet paints by hand ---------- */
+[data-theme='dark'] .vw-customer-shell {
+  background: var(--vw-bg);
+}
+[data-theme='dark'] .vw-stat-card,
+[data-theme='dark'] .vw-station-card,
+[data-theme='dark'] .vw-dashboard-panel,
+[data-theme='dark'] .vw-booking-card,
+[data-theme='dark'] .vw-profile-side,
+[data-theme='dark'] .vw-profile-main,
+[data-theme='dark'] .vw-panel,
+[data-theme='dark'] .vw-list-card,
+[data-theme='dark'] .vw-empty-state,
+[data-theme='dark'] .vw-auth-card,
+[data-theme='dark'] .vw-card,
+[data-theme='dark'] .vw-filter-card,
+[data-theme='dark'] .vw-booking-panel,
+[data-theme='dark'] .vw-card.vw-filter-card,
+[data-theme='dark'] .vw-filter-card .vw-card-body {
+  background: var(--vw-surface);
+  border-color: var(--vw-border);
+  color: var(--vw-text);
+}
+[data-theme='dark'] .vw-alert-warning {
+  background: #2a2114;
+  color: #e0a94a;
+  border-color: #3a2f1c;
+}
+[data-theme='dark'] .vw-alert-success { background: #14261a; color: #72d06c; border-color: #1d3a24; }
+[data-theme='dark'] .vw-alert-danger { background: #2a1a14; color: #f08a5d; border-color: #3a241b; }
+[data-theme='dark'] .vw-input,
+[data-theme='dark'] .vw-textarea,
+[data-theme='dark'] .vw-select-trigger {
+  background: var(--vw-surface-muted);
+  border-color: var(--vw-border);
+  color: var(--vw-text);
+}
+
+/* dark buttons */
+[data-theme='dark'] .vw-btn.vw-btn-ghost,
+[data-theme='dark'] .vw-btn-icon,
+[data-theme='dark'] .vw-action-tile {
+  background: var(--vw-surface-muted);
+  border-color: var(--vw-border);
+  color: var(--vw-text);
+}
+[data-theme='dark'] .vw-btn-ghost:hover { border-color: var(--vw-primary); color: var(--vw-primary); }
+[data-theme='dark'] .vw-btn:disabled,
+[data-theme='dark'] .vw-btn[disabled] { background: var(--vw-surface-muted); color: var(--vw-muted); opacity: .7; }
+[data-theme='dark'] .vw-chip { background: var(--vw-surface-muted); border-color: var(--vw-border); color: var(--vw-text); }
+
+/* ---------- dark surfaces (forced) ----------
+   the legacy sheet paints some surfaces with literal rgba whites that beat a
+   plain token rule, so the dark palette is applied with priority here. */
+[data-theme='dark'] .vw-btn.vw-btn-ghost,
+[data-theme='dark'] .vw-btn-ghost,
+[data-theme='dark'] .vw-btn-icon,
+[data-theme='dark'] .vw-chip,
+[data-theme='dark'] .vw-input,
+[data-theme='dark'] .vw-textarea,
+[data-theme='dark'] .vw-select-trigger {
+  background: var(--vw-surface-muted) !important;
+  color: var(--vw-text) !important;
+  border-color: var(--vw-border) !important;
+}
+[data-theme='dark'] .vw-card,
+[data-theme='dark'] .vw-card-body,
+[data-theme='dark'] .vw-dashboard-panel,
+[data-theme='dark'] .vw-stat-card,
+[data-theme='dark'] .vw-station-card,
+[data-theme='dark'] .vw-booking-card,
+[data-theme='dark'] .vw-profile-side,
+[data-theme='dark'] .vw-auth-card,
+[data-theme='dark'] .vw-filter-card {
+  background: var(--vw-surface) !important;
+  color: var(--vw-text);
+  border-color: var(--vw-border) !important;
+}
+
+/* Legacy decorative blobs on the station list overflowed the phone viewport
+   (537px of scroll width at 390). They add nothing the design keeps. */
+.vw-stations-page::before,
+.vw-stations-page::after { display: none !important; }
+
+/* Stations: the filter row is four controls. The reset is a quiet link with the
+   chips, not a fifth grid item stretched across the panel. */
+.vw-chip-clear {
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--vw-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.vw-chip-clear:hover { color: var(--vw-primary); }
+
+/* Dashboard hero: three calls to action, one button component. */
+.vw-dashboard-hero .vw-dashboard-actions { align-content: end; }
+.vw-dashboard-hero .vw-dashboard-actions .vw-btn {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  border-radius: var(--vw-radius-sm, 10px);
+}
+.vw-dashboard-hero .vw-dashboard-actions .vw-btn-primary {
+  background: #fff !important;
+  color: #0b6b41 !important;
+  border: 1px solid #fff;
+}
+.vw-dashboard-hero .vw-dashboard-actions .vw-btn-primary:hover { background: #e8f7ef !important; color: #0b6b41 !important; }
+.vw-dashboard-hero .vw-dashboard-actions .vw-btn-ghost {
+  background: rgba(8, 24, 18, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #fff !important;
+}
+.vw-dashboard-hero .vw-dashboard-actions .vw-btn-ghost:hover {
+  background: rgba(8, 24, 18, 0.78) !important;
+  border-color: #fff !important;
+  color: #fff !important;
+}

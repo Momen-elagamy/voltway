@@ -216,6 +216,10 @@ export default function StationDetailPage() {
                 </div>
               </div>
 
+              {!reviewsLoading && (!reviews || reviews.length === 0) && (
+                <p className="vw-review-empty">No reviews yet. Be the first to rate this station.</p>
+              )}
+
               {user ? (
                 <form className="vw-review-form" onSubmit={submitReview}>
                   <div className="vw-form-group">
@@ -268,9 +272,7 @@ export default function StationDetailPage() {
               <div className="vw-reviews-list">
                 {reviewsLoading ? (
                   <LoadingState />
-                ) : !reviews || reviews.length === 0 ? (
-                  <p className="vw-review-empty">No reviews yet. Be the first to rate this station.</p>
-                ) : (
+                ) : !reviews || reviews.length === 0 ? null : (
                   reviews.map((review) => (
                     <div key={review.id} className="vw-review-item">
                       <div className="vw-review-head">
@@ -309,13 +311,13 @@ export default function StationDetailPage() {
                 <div>
                   <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconMapPin size={14} /> Location</span>
                   <div style={{ fontSize: '0.875rem', color: 'var(--vw-text-muted)', marginTop: 'var(--vw-space-1)' }}>
-                    {station.latitude}, {station.longitude}
+                    {station.address || station.city}
                   </div>
                 </div>
                 <div>
                   <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconUser size={14} /> Owner</span>
                   <div style={{ fontSize: '0.875rem', color: 'var(--vw-text-muted)', marginTop: 'var(--vw-space-1)' }}>
-                    {station.owner_email || 'Station Owner'}
+                    {station.owner_name || station.owner_email || 'VoltWay network'}
                   </div>
                 </div>
               </div>
@@ -360,6 +362,10 @@ export default function StationDetailPage() {
                   value={bookingForm.start_time}
                   onChange={(e) => setBookingForm({ ...bookingForm, start_time: e.target.value })}
                 />
+                <span className="vw-form-hint">
+                  One hour per booking, inside the station&apos;s hours
+                  {station.opening_time && station.closing_time ? ` (${station.opening_time} - ${station.closing_time})` : ''}.
+                </span>
               </label>
               <label className="vw-form-group">
                 <span className="vw-label">Notes</span>
