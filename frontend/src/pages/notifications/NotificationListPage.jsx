@@ -4,17 +4,19 @@ import { getNotifications, markAllNotificationsRead, markNotificationRead } from
 import { Badge, EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/ui';
 import { timeAgo } from '../../lib/format';
 import { IconCheck, IconInfo } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
-const TYPE_LABELS = {
-  booking: 'Booking',
-  charging: 'Charging',
-  payment: 'Payment',
-  dispute: 'Support',
-  system: 'System',
-  general: 'General',
+const TYPE_KEYS = {
+  booking: 'ntf.type.booking',
+  charging: 'ntf.type.charging',
+  payment: 'ntf.type.payment',
+  dispute: 'ntf.type.dispute',
+  system: 'ntf.type.system',
+  general: 'ntf.type.general',
 };
 
 export default function NotificationListPage() {
+  const { t, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState('all');
 
@@ -47,33 +49,33 @@ export default function NotificationListPage() {
   const unreadCount = notifications.filter((item) => !item.is_read).length;
 
   return (
-    <div className="vw-page-container vw-customer-workspace">
+    <div className="vw-page-container vw-customer-workspace" dir={dir}>
       <PageHeader
-        title="Notifications"
-        subtitle="Stay on top of booking updates, charging events, payments, and support replies."
+        title={t('ntf.title')}
+        subtitle={t('ntf.subtitle')}
         actions={
           <>
-            <div className="vw-segmented" role="group" aria-label="Filter notifications">
-              <button type="button" aria-pressed={filter === 'all'} className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>All</button>
-              <button type="button" aria-pressed={filter === 'unread'} className={filter === 'unread' ? 'active' : ''} onClick={() => setFilter('unread')}>Unread</button>
+            <div className="vw-segmented" role="group" aria-label={t('ntf.filterAria')}>
+              <button type="button" aria-pressed={filter === 'all'} className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>{t('ntf.all')}</button>
+              <button type="button" aria-pressed={filter === 'unread'} className={filter === 'unread' ? 'active' : ''} onClick={() => setFilter('unread')}>{t('ntf.unread')}</button>
             </div>
             <button className="vw-btn vw-btn-ghost" onClick={() => readAllMutation.mutate()} disabled={!unreadCount || readAllMutation.isPending}>
-              <IconCheck size={16} /> Mark all read
+              <IconCheck size={16} /> {t('ntf.markAll')}
             </button>
           </>
         }
       />
 
       {(readMutation.isError || readAllMutation.isError) && (
-        <div className="vw-alert vw-alert-danger" role="alert">Could not update notifications. Please try again.</div>
+        <div className="vw-alert vw-alert-danger" role="alert">{t('ntf.updateFailed')}</div>
       )}
 
       {isError ? (
-        <ErrorState message="We couldn't load your notifications." onRetry={() => refetch()} />
+        <ErrorState message={t('ntf.loadFailed')} onRetry={() => refetch()} />
       ) : isLoading ? (
         <LoadingState />
       ) : visibleNotifications.length === 0 ? (
-        <EmptyState title="No notifications here." description="Important account updates will show up as soon as they happen." icon={<IconInfo size={34} />} />
+        <EmptyState title={t('ntf.empty')} description={t('ntf.emptyHint')} icon={<IconInfo size={34} />} />
       ) : (
         <div className="vw-customer-list">
           {visibleNotifications.map((item) => (
@@ -82,17 +84,17 @@ export default function NotificationListPage() {
               <div className="vw-feed-content">
                 <div className="vw-feed-head">
                   <h2>{item.title}</h2>
-                  <Badge variant={item.is_read ? 'muted' : 'primary'}>{item.is_read ? 'Read' : 'New'}</Badge>
+                  <Badge variant={item.is_read ? 'muted' : 'primary'}>{item.is_read ? t('ntf.read') : t('ntf.new')}</Badge>
                 </div>
                 <p>{item.message}</p>
                 <div className="vw-feed-meta">
-                  <span>{TYPE_LABELS[item.notification_type] || 'Update'}</span>
-                  <span>{timeAgo(item.created_at)}</span>
+                  <span>{TYPE_KEYS[item.notification_type] ? t(TYPE_KEYS[item.notification_type]) : t('ntf.update')}</span>
+                  <span>{timeAgo(item.created_at, lang)}</span>
                 </div>
               </div>
               {!item.is_read && (
                 <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => readMutation.mutate(item.id)} disabled={readMutation.isPending}>
-                  <IconCheck size={14} /> Read
+                  <IconCheck size={14} /> {t('ntf.markRead')}
                 </button>
               )}
             </article>

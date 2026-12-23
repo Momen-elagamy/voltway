@@ -3,12 +3,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { failSession, getSessions, stopSession } from '../../api/sessions';
 import { LoadingState, EmptyState, ErrorState, Modal, PageHeader, StatusBadge } from '../../components/ui';
 import { formatDateTime, formatMoney } from '../../lib/format';
+import { useUi } from '../../lib/ui/UiContext';
 import { IconBattery, IconCancel, IconCheck, IconClock, IconPayment, IconSession, IconZap } from '../../components/icons';
 
 const formatEnergy = (value) => `${Number(value || 0).toFixed(2)} kWh`;
-const formatDuration = (value) => `${Number(value || 0)} min`;
 
 export default function SessionListPage() {
+  const { t, dir, lang } = useUi();
+  const formatDuration = (value) => `${Number(value || 0)} ${t('ses.min')}`;
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [closingSession, setClosingSession] = useState(null);
@@ -43,18 +45,18 @@ export default function SessionListPage() {
   });
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <PageHeader
-        title={<><IconSession size={20} /> Charging Sessions</>}
-        subtitle="Review live and completed charging activity with clear costs, timing, and session status."
+        title={<><IconSession size={20} /> {t('ses.title')}</>}
+        subtitle={t('ses.subtitle')}
       />
 
       {isError ? (
-        <ErrorState message="We couldn't load your charging sessions." onRetry={() => refetch()} />
+        <ErrorState message={t('ses.loadFailed')} onRetry={() => refetch()} />
       ) : isLoading ? (
         <LoadingState />
       ) : sessions.length === 0 ? (
-        <EmptyState title="You have no charging sessions yet." />
+        <EmptyState title={t('ses.empty')} />
       ) : (
         <>
           <div className="vw-session-mobile-list" aria-label="Charging sessions">
@@ -68,8 +70,8 @@ export default function SessionListPage() {
                   <div className="vw-session-card-title">
                     <span className="vw-session-card-icon"><IconZap size={18} /></span>
                     <div>
-                      <h2>{s.station_name || 'Charging station'}</h2>
-                      <p>{s.connector_type || 'Connector'} - #{s.id}</p>
+                      <h2>{s.station_name || t('ses.stationFallback')}</h2>
+                      <p>{s.connector_type || t('ses.connectorFallback')} - #{s.id}</p>
                     </div>
                   </div>
                   <StatusBadge status={s.status} />
@@ -78,17 +80,17 @@ export default function SessionListPage() {
                 <div className="vw-session-metrics">
                   <div className="vw-session-metric">
                     <IconBattery size={16} />
-                    <span>Energy</span>
+                    <span>{t('ses.energy')}</span>
                     <strong>{formatEnergy(s.energy_delivered_kwh)}</strong>
                   </div>
                   <div className="vw-session-metric">
                     <IconClock size={16} />
-                    <span>Duration</span>
+                    <span>{t('ses.duration')}</span>
                     <strong>{formatDuration(s.duration_minutes)}</strong>
                   </div>
                   <div className="vw-session-metric">
                     <IconPayment size={16} />
-                    <span>Cost</span>
+                    <span>{t('ses.cost')}</span>
                     <strong>{formatMoney(s.total_cost)}</strong>
                   </div>
                 </div>
@@ -99,10 +101,10 @@ export default function SessionListPage() {
                     {s.status === 'in_progress' ? (
                       <>
                         <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => setClosingSession(s)}>
-                          <IconCheck size={14} /> Stop
+                          <IconCheck size={14} /> {t('ses.stop')}
                         </button>
                         <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => failMutation.mutate(s.id)} disabled={failMutation.isPending}>
-                          <IconCancel size={14} /> Fail
+                          <IconCancel size={14} /> {t('ses.fail')}
                         </button>
                       </>
                     ) : null}
@@ -112,7 +114,7 @@ export default function SessionListPage() {
                   </div>
                 </div>
                 {failMutation.isError && failMutation.variables === s.id && (
-                  <div className="vw-alert vw-alert-danger" role="alert">Could not end this session.</div>
+                  <div className="vw-alert vw-alert-danger" role="alert">{t('ses.endFailed')}</div>
                 )}
               </article>
             ))}
@@ -122,14 +124,14 @@ export default function SessionListPage() {
             <table className="vw-table">
               <thead>
                 <tr>
-                  <th>Station</th>
-                  <th>Connector</th>
-                  <th>Energy</th>
-                  <th>Duration</th>
-                  <th>Cost</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>{t('ses.station')}</th>
+                  <th>{t('ses.connector')}</th>
+                  <th>{t('ses.energy')}</th>
+                  <th>{t('ses.duration')}</th>
+                  <th>{t('ses.cost')}</th>
+                  <th>{t('ses.date')}</th>
+                  <th>{t('ses.status')}</th>
+                  <th>{t('ses.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,22 +142,22 @@ export default function SessionListPage() {
                     <td>{formatEnergy(s.energy_delivered_kwh)}</td>
                     <td>{formatDuration(s.duration_minutes)}</td>
                     <td>{formatMoney(s.total_cost)}</td>
-                    <td>{formatDateTime(s.start_time)}</td>
+                    <td>{formatDateTime(s.start_time, lang)}</td>
                     <td><StatusBadge status={s.status} /></td>
                     <td>
                       <div className="vw-row-actions">
                         {s.status === 'in_progress' ? (
                           <>
                             <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => setClosingSession(s)}>
-                              <IconCheck size={14} /> Stop
+                              <IconCheck size={14} /> {t('ses.stop')}
                             </button>
                             <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => failMutation.mutate(s.id)} disabled={failMutation.isPending}>
-                              <IconCancel size={14} /> Fail
+                              <IconCancel size={14} /> {t('ses.fail')}
                             </button>
                           </>
                         ) : null}
                         <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setDetailId(s.id)}>
-                          Details
+                          {t('ses.details')}
                         </button>
                       </div>
                     </td>
@@ -166,9 +168,9 @@ export default function SessionListPage() {
           </div>
           {data?.count > 20 && (
             <div className="vw-pagination">
-              <button className="vw-btn vw-btn-outline vw-btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-              <span className="vw-pagination-label">Page {page}</span>
-              <button className="vw-btn vw-btn-outline vw-btn-sm" disabled={!data.next} onClick={() => setPage(page + 1)}>Next</button>
+              <button className="vw-btn vw-btn-outline vw-btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('ses.previous')}</button>
+              <span className="vw-pagination-label">{t('ses.page')} {page}</span>
+              <button className="vw-btn vw-btn-outline vw-btn-sm" disabled={!data.next} onClick={() => setPage(page + 1)}>{t('ses.next')}</button>
             </div>
           )}
         </>
@@ -181,20 +183,20 @@ export default function SessionListPage() {
             stopMutation.mutate({ id: closingSession.id, energy: energyKwh });
           }}
         >
-          <h3 id="stop-session-title" className="vw-modal-title">Stop session #{closingSession?.id}</h3>
-          <p className="vw-modal-message">Enter delivered energy to calculate the final cost.</p>
+          <h3 id="stop-session-title" className="vw-modal-title">{t('ses.stopTitle')} #{closingSession?.id}</h3>
+          <p className="vw-modal-message">{t('ses.stopMessage')}</p>
           <label className="vw-form-group" htmlFor="session-energy">
-            <span className="vw-label">Energy delivered (kWh)</span>
+            <span className="vw-label">{t('ses.energyDelivered')}</span>
             <input id="session-energy" className="vw-input" type="number" min="0" step="0.01" value={energyKwh} onChange={(e) => setEnergyKwh(e.target.value)} autoFocus />
           </label>
           {stopMutation.isError && (
             <div className="vw-alert vw-alert-danger" role="alert">
-              {stopMutation.error?.response?.data?.detail || 'Could not stop this session.'}
+              {stopMutation.error?.response?.data?.detail || t('ses.stopFailed')}
             </div>
           )}
           <div className="vw-modal-actions">
-            <button type="button" className="vw-btn vw-btn-ghost" onClick={() => setClosingSession(null)}>Cancel</button>
-            <button type="submit" className="vw-btn vw-btn-primary" disabled={!energyKwh || stopMutation.isPending}>Stop session</button>
+            <button type="button" className="vw-btn vw-btn-ghost" onClick={() => setClosingSession(null)}>{t('common.cancel')}</button>
+            <button type="submit" className="vw-btn vw-btn-primary" disabled={!energyKwh || stopMutation.isPending}>{t('ses.stopSession')}</button>
           </div>
         </form>
       </Modal>
@@ -208,27 +210,28 @@ export default function SessionListPage() {
 }
 
 function SessionDetailModal({ session, onClose }) {
+  const { t, lang } = useUi();
   if (!session) return null;
 
   const rows = [
-    ['Session ID', `#${session.id}`],
-    ['Station', `${session.station_name || '-'} (#${session.station})`],
-    ['Connector', `${session.connector_type || '-'} (#${session.connector})`],
-    ['Vehicle', session.vehicle ? `#${session.vehicle}` : 'Not specified'],
-    ['Booking', session.booking ? `#${session.booking}` : 'Walk-in'],
-    ['Start', formatDateTime(session.start_time)],
-    ['End', formatDateTime(session.end_time)],
-    ['Duration', formatDuration(session.duration_minutes)],
-    ['Energy Delivered', formatEnergy(session.energy_delivered_kwh)],
-    ['Session Fee', formatMoney(session.session_fee)],
-    ['Idle Fee', formatMoney(session.idle_fee)],
-    ['Total Cost', formatMoney(session.total_cost)],
+    [t('ses.sessionId'), `#${session.id}`],
+    [t('ses.station'), `${session.station_name || '-'} (#${session.station})`],
+    [t('ses.connector'), `${session.connector_type || '-'} (#${session.connector})`],
+    [t('ses.vehicle'), session.vehicle ? `#${session.vehicle}` : t('ses.notSpecified')],
+    [t('ses.booking'), session.booking ? `#${session.booking}` : t('ses.walkIn')],
+    [t('ses.startAt'), formatDateTime(session.start_time, lang)],
+    [t('ses.endAt'), formatDateTime(session.end_time, lang)],
+    [t('ses.duration'), `${Number(session.duration_minutes || 0)} ${t('ses.min')}`],
+    [t('ses.energyDeliveredLabel'), formatEnergy(session.energy_delivered_kwh)],
+    [t('ses.sessionFee'), formatMoney(session.session_fee)],
+    [t('ses.idleFee'), formatMoney(session.idle_fee)],
+    [t('ses.totalCost'), formatMoney(session.total_cost)],
   ];
 
   return (
     <Modal open={Boolean(session)} onClose={onClose} labelledBy="session-detail-title" size="lg">
       <div className="vw-modal-header">
-        <h3 id="session-detail-title" className="vw-modal-title">Charging Session #{session.id}</h3>
+        <h3 id="session-detail-title" className="vw-modal-title">{t('ses.detailTitle')} #{session.id}</h3>
         <StatusBadge status={session.status} />
       </div>
       <div className="vw-detail-grid">
@@ -240,7 +243,7 @@ function SessionDetailModal({ session, onClose }) {
         ))}
       </div>
       <div className="vw-modal-actions">
-        <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Close</button>
+        <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>{t('common.close')}</button>
       </div>
     </Modal>
   );
