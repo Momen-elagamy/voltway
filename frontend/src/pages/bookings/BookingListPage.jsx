@@ -27,7 +27,7 @@ const STATUS_KEYS = {
 };
 
 export default function BookingListPage() {
-  const { t, dir } = useUi();
+  const { t, dir, lang } = useUi();
   const statusLabel = (s) => (STATUS_KEYS[s] ? t(STATUS_KEYS[s]) : s);
   const queryClient = useQueryClient();
   const [cancelId, setCancelId] = useState(null);
@@ -109,8 +109,8 @@ export default function BookingListPage() {
                       </Badge>
                     </div>
                     <p className="vw-cell-subtitle">
-                      {b.connector_type} &middot; {formatDateTime(b.start_time)}
-                      {b.end_time ? ` - ${formatDateTime(b.end_time)}` : ''}
+                      {b.connector_type} &middot; {formatDateTime(b.start_time, lang)}
+                      {b.end_time ? ` - ${formatDateTime(b.end_time, lang)}` : ''}
                     </p>
                     {b.total_cost > 0 && (
                       <p className="vw-cell-strong">
@@ -194,19 +194,19 @@ export default function BookingListPage() {
 }
 
 function BookingDetailModal({ booking, onClose }) {
-  const { t, dir } = useUi();
+  const { t, dir, lang } = useUi();
   if (!booking) return null;
 
   const rows = [
     [t('bookings.station'), booking.station_name],
     [t('bookings.connector'), `${booking.connector_type} (#${booking.connector})`],
     [t('bookings.vehicle'), booking.vehicle ? `#${booking.vehicle}` : t('bookings.notSpecified')],
-    [t('bookings.startAt'), formatDateTime(booking.start_time)],
-    [t('bookings.endAt'), formatDateTime(booking.end_time)],
+    [t('bookings.startAt'), formatDateTime(booking.start_time, lang)],
+    [t('bookings.endAt'), formatDateTime(booking.end_time, lang)],
     [t('bookings.status'), STATUS_KEYS[booking.status] ? t(STATUS_KEYS[booking.status]) : booking.status],
     [t('bookings.energy'), booking.energy_delivered_kwh ? `${booking.energy_delivered_kwh} kWh` : '-'],
     [t('bookings.total'), booking.total_cost ? `$${Number(booking.total_cost).toFixed(2)}` : '-'],
-    [t('bookings.bookedAt'), formatDateTime(booking.created_at)],
+    [t('bookings.bookedAt'), formatDateTime(booking.created_at, lang)],
   ];
   const heading = `${t('bookings.detailTitle')} #${booking.id}`;
 

@@ -1,8 +1,12 @@
-export function formatDateTime(value) {
+/* One place for the locale: an Arabic screen gets Arabic month names and
+   Latin digits, which is how Egyptian software normally reads. */
+const LOCALES = { ar: 'ar-EG-u-nu-latn', en: 'en-GB' };
+
+export function formatDateTime(value, lang = 'en') {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(LOCALES[lang] || LOCALES.en, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -11,22 +15,22 @@ export function formatDateTime(value) {
   });
 }
 
-export function formatDate(value) {
+export function formatDate(value, lang = 'en') {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString(LOCALES[lang] || LOCALES.en, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
   });
 }
 
-export function formatTime(value) {
+export function formatTime(value, lang = 'en') {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleTimeString(LOCALES[lang] || LOCALES.en, { hour: 'numeric', minute: '2-digit' });
 }
 
 export function formatMoney(value, currency = 'USD') {
@@ -64,10 +68,10 @@ export function isToday(value) {
   );
 }
 
-export function formatWhen(value) {
+export function formatWhen(value, lang = 'en') {
   if (!value) return '—';
   if (isToday(value)) {
-    return `Today · ${formatTime(value)}`;
+    return `${lang === 'ar' ? 'اليوم' : 'Today'} · ${formatTime(value, lang)}`;
   }
-  return formatDateTime(value);
+  return formatDateTime(value, lang);
 }

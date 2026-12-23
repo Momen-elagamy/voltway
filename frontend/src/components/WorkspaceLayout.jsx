@@ -4,9 +4,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { getNavSectionsForRole, getRoleLabel } from '../navigation/roleNavigation';
 import NotificationBell from './NotificationBell';
 import { IconChevronLeft, IconChevronRight, IconClose, IconLogout, IconMenu } from './icons';
+import { useUi } from '../lib/ui/UiContext';
 
 export default function WorkspaceLayout({ role }) {
   const { user, logout } = useAuth();
+  const { tl } = useUi();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const location = useLocation();
@@ -65,18 +67,18 @@ export default function WorkspaceLayout({ role }) {
         <div className="vw-sidebar-nav">
           {navSections.map((section) => (
             <div key={section.label} className="vw-sidebar-section">
-              <div className="vw-sidebar-section-label">{section.label}</div>
+              <div className="vw-sidebar-section-label">{tl(section.label)}</div>
               {section.items.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) => `vw-sidebar-link ${isActive ? 'active' : ''}`}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed ? tl(item.label) : undefined}
                   onClick={() => setMobileNavOpen(false)}
                 >
                   <item.icon size={18} />
-                  <span>{item.label}</span>
+                  <span>{tl(item.label)}</span>
                 </NavLink>
               ))}
             </div>
@@ -110,7 +112,7 @@ export default function WorkspaceLayout({ role }) {
           </div>
           <div className="vw-topbar-right">
             <NotificationBell />
-            <span className="vw-topbar-role">{roleLabel}</span>
+            <span className="vw-topbar-role">{tl(roleLabel)}</span>
           </div>
         </header>
         <main className="vw-admin-content">

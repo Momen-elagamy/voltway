@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 
 export default function Header() {
   const { user, logout } = useAuth();
-  const { theme, lang, toggleTheme, toggleLang, t } = useUi();
+  const { theme, lang, toggleTheme, toggleLang, t, tl } = useUi();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuPanelRef = useRef(null);
@@ -72,7 +72,7 @@ export default function Header() {
                   className={`vw-customer-nav-link ${isActive(item.to) ? 'active' : ''}`}
                 >
                   {item.icon && <item.icon size={16} />}
-                  {item.label}
+                  {tl(item.label)}
                 </Link>
               ))}
             </nav>
@@ -152,7 +152,7 @@ export default function Header() {
               </div>
               <div>
                 <strong>{user.first_name || user.email}</strong>
-                <span>{roleLabel}</span>
+                <span>{tl(roleLabel)}</span>
               </div>
             </div>
             <button className="vw-btn-icon" aria-label="Close navigation" onClick={() => setMobileOpen(false)}>
@@ -162,7 +162,7 @@ export default function Header() {
           <div className="vw-mobile-menu-scroll">
             {navSections.map((section) => (
               <div key={section.label} className="vw-mobile-menu-section">
-                <div className="vw-mobile-menu-section-label">{section.label}</div>
+                <div className="vw-mobile-menu-section-label">{tl(section.label)}</div>
                 {section.items.map((item) => (
                   <Link
                     key={item.to}
@@ -171,7 +171,7 @@ export default function Header() {
                     onClick={() => setMobileOpen(false)}
                   >
                     {item.icon && <item.icon size={16} />}
-                    {item.label}
+                    {tl(item.label)}
                   </Link>
                 ))}
               </div>

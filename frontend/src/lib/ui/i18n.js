@@ -35,6 +35,7 @@ const EN = {
   'stations.clear': 'Clear filters',
   'stations.empty': 'No stations match these filters.',
   'stations.failed': 'Stations could not be loaded.',
+  'footer.rights': 'All rights reserved.',
   'bookings.title': 'My Bookings',
   'bookings.subtitle': 'Manage upcoming charger reservations and start confirmed sessions from one focused list.',
   'bookings.bookCharger': 'Book a Charger',
@@ -109,6 +110,7 @@ const AR = {
   'stations.clear': 'مسح التصفية',
   'stations.empty': 'لا توجد محطات مطابقة لهذه التصفية.',
   'stations.failed': 'تعذّر تحميل المحطات.',
+  'footer.rights': 'جميع الحقوق محفوظة.',
   'bookings.title': 'حجوزاتي',
   'bookings.subtitle': 'تابع حجوزاتك القادمة وابدأ الجلسات المؤكدة من قائمة واحدة.',
   'bookings.bookCharger': 'احجز شاحنًا',
@@ -147,6 +149,55 @@ const AR = {
   'status.no_show': 'لم يحضر',
 
 };
+
+/* Navigation and role labels live in roleNavigation.jsx as English strings.
+   This table is the one place they turn Arabic, so the header, the sidebar and
+   the mobile drawer all read the same word for the same destination. */
+const LABELS_AR = {
+  'Dashboard': 'لوحة التحكم',
+  'Stations': 'المحطات',
+  'Map': 'الخريطة',
+  'Network Map': 'خريطة الشبكة',
+  'Vehicles': 'السيارات',
+  'Bookings': 'الحجوزات',
+  'Charging Sessions': 'جلسات الشحن',
+  'Sessions': 'الجلسات',
+  'Payments': 'المدفوعات',
+  'Payouts': 'التحويلات',
+  'Revenue': 'الإيرادات',
+  'Pricing': 'التسعير',
+  'Notifications': 'الإشعارات',
+  'Reviews': 'التقييمات',
+  'Support': 'الدعم',
+  'My Profile': 'حسابي',
+  'Settings': 'الإعدادات',
+  'Users': 'المستخدمون',
+  'Staff': 'الفريق',
+  'Station Owners': 'ملاك المحطات',
+  'Owner Applications': 'طلبات الملاك',
+  'Chargers': 'الشواحن',
+  'Live Operations': 'العمليات المباشرة',
+  'Operations': 'العمليات',
+  'Operations Center': 'مركز العمليات',
+  'Disputes': 'النزاعات',
+  'Maintenance': 'الصيانة',
+  'Reports': 'التقارير',
+  'Audit Logs': 'سجل التدقيق',
+  'Schedule': 'الجدول',
+  'Finance': 'المالية',
+  'Overview': 'نظرة عامة',
+  'Management': 'الإدارة',
+  'System': 'النظام',
+  'Administrator': 'مدير النظام',
+  'Station Owner': 'مالك محطة',
+  'Driver': 'السائق',
+  'User': 'مستخدم',
+};
+
+export function translateLabel(lang, label) {
+  if (lang !== 'ar' || !label) return label;
+  return LABELS_AR[label] || label;
+}
 
 export const DICT = { en: EN, ar: AR };
 
