@@ -14,6 +14,8 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import StationCard from '../components/StationCard';
 import { EmptyState, ErrorState, LoadingState, StatCard, StatusBadge } from '../components/ui';
 import { Reveal } from '../lib/motion';
+import { useUi } from '../lib/ui/UiContext';
+import { formatDateTime } from '../lib/format';
 import { IconBooking, IconMapPin, IconPayment, IconReview, IconShield, IconVehicle, IconZap } from '../components/icons';
 
 // Average grid CO2 intensity offset per kWh in kg (industry estimate).
@@ -25,7 +27,8 @@ const formatNumber = (value, fallback = '-') => {
 };
 
 export default function DashboardPage() {
-  usePageTitle('Driver dashboard');
+  const { t, dir, lang } = useUi();
+  usePageTitle(t('dash.title'));
   const { user } = useAuth();
 
   const {
@@ -91,9 +94,7 @@ export default function DashboardPage() {
   const liveMinutes = liveSession?.start_time
     ? Math.max(1, Math.round((nowTs - new Date(liveSession.start_time).getTime()) / 60000))
     : null;
-  const formatWhen = (iso) => new Date(iso).toLocaleString(undefined, {
-    weekday: 'short', hour: '2-digit', minute: '2-digit',
-  });
+  const formatWhen = (iso) => formatDateTime(iso, lang);
 
   const spendChart = allSessions
     .filter((s) => s.status === 'completed' && s.total_cost)
@@ -107,10 +108,10 @@ export default function DashboardPage() {
     .reverse();
 
   return (
-    <div className="vw-page-container vw-dashboard-page">
+    <div className="vw-page-container vw-dashboard-page" dir={dir}>
       {dashboardError ? (
         <ErrorState
-          message="We couldn't load your dashboard."
+          message={t('dash.loadFailed')}
           onRetry={() => refetchDashboard()}
         />
       ) : (
@@ -118,21 +119,21 @@ export default function DashboardPage() {
       <Reveal>
         <section className="vw-dashboard-hero">
           <div className="vw-dashboard-hero-copy">
-            <p className="vw-dashboard-eyebrow">Driver dashboard</p>
-            <h1>Welcome back, {firstName}</h1>
-            <p>Track your charging activity, manage vehicles, and jump back into nearby stations from one clean workspace.</p>
+            <p className="vw-dashboard-eyebrow">{t('dash.eyebrow')}</p>
+            <h1>{t('dash.welcome')}{lang === 'ar' ? '،' : ','} {firstName}</h1>
+            <p>{t('dash.subtitle')}</p>
             {co2Saved != null && (
               <div className="vw-hero-impact">
-                <span>{co2Saved} kg CO₂ saved</span>
-                {energy && <span><IconZap size={14} /> {parseFloat(energy).toFixed(0)} kWh charged</span>}
+                <span>{co2Saved} {t('dash.co2')}</span>
+                {energy && <span><IconZap size={14} /> {parseFloat(energy).toFixed(0)} {t('dash.charged')}</span>}
               </div>
             )}
           </div>
 
           <div className="vw-dashboard-actions">
-            <Link to="/stations/map" className="vw-btn vw-btn-primary">Open Map</Link>
-            <Link to="/vehicles" className="vw-btn vw-btn-ghost">My Vehicles</Link>
-            <Link to="/support" className="vw-btn vw-btn-ghost">Get Support</Link>
+            <Link to="/stations/map" className="vw-btn vw-btn-primary">{t('dash.openMap')}</Link>
+            <Link to="/vehicles" className="vw-btn vw-btn-ghost">{t('dash.myVehicles')}</Link>
+            <Link to="/support" className="vw-btn vw-btn-ghost">{t('dash.getSupport')}</Link>
           </div>
         </section>
       </Reveal>
@@ -143,7 +144,7 @@ export default function DashboardPage() {
             <Link to="/sessions" className="vw-live-card">
               <span className="vw-live-pulse" aria-hidden="true" />
               <div className="vw-live-copy">
-                <strong>Charging now</strong>
+                <strong>{t('dash.chargingNow')}</strong>
                 <p>{liveSession.station_name}</p>
               </div>
               <div className="vw-live-metrics">
@@ -153,7 +154,7 @@ export default function DashboardPage() {
                 {liveSession.total_cost && (
                   <span>${Number(liveSession.total_cost).toFixed(2)}</span>
                 )}
-                {liveMinutes != null && <span>{liveMinutes} min</span>}
+                {liveMinutes != null && <span>{liveMinutes} {t('dash.minutes')}</span>}
               </div>
             </Link>
           )}
@@ -161,7 +162,7 @@ export default function DashboardPage() {
             <Link to="/bookings" className="vw-upcoming-card">
               <span className="vw-upcoming-when">{formatWhen(upcomingBooking.start_time)}</span>
               <div className="vw-live-copy">
-                <strong>Upcoming booking</strong>
+                <strong>{t('dash.upcoming')}</strong>
                 <p>{upcomingBooking.station_name}</p>
               </div>
               <span className="vw-station-card-arrow">→</span>
@@ -170,58 +171,58 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section className="vw-dashboard-stats" aria-label="Charging summary">
+      <section className="vw-dashboard-stats" aria-label={t('dash.summaryAria')}>
         <StatCard
-          label="Stations Visited"
+          label={t('dash.stationsVisited')}
           countUp
           value={dashboardLoading ? '-' : formatNumber(dashboardData?.stations_visited)}
           icon={<IconMapPin size={18} />}
-          subtitle="Unique charging stops"
+          subtitle={t('dash.stationsVisitedSub')}
         />
         <StatCard
-          label="Energy Used"
+          label={t('dash.energyUsed')}
           countUp
           value={dashboardLoading || !energy ? '-' : `${parseFloat(energy).toFixed(1)} kWh`}
           icon={<IconZap size={18} />}
-          subtitle="Total session energy"
+          subtitle={t('dash.energyUsedSub')}
         />
         <StatCard
-          label="Total Spent"
+          label={t('dash.totalSpent')}
           countUp
           value={dashboardLoading || !spent ? '-' : `$${parseFloat(spent).toFixed(2)}`}
           icon={<IconPayment size={18} />}
-          subtitle="Charging payments"
+          subtitle={t('dash.totalSpentSub')}
         />
         <StatCard
-          label="My Vehicles"
+          label={t('dash.myVehicles')}
           countUp
           value={dashboardLoading ? '-' : formatNumber(dashboardData?.vehicle_count ?? vehiclesData?.count)}
           icon={<IconVehicle size={18} />}
-          subtitle="Saved EV profiles"
+          subtitle={t('dash.vehiclesSub')}
         />
       </section>
 
       <Reveal>
-        <section className="vw-quick-actions" aria-label="Quick actions">
+        <section className="vw-quick-actions" aria-label={t('dash.quickAria')}>
           <Link to="/stations" className="vw-action-tile">
             <IconMapPin size={20} />
-            <span>Find a Station</span>
+            <span>{t('dash.findStation')}</span>
           </Link>
           <Link to="/bookings" className="vw-action-tile">
             <IconBooking size={20} />
-            <span>Manage Bookings</span>
+            <span>{t('dash.manageBookings')}</span>
           </Link>
           <Link to="/payments" className="vw-action-tile">
             <IconPayment size={20} />
-            <span>View Payments</span>
+            <span>{t('dash.viewPayments')}</span>
           </Link>
           <Link to="/reviews" className="vw-action-tile">
             <IconReview size={20} />
-            <span>Write a Review</span>
+            <span>{t('dash.writeReview')}</span>
           </Link>
           <Link to="/support" className="vw-action-tile">
             <IconShield size={20} />
-            <span>Open Support</span>
+            <span>{t('dash.openSupport')}</span>
           </Link>
         </section>
       </Reveal>
@@ -230,7 +231,7 @@ export default function DashboardPage() {
         <Reveal>
           <div className="vw-card" style={{ marginBottom: 24 }}>
             <div className="vw-card-header">
-              <h3 className="vw-card-title">Recent Charging Spend</h3>
+              <h3 className="vw-card-title">{t('dash.recentSpend')}</h3>
             </div>
             <div className="vw-card-body">
               <ResponsiveContainer width="100%" height={220}>
@@ -245,7 +246,7 @@ export default function DashboardPage() {
                   <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'var(--vw-muted)' }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'var(--vw-muted)' }} />
                   <Tooltip
-                    formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Cost']}
+                    formatter={(value) => [`$${Number(value).toFixed(2)}`, t('dash.cost')]}
                     contentStyle={{ borderRadius: 10, border: '1px solid var(--vw-border)', boxShadow: 'var(--vw-shadow-sm)' }}
                   />
                   <Area type="monotone" dataKey="cost" stroke="var(--vw-primary)" strokeWidth={2} fill="url(#spendGradient)" />
@@ -260,19 +261,19 @@ export default function DashboardPage() {
         <Reveal className="vw-dashboard-panel vw-dashboard-main-panel">
           <div className="vw-dashboard-section-head">
             <div>
-              <p className="vw-dashboard-eyebrow">Nearby network</p>
-              <h2>Recent Stations</h2>
+              <p className="vw-dashboard-eyebrow">{t('dash.nearby')}</p>
+              <h2>{t('dash.recentStations')}</h2>
             </div>
-            <Link to="/stations" className="vw-btn vw-btn-ghost vw-btn-sm">View all</Link>
+            <Link to="/stations" className="vw-btn vw-btn-ghost vw-btn-sm">{t('dash.viewAll')}</Link>
           </div>
 
           {stationsLoading ? (
             <LoadingState />
           ) : stations.length === 0 ? (
             <EmptyState
-              title="No charging stations found yet."
-              description="Browse the network to find available chargers near you."
-              action={<Link to="/stations" className="vw-btn vw-btn-primary">Browse Stations</Link>}
+              title={t('dash.noStations')}
+              description={t('dash.noStationsHint')}
+              action={<Link to="/stations" className="vw-btn vw-btn-primary">{t('dash.browseStations')}</Link>}
             />
           ) : (
             <div className="vw-dashboard-station-grid">
@@ -286,18 +287,18 @@ export default function DashboardPage() {
         <Reveal className="vw-dashboard-panel vw-dashboard-side-panel" delay={0.08}>
           <div className="vw-dashboard-section-head">
             <div>
-              <p className="vw-dashboard-eyebrow">Account pulse</p>
-              <h2>Recent updates</h2>
+              <p className="vw-dashboard-eyebrow">{t('dash.accountPulse')}</p>
+              <h2>{t('dash.recentUpdates')}</h2>
             </div>
-            {unreadNotifications > 0 && <span className="vw-count-pill">{unreadNotifications} new</span>}
+            {unreadNotifications > 0 && <span className="vw-count-pill">{unreadNotifications} {t('dash.new')}</span>}
           </div>
 
           <div className="vw-dashboard-mini-list">
             {notifications.length === 0 ? (
               <>
-                <span>Check live availability</span>
-                <span>Save your preferred EV</span>
-                <span>Review station details</span>
+                <span>{t('dash.tipCheck')}</span>
+                <span>{t('dash.tipSave')}</span>
+                <span>{t('dash.tipReview')}</span>
               </>
             ) : notifications.map((item) => (
               <Link key={item.id} to="/notifications" className={item.is_read ? '' : 'is-unread'}>
@@ -310,13 +311,13 @@ export default function DashboardPage() {
           <div className="vw-dashboard-payment-strip">
             <div className="vw-dashboard-section-head">
               <div>
-                <p className="vw-dashboard-eyebrow">Latest payments</p>
-                <h2>Billing</h2>
+                <p className="vw-dashboard-eyebrow">{t('dash.latestPayments')}</p>
+                <h2>{t('dash.billing')}</h2>
               </div>
-              <Link to="/payments" className="vw-link-muted">All</Link>
+              <Link to="/payments" className="vw-link-muted">{t('dash.all')}</Link>
             </div>
             {payments.length === 0 ? (
-              <p>No payments yet.</p>
+              <p>{t('dash.noPayments')}</p>
             ) : payments.map((payment) => (
               <div key={payment.id} className="vw-payment-row">
                 <span>${Number(payment.amount).toFixed(2)}</span>

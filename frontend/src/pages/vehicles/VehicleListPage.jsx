@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getVehicles, deleteVehicle } from '../../api/vehicles';
 import { LoadingState, EmptyState, ErrorState, Badge, ConfirmDialog, PageHeader } from '../../components/ui';
 import { IconPlus, IconEdit, IconTrash, IconVehicle } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const CONNECTOR_LABELS = {
   ccs: 'CCS',
@@ -14,6 +15,7 @@ const CONNECTOR_LABELS = {
 };
 
 export default function VehicleListPage() {
+  const { t, dir } = useUi();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(null);
 
@@ -33,32 +35,32 @@ export default function VehicleListPage() {
   const vehicles = data?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <PageHeader
-        title="My Vehicles"
-        subtitle="Keep your EV profiles ready for bookings and charger compatibility checks."
+        title={t('veh.title')}
+        subtitle={t('veh.subtitle')}
         actions={
           <Link to="/vehicles/new" className="vw-btn vw-btn-primary">
-            <IconPlus size={16} /> Add Vehicle
+            <IconPlus size={16} /> {t('veh.add')}
           </Link>
         }
       />
 
       {deleteMutation.isError && (
         <div className="vw-alert vw-alert-danger" role="alert">
-          Could not delete this vehicle. Please try again.
+          {t('veh.deleteFailed')}
         </div>
       )}
 
       {isError ? (
-        <ErrorState message="We couldn't load your vehicles." onRetry={() => refetch()} />
+        <ErrorState message={t('veh.loadFailed')} onRetry={() => refetch()} />
       ) : isLoading ? (
         <LoadingState />
       ) : vehicles.length === 0 ? (
         <EmptyState
-          title="You haven't added any vehicles yet."
-          description="Add your EV to speed up bookings and check connector compatibility."
-          action={<Link to="/vehicles/new" className="vw-btn vw-btn-primary">Add Your First Vehicle</Link>}
+          title={t('veh.empty')}
+          description={t('veh.emptyHint')}
+          action={<Link to="/vehicles/new" className="vw-btn vw-btn-primary">{t('veh.addFirst')}</Link>}
         />
       ) : (
         <div className="vw-auto-grid">
@@ -74,7 +76,7 @@ export default function VehicleListPage() {
                   <Badge variant="default">{v.battery_capacity} kWh</Badge>
                 </div>
 
-                <div className="vw-vehicle-plate" title="License plate">{v.license_plate}</div>
+                <div className="vw-vehicle-plate" title={t('veh.plate')}>{v.license_plate}</div>
 
                 <div className="vw-chip-row">
                   <Badge variant="default">{CONNECTOR_LABELS[v.connector_type] || v.connector_type}</Badge>
@@ -85,14 +87,14 @@ export default function VehicleListPage() {
                     to={`/vehicles/${v.id}/edit`}
                     className="vw-btn vw-btn-secondary"
                   >
-                    <IconEdit size={14} /> Edit
+                    <IconEdit size={14} /> {t('veh.edit')}
                   </Link>
                   <button
                     className="vw-btn vw-btn-ghost"
-                    aria-label={`Delete ${v.make} ${v.model_name}`}
+                    aria-label={`${t('veh.delete')} ${v.make} ${v.model_name}`}
                     onClick={() => setConfirmDelete(v.id)}
                   >
-                    <IconTrash size={14} /> Delete
+                    <IconTrash size={14} /> {t('veh.delete')}
                   </button>
                 </div>
               </div>
@@ -103,9 +105,9 @@ export default function VehicleListPage() {
 
       <ConfirmDialog
         open={Boolean(confirmDelete)}
-        title="Delete Vehicle"
-        message="Are you sure you want to delete this vehicle? This cannot be undone."
-        confirmLabel="Delete"
+        title={t('veh.deleteTitle')}
+        message={t('veh.deleteBody')}
+        confirmLabel={t('veh.delete')}
         onConfirm={() => deleteMutation.mutate(confirmDelete)}
         onCancel={() => setConfirmDelete(null)}
         variant="danger"

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CountUp } from '../../lib/motion';
 import { IconZap } from '../icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -160,6 +161,7 @@ export function Badge({ children, variant = 'default', className = '' }) {
 }
 
 export function StatusBadge({ status }) {
+  const { t } = useUi();
   const labels = {
     available: 'Available', active: 'Active', approved: 'Approved',
     completed: 'Completed', charging: 'Charging', pending: 'Pending',
@@ -186,7 +188,7 @@ export function StatusBadge({ status }) {
   return (
     <Badge variant={variant[status] || 'default'}>
       <StatusDot status={status} />
-      {labels[status] || status}
+      {labels[status] ? t(`status.${status}`) : status}
     </Badge>
   );
 }

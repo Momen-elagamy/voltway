@@ -10,6 +10,8 @@ import SelectMenu from '../../components/SelectMenu';
 import { StatusBadge, LoadingState } from '../../components/ui';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/Toast';
+import { useUi } from '../../lib/ui/UiContext';
+import { formatDate } from '../../lib/format';
 import {
   IconArrowLeft, IconClock, IconHeart, IconMapPin, IconUser,
 } from '../../components/icons';
@@ -71,14 +73,15 @@ export default function StationDetailPage() {
 
   const isFavorite = Boolean(station?.is_favorite);
   const toast = useToast();
+  const { t, dir, lang } = useUi();
   const favoriteMutation = useMutation({
     mutationFn: () => (isFavorite ? removeFavorite(id) : addFavorite(id)),
     onSuccess: ({ data }) => {
       queryClient.invalidateQueries({ queryKey: ['station', id] });
       queryClient.invalidateQueries({ queryKey: ['favorite-stations'] });
-      toast.success(data.is_favorite ? 'Added to favorites.' : 'Removed from favorites.');
+      toast.success(data.is_favorite ? t('sd.favAdded') : t('sd.favRemoved'));
     },
-    onError: () => toast.error('Could not update favorites. Try again.'),
+    onError: () => toast.error(t('sd.favFailed')),
   });
 
   const connectors = station?.connectors || [];
@@ -117,16 +120,16 @@ export default function StationDetailPage() {
   if (error) {
     return (
       <div className="vw-page-container">
-        <div className="vw-alert vw-alert-danger">Failed to load station details.</div>
-        <Link to="/stations" className="vw-btn vw-btn-ghost"><IconArrowLeft size={16} /> Back to stations</Link>
+        <div className="vw-alert vw-alert-danger">{t('sd.failed')}</div>
+        <Link to="/stations" className="vw-btn vw-btn-ghost"><IconArrowLeft size={16} /> {t('sd.back')}</Link>
       </div>
     );
   }
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <Link to="/stations" className="vw-btn vw-btn-ghost" style={{ marginBottom: 'var(--vw-space-4)', alignSelf: 'flex-start' }}>
-        <IconArrowLeft size={16} /> All stations
+        <IconArrowLeft size={16} /> {t('sd.allStations')}
       </Link>
 
       <div className="vw-station-hero-wrap">
@@ -141,13 +144,15 @@ export default function StationDetailPage() {
           <div className="vw-station-hero-text">
             <h1>{station.name}</h1>
             <p>
-              <IconMapPin size={14} /> {station.address}, {station.city}
+              <IconMapPin size={14} /> <span dir="ltr">{station.city && !String(station.address || '').includes(station.city)
+                ? `${station.address}, ${station.city}`
+                : station.address}</span>
             </p>
             <div className="vw-station-hero-meta">
               <StatusBadge status={station.status} />
-              <span className="vw-hero-rating-chip">
+              <span className="vw-hero-rating-chip" dir="ltr">
                 <StarRating value={station.avg_rating || 0} size={12} />
-                {station.avg_rating != null ? Number(station.avg_rating).toFixed(1) : 'New'}
+                {station.avg_rating != null ? Number(station.avg_rating).toFixed(1) : t('sd.new')}
                 <em>({station.review_count})</em>
               </span>
             </div>
@@ -158,8 +163,8 @@ export default function StationDetailPage() {
             onClick={() => favoriteMutation.mutate()}
             disabled={favoriteMutation.isPending}
             aria-pressed={isFavorite}
-            aria-label={isFavorite ? `Remove ${station.name} from favorites` : `Add ${station.name} to favorites`}
-            title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+            aria-label={isFavorite ? `${t('sd.favRemove')} - ${station.name}` : `${t('sd.favAdd')} - ${station.name}`}
+            title={isFavorite ? t('sd.favRemove') : t('sd.favAdd')}
           >
             <IconHeart size={18} />
           </button>
@@ -168,11 +173,13 @@ export default function StationDetailPage() {
 
       <div className="vw-station-detail-grid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--vw-space-5)' }}>
-          {station.description && (
+          {(station.description || station.description_ar) && (
             <div className="vw-card">
               <div className="vw-card-body">
-                <span className="vw-label">About</span>
-                <p style={{ margin: 'var(--vw-space-2) 0 0' }}>{station.description}</p>
+                <span className="vw-label">{t('sd.about')}</span>
+                <p style={{ margin: 'var(--vw-space-2) 0 0' }}>
+                  {lang === 'ar' && station.description_ar ? station.description_ar : station.description}
+                </p>
               </div>
             </div>
           )}
@@ -180,7 +187,7 @@ export default function StationDetailPage() {
           {connectors.length > 0 && (
             <div className="vw-card">
               <div className="vw-card-body">
-                <span className="vw-label" style={{ marginBottom: 'var(--vw-space-3)', display: 'block' }}>Connectors</span>
+                <span className="vw-label" style={{ marginBottom: 'var(--vw-space-3)', display: 'block' }}>{t('sd.connectors')}</span>
                 <div className="vw-connector-grid">
                   {connectors.map((c) => (
                     <div key={c.id} className="vw-card" style={{ background: 'var(--vw-bg)' }}>
@@ -189,7 +196,7 @@ export default function StationDetailPage() {
                           <strong style={{ textTransform: 'capitalize' }}>{c.connector_type?.replace('_', ' ')}</strong>
                           <StatusBadge status={c.status} />
                         </div>
-                        <div style={{ fontSize: '0.875rem', color: 'var(--vw-text-muted)' }}>
+                        <div dir="ltr" style={{ fontSize: '0.875rem', color: 'var(--vw-text-muted)', textAlign: 'start' }}>
                           {c.power_kw} kW &middot; ${Number(c.price_per_kwh).toFixed(2)}/kWh
                         </div>
                       </div>
@@ -202,7 +209,7 @@ export default function StationDetailPage() {
 
           <div className="vw-card" id="reviews">
             <div className="vw-card-body">
-              <span className="vw-label" style={{ display: 'block' }}>Ratings &amp; Reviews</span>
+              <span className="vw-label" style={{ display: 'block' }}>{t('sd.reviews')}</span>
 
               <div className="vw-reviews-summary">
                 <span className="vw-reviews-summary-value">
@@ -211,19 +218,19 @@ export default function StationDetailPage() {
                 <div>
                   <StarRating value={station.avg_rating || 0} size={16} />
                   <div className="vw-reviews-count">
-                    {station.review_count} {station.review_count === 1 ? 'review' : 'reviews'}
+                    {station.review_count} {station.review_count === 1 ? t('sd.reviewOne') : t('sd.reviewMany')}
                   </div>
                 </div>
               </div>
 
               {!reviewsLoading && (!reviews || reviews.length === 0) && (
-                <p className="vw-review-empty">No reviews yet. Be the first to rate this station.</p>
+                <p className="vw-review-empty">{t('sd.noReviews')}</p>
               )}
 
               {user ? (
                 <form className="vw-review-form" onSubmit={submitReview}>
                   <div className="vw-form-group">
-                    <span className="vw-label">{myReview ? 'Update your rating' : 'Your rating'}</span>
+                    <span className="vw-label">{myReview ? t('sd.updateRating') : t('sd.yourRating')}</span>
                     <StarPicker
                       value={reviewRating}
                       onChange={(n) => setReviewDraft({ rating: n, comment: reviewComment })}
@@ -234,21 +241,21 @@ export default function StationDetailPage() {
                     className="vw-textarea"
                     rows="3"
                     maxLength="2000"
-                    placeholder="Share your experience at this station (optional)"
+                    placeholder={t('sd.reviewPlaceholder')}
                     value={reviewComment}
                     onChange={(e) => setReviewDraft({ rating: reviewRating, comment: e.target.value })}
                   />
                   {reviewMutation.isSuccess && (
                     <div className="vw-alert vw-alert-success">
-                      {myReview ? 'Your review was updated.' : 'Thanks! Your review was posted.'}
+                      {myReview ? t('sd.reviewUpdated') : t('sd.reviewPosted')}
                     </div>
                   )}
                   {reviewMutation.isError && (
                     <div className="vw-alert vw-alert-danger">
                       {reviewMutation.error?.response?.status === 401 ? (
-                        <>Your session expired. <Link to="/login">Log in</Link> again to save your review.</>
+                        <>{t('sd.sessionExpired')} <Link to="/login">{t('sd.loginAgain')}</Link> {t('sd.loginAgainTail')}</>
                       ) : (
-                        'Could not save your review. Please try again.'
+                        t('sd.reviewFailed')
                       )}
                     </div>
                   )}
@@ -258,14 +265,14 @@ export default function StationDetailPage() {
                     disabled={!canSubmitReview || reviewMutation.isPending}
                     style={{ alignSelf: 'flex-start' }}
                   >
-                    {reviewMutation.isPending ? 'Saving...' : myReview ? 'Update review' : 'Submit review'}
+                    {reviewMutation.isPending ? t('sd.saving') : myReview ? t('sd.updateReview') : t('sd.submitReview')}
                   </button>
                 </form>
               ) : (
                 <div className="vw-login-rate">
                   <StarPicker value={0} onChange={() => navigate('/login')} />
-                  <p>Click a star to rate — you&apos;ll be asked to log in first.</p>
-                  <Link to="/login" className="vw-btn vw-btn-primary vw-btn-sm">Log in to rate</Link>
+                  <p>{t('sd.clickStar')}</p>
+                  <Link to="/login" className="vw-btn vw-btn-primary vw-btn-sm">{t('sd.loginToRate')}</Link>
                 </div>
               )}
 
@@ -278,14 +285,14 @@ export default function StationDetailPage() {
                       <div className="vw-review-head">
                         <StarRating value={review.rating} />
                         <span className="vw-review-date">
-                          {new Date(review.created_at).toLocaleDateString()}
+                          {formatDate(review.created_at, lang)}
                         </span>
                       </div>
                       <div className="vw-review-author">{review.driver_email}</div>
                       {review.comment && <p className="vw-review-comment">{review.comment}</p>}
                       {review.owner_response && (
                         <div className="vw-review-response">
-                          <strong>Owner response:</strong> {review.owner_response}
+                          <strong>{t('sd.ownerResponse')}</strong> {review.owner_response}
                         </div>
                       )}
                     </div>
@@ -301,23 +308,23 @@ export default function StationDetailPage() {
             <div className="vw-card-body">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--vw-space-4)' }}>
                 <div>
-                  <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconClock size={14} /> Hours</span>
-                  <div style={{ color: 'var(--vw-text)', fontWeight: 500, marginTop: 'var(--vw-space-1)' }}>
+                  <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconClock size={14} /> {t('sd.hours')}</span>
+                  <div dir="ltr" style={{ color: 'var(--vw-text)', fontWeight: 500, marginTop: 'var(--vw-space-1)' }}>
                     {station.opening_time && station.closing_time
                       ? `${station.opening_time} - ${station.closing_time}`
                       : '24/7'}
                   </div>
                 </div>
                 <div>
-                  <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconMapPin size={14} /> Location</span>
-                  <div style={{ fontSize: '0.875rem', color: 'var(--vw-text-muted)', marginTop: 'var(--vw-space-1)' }}>
+                  <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconMapPin size={14} /> {t('sd.location')}</span>
+                  <div dir="ltr" style={{ fontSize: '0.875rem', color: 'var(--vw-text-muted)', marginTop: 'var(--vw-space-1)', textAlign: 'start' }}>
                     {station.address || station.city}
                   </div>
                 </div>
                 <div>
-                  <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconUser size={14} /> Owner</span>
+                  <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconUser size={14} /> {t('sd.owner')}</span>
                   <div style={{ fontSize: '0.875rem', color: 'var(--vw-text-muted)', marginTop: 'var(--vw-space-1)' }}>
-                    {station.owner_name || station.owner_email || 'VoltWay network'}
+                    {station.owner_name || station.owner_email || t('sd.network')}
                   </div>
                 </div>
               </div>
@@ -326,27 +333,27 @@ export default function StationDetailPage() {
 
           <form className="vw-card vw-booking-panel" onSubmit={submitBooking}>
             <div className="vw-card-body">
-              <h2 className="vw-panel-title">Book a charger</h2>
+              <h2 className="vw-panel-title">{t('sd.bookTitle')}</h2>
               <label className="vw-form-group">
-                <span className="vw-label">Connector</span>
+                <span className="vw-label">{t('sd.connector')}</span>
                 <SelectMenu
                   value={bookingForm.connector}
                   onChange={(v) => setBookingForm({ ...bookingForm, connector: v })}
-                  placeholder="Choose connector"
+                  placeholder={t('sd.chooseConnector')}
                   options={availableConnectors.map((connector) => ({
                     value: String(connector.id),
                     label: `${connector.connector_type?.replace('_', ' ')} - ${connector.power_kw} kW`,
                     hint: `$${Number(connector.price_per_kwh).toFixed(2)}/kWh`,
                   }))}
                 />
-                {availableConnectors.length === 0 && <div className="vw-form-hint">No available connectors right now.</div>}
+                {availableConnectors.length === 0 && <div className="vw-form-hint">{t('sd.noConnectors')}</div>}
               </label>
               <label className="vw-form-group">
-                <span className="vw-label">Vehicle</span>
+                <span className="vw-label">{t('sd.vehicle')}</span>
                 <SelectMenu
                   value={bookingForm.vehicle}
                   onChange={(v) => setBookingForm({ ...bookingForm, vehicle: v })}
-                  placeholder="No vehicle selected"
+                  placeholder={t('sd.noVehicle')}
                   options={vehicles.map((vehicle) => ({
                     value: String(vehicle.id),
                     label: `${vehicle.make} ${vehicle.model}`,
@@ -355,7 +362,7 @@ export default function StationDetailPage() {
                 />
               </label>
               <label className="vw-form-group">
-                <span className="vw-label">Start time</span>
+                <span className="vw-label">{t('sd.startTime')}</span>
                 <input
                   type="datetime-local"
                   className="vw-input"
@@ -363,29 +370,29 @@ export default function StationDetailPage() {
                   onChange={(e) => setBookingForm({ ...bookingForm, start_time: e.target.value })}
                 />
                 <span className="vw-form-hint">
-                  One hour per booking, inside the station&apos;s hours
+                  {t('sd.hourRule')}
                   {station.opening_time && station.closing_time ? ` (${station.opening_time} - ${station.closing_time})` : ''}.
                 </span>
               </label>
               <label className="vw-form-group">
-                <span className="vw-label">Notes</span>
+                <span className="vw-label">{t('sd.notes')}</span>
                 <textarea
                   className="vw-textarea"
                   rows="3"
                   value={bookingForm.notes}
                   onChange={(e) => setBookingForm({ ...bookingForm, notes: e.target.value })}
-                  placeholder="Optional instructions"
+                  placeholder={t('sd.optionalInstructions')}
                 />
               </label>
-              {bookingMutation.isSuccess && <div className="vw-alert vw-alert-success" role="status">Booking created successfully. Manage it from <Link to="/bookings">My Bookings</Link>.</div>}
+              {bookingMutation.isSuccess && <div className="vw-alert vw-alert-success" role="status">{t('sd.bookingCreated')} <Link to="/bookings">{t('sd.myBookings')}</Link>.</div>}
               {bookingMutation.isError && (
                 <div className="vw-alert vw-alert-danger" role="alert">
                   {bookingMutation.error?.response?.data?.detail
-                    || 'Could not create this booking. Please try another time or connector.'}
+                    || t('sd.bookingFailed')}
                 </div>
               )}
               <button className="vw-btn vw-btn-primary" disabled={!canBook || bookingMutation.isPending || availableConnectors.length === 0}>
-                {bookingMutation.isPending ? 'Booking...' : 'Book charger'}
+                {bookingMutation.isPending ? t('sd.booking') : t('sd.bookCharger')}
               </button>
             </div>
           </form>

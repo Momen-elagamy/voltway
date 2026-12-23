@@ -14,19 +14,21 @@ import { useAuth } from '../contexts/AuthContext';
 import { PasswordField } from './auth/AuthFields';
 import { Badge } from './ui';
 import { useToast } from './Toast';
+import { useUi } from '../lib/ui/UiContext';
 
-const passwordSchema = z
+const buildPasswordSchema = (t) => z
   .object({
-    current_password: z.string().min(1, 'Enter your current password.'),
-    new_password: z.string().min(8, 'Use at least 8 characters.'),
-    new_password_confirm: z.string().min(1, 'Confirm the new password.'),
+    current_password: z.string().min(1, t('sec.errCurrentPassword')),
+    new_password: z.string().min(8, t('sec.errMin8')),
+    new_password_confirm: z.string().min(1, t('sec.errConfirm')),
   })
   .refine((v) => v.new_password === v.new_password_confirm, {
     path: ['new_password_confirm'],
-    message: 'Passwords do not match.',
+    message: t('sec.errMismatch'),
   });
 
 function ChangePasswordForm({ onRotated }) {
+  const { t } = useUi();
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const {
@@ -36,7 +38,7 @@ function ChangePasswordForm({ onRotated }) {
     watch,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(passwordSchema),
+    resolver: zodResolver(buildPasswordSchema(t)),
     mode: 'onTouched',
     defaultValues: { current_password: '', new_password: '', new_password_confirm: '' },
   });
@@ -54,7 +56,7 @@ function ChangePasswordForm({ onRotated }) {
         data?.current_password?.[0] ||
           data?.new_password?.[0] ||
           data?.detail ||
-          'Could not update your password.',
+          t('sec.errPasswordUpdate'),
       );
     } finally {
       setBusy(false);
@@ -66,14 +68,14 @@ function ChangePasswordForm({ onRotated }) {
       {error && <div className="vw-alert vw-alert-danger" role="alert">{error}</div>}
       <PasswordField
         id="current_password"
-        label="Current password"
+        label={t('sec.currentPassword')}
         autoComplete="current-password"
         registration={register('current_password')}
         error={errors.current_password?.message}
       />
       <PasswordField
         id="new_password"
-        label="New password"
+        label={t('sec.newPassword')}
         autoComplete="new-password"
         showStrength
         value={watch('new_password')}
@@ -82,13 +84,13 @@ function ChangePasswordForm({ onRotated }) {
       />
       <PasswordField
         id="new_password_confirm"
-        label="Confirm new password"
+        label={t('sec.confirmPassword')}
         autoComplete="new-password"
         registration={register('new_password_confirm')}
         error={errors.new_password_confirm?.message}
       />
       <button type="submit" className="vw-btn vw-btn-primary" disabled={busy}>
-        {busy ? 'Updating…' : 'Change password'}
+        {busy ? t('sec.updating') : t('sec.changePassword')}
       </button>
       <p className="vw-form-hint">
         Changing your password signs out every other device.
@@ -98,6 +100,7 @@ function ChangePasswordForm({ onRotated }) {
 }
 
 function TwoFactorSection({ enabled, onChanged }) {
+  const { t } = useUi();
   const toast = useToast();
   const [setup, setSetup] = useState(null);
   const [code, setCode] = useState('');
@@ -112,7 +115,7 @@ function TwoFactorSection({ enabled, onChanged }) {
       const { data } = await setup2FA();
       setSetup(data);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Could not start setup.');
+      setError(err.response?.data?.detail || t('sec.errSetup'));
     } finally {
       setBusy(false);
     }
@@ -126,9 +129,9 @@ function TwoFactorSection({ enabled, onChanged }) {
       setSetup(null);
       setCode('');
       onChanged(true);
-      toast.success('Two-factor authentication is now active.');
+      toast.success(t('sec.totpActive'));
     } catch (err) {
-      setError(err.response?.data?.detail || 'Invalid code. Try again.');
+      setError(err.response?.data?.detail || t('sec.errInvalidCode'));
     } finally {
       setBusy(false);
     }
@@ -142,9 +145,9 @@ function TwoFactorSection({ enabled, onChanged }) {
       setPassword('');
       setCode('');
       onChanged(false);
-      toast.success('Two-factor authentication disabled.');
+      toast.success(t('sec.totpDisabled'));
     } catch (err) {
-      setError(err.response?.data?.detail || 'Password or code is incorrect.');
+      setError(err.response?.data?.detail || t('sec.errBadPassword'));
     } finally {
       setBusy(false);
     }
@@ -153,9 +156,9 @@ function TwoFactorSection({ enabled, onChanged }) {
   return (
     <div className="vw-stack-sm">
       <div className="vw-info-row">
-        <span className="vw-label">Status</span>
+        <span className="vw-label">{t('sec.status')}</span>
         <Badge variant={enabled ? 'success' : 'muted'}>
-          {enabled ? 'Enabled' : 'Disabled'}
+          {enabled ? t('sec.enabled') : t('sec.disabled')}
         </Badge>
       </div>
 
@@ -164,11 +167,10 @@ function TwoFactorSection({ enabled, onChanged }) {
       {!enabled && !setup && (
         <>
           <p className="vw-form-hint">
-            Add a one-time code step to sign-in using any TOTP authenticator app
-            (Google Authenticator, Authy, 1Password…).
+            {t('sec.totpHint')}
           </p>
           <button type="button" className="vw-btn vw-btn-primary" onClick={startSetup} disabled={busy}>
-            {busy ? 'Preparing…' : 'Enable 2FA'}
+            {busy ? t('sec.preparing') : t('sec.enable2fa')}
           </button>
         </>
       )}
@@ -176,15 +178,15 @@ function TwoFactorSection({ enabled, onChanged }) {
       {!enabled && setup && (
         <>
           <p className="vw-form-hint">
-            Add this secret in your authenticator app, then enter the 6-digit code:
+            {t('sec.secretHint')}
           </p>
           <code className="vw-2fa-secret" style={{ wordBreak: 'break-all' }}>
             {setup.secret}
           </code>
           <p className="vw-form-hint" style={{ wordBreak: 'break-all' }}>
-            Or paste this URI into your app: {setup.otpauth_uri}
+            {t('sec.uriHint')} <span dir="ltr">{setup.otpauth_uri}</span>
           </p>
-          <label htmlFor="totp-activate" className="vw-label">6-digit code</label>
+          <label htmlFor="totp-activate" className="vw-label">{t('sec.code6')}</label>
           <input
             id="totp-activate"
             className="vw-input"
@@ -197,10 +199,10 @@ function TwoFactorSection({ enabled, onChanged }) {
           />
           <div className="vw-btn-row">
             <button type="button" className="vw-btn vw-btn-primary" onClick={confirmActivate} disabled={busy}>
-              {busy ? 'Verifying…' : 'Activate'}
+              {busy ? t('sec.verifying') : t('sec.activate')}
             </button>
             <button type="button" className="vw-btn vw-btn-ghost" onClick={() => { setSetup(null); setError(null); }}>
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </>
@@ -208,7 +210,7 @@ function TwoFactorSection({ enabled, onChanged }) {
 
       {enabled && (
         <>
-          <label htmlFor="totp-disable-pass" className="vw-label">Current password</label>
+          <label htmlFor="totp-disable-pass" className="vw-label">{t('sec.currentPassword')}</label>
           <input
             id="totp-disable-pass"
             type="password"
@@ -229,7 +231,7 @@ function TwoFactorSection({ enabled, onChanged }) {
             autoComplete="one-time-code"
           />
           <button type="button" className="vw-btn vw-btn-danger" onClick={confirmDisable} disabled={busy}>
-            {busy ? 'Disabling…' : 'Disable 2FA'}
+            {busy ? t('sec.disabling') : t('sec.disable2fa')}
           </button>
         </>
       )}
@@ -238,6 +240,7 @@ function TwoFactorSection({ enabled, onChanged }) {
 }
 
 export default function SecurityPanel() {
+  const { t, dir } = useUi();
   const { user, updateUser } = useAuth();
   const toast = useToast();
   const [resendBusy, setResendBusy] = useState(false);
@@ -248,9 +251,9 @@ export default function SecurityPanel() {
     try {
       const { data } = await sendEmailVerification();
       if (data.verify_url) setResendLink(data.verify_url);
-      toast.success(data.detail || 'Verification email sent.');
+      toast.success(data.detail || t('sec.verificationSent'));
     } catch {
-      toast.error('Could not send the verification email.');
+      toast.error(t('sec.errVerificationSend'));
     } finally {
       setResendBusy(false);
     }
@@ -269,32 +272,32 @@ export default function SecurityPanel() {
   };
 
   return (
-    <div className="vw-card">
+    <div className="vw-card" dir={dir}>
       <div className="vw-card-body vw-stack-md">
-        <h3 className="vw-panel-title">Security</h3>
+        <h3 className="vw-panel-title">{t('sec.title')}</h3>
 
         {!user?.email_verified && (
           <div className="vw-alert vw-alert-warning" role="status">
-            <p>Your email is not verified yet.</p>
+            <p>{t('sec.emailUnverified')}</p>
             <button type="button" className="vw-btn vw-btn-sm vw-btn-primary" onClick={resend} disabled={resendBusy}>
-              {resendBusy ? 'Sending…' : 'Send verification email'}
+              {resendBusy ? t('sec.sending') : t('sec.sendVerification')}
             </button>
             {resendLink && (
               <p className="vw-form-hint" style={{ wordBreak: 'break-all' }}>
-                Dev link: <a href={resendLink}>{resendLink}</a>
+                {t('sec.devLink')} <a href={resendLink}>{resendLink}</a>
               </p>
             )}
           </div>
         )}
 
-        <section aria-label="Change password">
+        <section aria-label={t('sec.changePasswordAria')}>
           <ChangePasswordForm onRotated={handleTokensRotated} />
         </section>
 
         <hr className="vw-divider" />
 
-        <section aria-label="Two-factor authentication">
-          <h4 className="vw-panel-subtitle">Two-factor authentication</h4>
+        <section aria-label={t('sec.twoFactor')}>
+          <h4 className="vw-panel-subtitle">{t('sec.twoFactor')}</h4>
           <TwoFactorSection
             enabled={Boolean(user?.totp_enabled)}
             onChanged={(nowEnabled) =>

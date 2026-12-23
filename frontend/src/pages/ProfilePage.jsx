@@ -8,6 +8,7 @@ import { PageHeader } from '../components/ui';
 import SecurityPanel from '../components/SecurityPanel';
 import { useToast } from '../components/Toast';
 import { IconEdit } from '../components/icons';
+import { useUi } from '../lib/ui/UiContext';
 
 const profileSchema = z.object({
   first_name: z.string().min(1, 'First name is required'),
@@ -16,6 +17,7 @@ const profileSchema = z.object({
 });
 
 export default function ProfilePage() {
+  const { t, dir, lang, tl } = useUi();
   const { user, updateUser } = useAuth();
   const toast = useToast();
   const [error, setError] = useState(null);
@@ -62,26 +64,27 @@ export default function ProfilePage() {
     try {
       const { data } = await updateProfile(values);
       updateUser(data);
-      toast.success('Profile updated successfully.');
+      toast.success(t('prof.updated'));
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to update profile');
-      toast.error('Could not save your profile. Please try again.');
+      setError(err.response?.data?.detail || t('prof.updateFailed'));
+      toast.error(t('prof.saveFailed'));
     } finally {
       setSubmitting(false);
     }
   };
 
   const joined = user?.date_joined
-    ? new Date(user.date_joined).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+    ? new Date(user.date_joined).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' })
     : null;
 
-  const roleLabel = user?.role?.replace('_', ' ');
+  const ROLE_NAMES = { customer: 'Driver', station_owner: 'Station Owner', admin: 'Administrator' };
+  const roleLabel = user?.role ? tl(ROLE_NAMES[user.role] || user.role) : null;
 
   return (
-    <div className="vw-page-container vw-profile-page">
+    <div className="vw-page-container vw-profile-page" dir={dir}>
       <PageHeader
-        title="My Profile"
-        subtitle="Keep your contact details current for account and charging notifications."
+        title={t('prof.title')}
+        subtitle={t('prof.subtitle')}
       />
 
       {error && (
@@ -91,7 +94,7 @@ export default function ProfilePage() {
       <div className="vw-profile-cover">
         <div className="vw-profile-avatar-wrap">
           {avatarUrl ? (
-            <img src={avatarUrl} alt="Your profile" className="vw-avatar-img" />
+            <img src={avatarUrl} alt={t('prof.avatarAlt')} className="vw-avatar-img" />
           ) : (
             <div className="vw-avatar-placeholder">
               {(user?.first_name?.[0] || user?.email?.[0] || '?').toUpperCase()}
@@ -102,8 +105,8 @@ export default function ProfilePage() {
             className="vw-profile-camera"
             onClick={() => fileInputRef.current?.click()}
             disabled={avatarBusy}
-            aria-label={avatarUrl ? 'Change photo' : 'Upload photo'}
-            title={avatarUrl ? 'Change photo' : 'Upload photo'}
+            aria-label={avatarUrl ? t('prof.changePhoto') : t('prof.uploadPhoto')}
+            title={avatarUrl ? t('prof.changePhoto') : t('prof.uploadPhoto')}
           >
             <IconEdit size={14} />
           </button>
@@ -123,8 +126,8 @@ export default function ProfilePage() {
             {roleLabel && <span className="vw-profile-role">{roleLabel}</span>}
             {joined && (
               <span className="vw-profile-joined">
-                Member since {joined}
-                {avatarBusy ? ' • Uploading photo…' : ''}
+                {t('prof.memberSince')} {joined}
+                {avatarBusy ? ` • ${t('prof.uploading')}` : ''}
               </span>
             )}
           </div>
@@ -137,7 +140,7 @@ export default function ProfilePage() {
             onClick={() => fileInputRef.current?.click()}
             disabled={avatarBusy}
           >
-            {avatarUrl ? 'Change photo' : 'Upload photo'}
+            {avatarUrl ? t('prof.changePhoto') : t('prof.uploadPhoto')}
           </button>
         </div>
       </div>
@@ -145,12 +148,12 @@ export default function ProfilePage() {
       <div className="vw-profile-grid">
         <div className="vw-card">
           <div className="vw-card-body">
-            <h3 className="vw-panel-title">Personal information</h3>
+            <h3 className="vw-panel-title">{t('prof.personal')}</h3>
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="vw-profile-fields">
               <div className="vw-form-row">
                 <div className="vw-form-group">
-                  <label htmlFor="first_name" className="vw-label">First name</label>
+                  <label htmlFor="first_name" className="vw-label">{t('prof.firstName')}</label>
                   <input
                     id="first_name"
                     className={`vw-input ${errors.first_name ? 'vw-input-error' : ''}`}
@@ -159,7 +162,7 @@ export default function ProfilePage() {
                   {errors.first_name && <span className="vw-form-error">{errors.first_name.message}</span>}
                 </div>
                 <div className="vw-form-group">
-                  <label htmlFor="last_name" className="vw-label">Last name</label>
+                  <label htmlFor="last_name" className="vw-label">{t('prof.lastName')}</label>
                   <input
                     id="last_name"
                     className={`vw-input ${errors.last_name ? 'vw-input-error' : ''}`}
@@ -170,7 +173,7 @@ export default function ProfilePage() {
               </div>
 
               <div className="vw-form-group">
-                <label htmlFor="phone_number" className="vw-label">Phone number (optional)</label>
+                <label htmlFor="phone_number" className="vw-label">{t('prof.phone')}</label>
                 <input
                   id="phone_number"
                   className="vw-input"
@@ -185,7 +188,7 @@ export default function ProfilePage() {
                 className="vw-btn vw-btn-primary"
                 disabled={submitting}
               >
-                {submitting ? 'Saving...' : 'Save Changes'}
+                {submitting ? t('prof.saving') : t('prof.save')}
               </button>
             </form>
           </div>
@@ -193,21 +196,21 @@ export default function ProfilePage() {
 
         <div className="vw-card vw-profile-side">
           <div className="vw-card-body">
-            <h3 className="vw-panel-title">Account</h3>
+            <h3 className="vw-panel-title">{t('prof.account')}</h3>
             <div className="vw-info-row">
-              <span className="vw-label">Email</span>
+              <span className="vw-label">{t('prof.email')}</span>
               <span className="vw-info-value">{user?.email}</span>
             </div>
             <div className="vw-info-row">
-              <span className="vw-label">Role</span>
+              <span className="vw-label">{t('prof.role')}</span>
               <span className="vw-info-value">{roleLabel || '-'}</span>
             </div>
             <div className="vw-info-row">
-              <span className="vw-label">Member since</span>
+              <span className="vw-label">{t('prof.memberSince')}</span>
               <span className="vw-info-value">{joined || '-'}</span>
             </div>
             <p className="vw-form-hint" style={{ marginTop: 'var(--vw-space-3)' }}>
-              Email and role are managed by VoltWay. JPG, PNG or SVG photos up to a few MB work best.
+              {t('prof.hint')}
             </p>
           </div>
         </div>

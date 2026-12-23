@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getVehicle, createVehicle, updateVehicle } from '../../api/vehicles';
 import { LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const vehicleSchema = z.object({
   make: z.string().min(1, 'Make is required'),
@@ -19,6 +20,7 @@ const vehicleSchema = z.object({
 });
 
 export default function VehicleFormPage() {
+  const { t, dir } = useUi();
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
@@ -67,14 +69,14 @@ export default function VehicleFormPage() {
   if (isEdit && loadingExisting) return <LoadingState />;
 
   return (
-    <div className="vw-page-container" style={{ maxWidth: 600 }}>
+    <div className="vw-page-container" dir={dir} style={{ maxWidth: 600 }}>
       <div className="vw-page-header">
-        <h1 className="vw-page-title">{isEdit ? 'Edit Vehicle' : 'Add Vehicle'}</h1>
+        <h1 className="vw-page-title">{isEdit ? t('veh.editTitle') : t('veh.add')}</h1>
       </div>
 
       {mutation.isError && (
         <div className="vw-alert vw-alert-danger">
-          {mutation.error.response?.data?.detail || 'Something went wrong'}
+          {mutation.error.response?.data?.detail || t('veh.somethingWrong')}
         </div>
       )}
 
@@ -83,21 +85,21 @@ export default function VehicleFormPage() {
           <form onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--vw-space-4)' }}>
               <div className="vw-form-group">
-                <label htmlFor="make" className="vw-label">Make</label>
+                <label htmlFor="make" className="vw-label">{t('veh.make')}</label>
                 <input
                   id="make"
                   className={`vw-input ${errors.make ? 'vw-input-error' : ''}`}
-                  placeholder="e.g. Tesla"
+                  placeholder={t('veh.makeHint')}
                   {...register('make')}
                 />
                 {errors.make && <span className="vw-form-error">{errors.make.message}</span>}
               </div>
               <div className="vw-form-group">
-                <label htmlFor="model_name" className="vw-label">Model</label>
+                <label htmlFor="model_name" className="vw-label">{t('veh.model')}</label>
                 <input
                   id="model_name"
                   className={`vw-input ${errors.model_name ? 'vw-input-error' : ''}`}
-                  placeholder="e.g. Model 3"
+                  placeholder={t('veh.modelHint')}
                   {...register('model_name')}
                 />
                 {errors.model_name && <span className="vw-form-error">{errors.model_name.message}</span>}
@@ -106,7 +108,7 @@ export default function VehicleFormPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--vw-space-4)' }}>
               <div className="vw-form-group">
-                <label htmlFor="year" className="vw-label">Year</label>
+                <label htmlFor="year" className="vw-label">{t('veh.year')}</label>
                 <input
                   id="year"
                   type="number"
@@ -116,13 +118,13 @@ export default function VehicleFormPage() {
                 {errors.year && <span className="vw-form-error">{errors.year.message}</span>}
               </div>
               <div className="vw-form-group">
-                <label htmlFor="battery_capacity" className="vw-label">Battery capacity (kWh)</label>
+                <label htmlFor="battery_capacity" className="vw-label">{t('veh.battery')}</label>
                 <input
                   id="battery_capacity"
                   type="number"
                   step="0.1"
                   className={`vw-input ${errors.battery_capacity ? 'vw-input-error' : ''}`}
-                  placeholder="e.g. 75"
+                  placeholder={t('veh.batteryHint')}
                   {...register('battery_capacity')}
                 />
                 {errors.battery_capacity && <span className="vw-form-error">{errors.battery_capacity.message}</span>}
@@ -131,23 +133,23 @@ export default function VehicleFormPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--vw-space-4)', marginBottom: 'var(--vw-space-6)' }}>
               <div className="vw-form-group">
-                <label htmlFor="license_plate" className="vw-label">License plate</label>
+                <label htmlFor="license_plate" className="vw-label">{t('veh.plate')}</label>
                 <input
                   id="license_plate"
                   className={`vw-input ${errors.license_plate ? 'vw-input-error' : ''}`}
-                  placeholder="e.g. ABC 1234"
+                  placeholder={t('veh.plateHint')}
                   {...register('license_plate')}
                 />
                 {errors.license_plate && <span className="vw-form-error">{errors.license_plate.message}</span>}
               </div>
               <div className="vw-form-group">
-                <label htmlFor="connector_type" className="vw-label">Connector type</label>
+                <label htmlFor="connector_type" className="vw-label">{t('veh.connectorType')}</label>
                 <select
                   id="connector_type"
                   className={`vw-select ${errors.connector_type ? 'vw-input-error' : ''}`}
                   {...register('connector_type')}
                 >
-                  <option value="">Select...</option>
+                  <option value="">{t('veh.select')}</option>
                   <option value="ccs">CCS (Combined Charging System)</option>
                   <option value="chademo">CHAdeMO</option>
                   <option value="type2">Type 2 (Mennekes)</option>
@@ -165,10 +167,10 @@ export default function VehicleFormPage() {
                 style={{ flex: 1 }}
                 disabled={mutation.isPending}
               >
-                {mutation.isPending ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Vehicle'}
+                {mutation.isPending ? t('veh.saving') : isEdit ? t('veh.save') : t('veh.add')}
               </button>
               <Link to="/vehicles" className="vw-btn vw-btn-ghost" style={{ flex: 1, justifyContent: 'center' }}>
-                Cancel
+                {t('common.cancel')}
               </Link>
             </div>
           </form>

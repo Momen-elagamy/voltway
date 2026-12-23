@@ -67,7 +67,7 @@ export default function StationListPage() {
       <PageHeader
         title={t('stations.title')}
         subtitle={t('stations.subtitle')}
-        actions={<span className="vw-hero-count">{data?.count ?? 0} {t('stations.count')}</span>}
+        actions={<span className="vw-hero-count">{(data?.count ?? 0) === 1 ? t('stations.countOne') : t('stations.count')} {(data?.count ?? 0)}</span>}
       />
 
       <div className="vw-card vw-filter-card">

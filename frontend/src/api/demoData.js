@@ -51,6 +51,7 @@ export const DEMO_STATIONS = raw.map((r, i) => {
     opening_time: open,
     closing_time: close,
     description: `Charging point in ${area}. Reserve a slot, plug in on arrival, pay from the app.`,
+    description_ar: 'نقطة شحن في هذه المنطقة. احجز موعدك، واشحن عند الوصول، وادفع من التطبيق.',
     amenities: ['Cafe nearby', 'Restrooms', 'Covered parking'],
     chargers: [
       { id: (i + 1) * 10 + 1, connector_type: 'CCS2', power_kw: power, price_per_kwh: price, status: status === 'active' ? 'available' : 'offline', label: 'Charger A' },
