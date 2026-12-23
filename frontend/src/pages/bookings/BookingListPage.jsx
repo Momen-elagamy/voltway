@@ -6,6 +6,7 @@ import { startSession } from '../../api/sessions';
 import { SkeletonList, EmptyState, ErrorState, Badge, ConfirmDialog, Modal, PageHeader } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import { IconCancel, IconZap } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_VARIANTS = {
   pending: 'warning',
@@ -16,16 +17,18 @@ const STATUS_VARIANTS = {
   no_show: 'danger',
 };
 
-const STATUS_LABELS = {
-  pending: 'Pending',
-  confirmed: 'Confirmed',
-  active: 'Active',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-  no_show: 'No Show',
+const STATUS_KEYS = {
+  pending: 'status.pending',
+  confirmed: 'status.confirmed',
+  active: 'status.active',
+  completed: 'status.completed',
+  cancelled: 'status.cancelled',
+  no_show: 'status.no_show',
 };
 
 export default function BookingListPage() {
+  const { t, dir } = useUi();
+  const statusLabel = (s) => (STATUS_KEYS[s] ? t(STATUS_KEYS[s]) : s);
   const queryClient = useQueryClient();
   const [cancelId, setCancelId] = useState(null);
   const [detailId, setDetailId] = useState(null);
@@ -68,29 +71,29 @@ export default function BookingListPage() {
   const bookings = data?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <PageHeader
-        title="My Bookings"
-        subtitle="Manage upcoming charger reservations and start confirmed sessions from one focused list."
+        title={t('bookings.title')}
+        subtitle={t('bookings.subtitle')}
         actions={
           <Link to="/stations" className="vw-btn vw-btn-primary">
-            Book a Charger
+            {t('bookings.bookCharger')}
           </Link>
         }
       />
 
       {isError ? (
         <ErrorState
-          message="We couldn't load your bookings."
+          message={t('bookings.loadFailed')}
           onRetry={() => refetch()}
         />
       ) : isLoading ? (
         <SkeletonList rows={4} card />
       ) : bookings.length === 0 ? (
         <EmptyState
-          title="You have no bookings yet."
-          description="Browse the network and reserve a charger in a few taps."
-          action={<Link to="/stations" className="vw-btn vw-btn-primary">Find a Station</Link>}
+          title={t('bookings.empty')}
+          description={t('bookings.emptyHint')}
+          action={<Link to="/stations" className="vw-btn vw-btn-primary">{t('bookings.findStation')}</Link>}
         />
       ) : (
         <div className="vw-list-stack">
@@ -102,7 +105,7 @@ export default function BookingListPage() {
                     <div className="vw-inline-title">
                       <strong>{b.station_name}</strong>
                       <Badge variant={STATUS_VARIANTS[b.status] || 'default'}>
-                        {STATUS_LABELS[b.status] || b.status}
+                        {statusLabel(b.status)}
                       </Badge>
                     </div>
                     <p className="vw-cell-subtitle">
@@ -123,7 +126,7 @@ export default function BookingListPage() {
                         onClick={() => confirmMutation.mutate(b.id)}
                         disabled={confirmMutation.isPending}
                       >
-                        Confirm
+                        {t('bookings.confirm')}
                       </button>
                     )}
                     {(b.status === 'pending' || b.status === 'confirmed') && (
@@ -131,7 +134,7 @@ export default function BookingListPage() {
                         className="vw-btn vw-btn-ghost is-danger"
                         onClick={() => setCancelId(b.id)}
                       >
-                        <IconCancel size={14} /> Cancel
+                        <IconCancel size={14} /> {t('bookings.cancel')}
                       </button>
                     )}
                     {b.status === 'confirmed' && (
@@ -140,25 +143,25 @@ export default function BookingListPage() {
                         onClick={() => startMutation.mutate(b)}
                         disabled={startMutation.isPending}
                       >
-                        <IconZap size={14} /> Start
+                        <IconZap size={14} /> {t('bookings.start')}
                       </button>
                     )}
                     <button
                       className="vw-btn vw-btn-ghost"
                       onClick={() => setDetailId(b.id)}
                     >
-                      Details
+                      {t('bookings.details')}
                     </button>
                   </div>
                 </div>
                 {confirmMutation.isError && confirmMutation.variables === b.id && (
                   <div className="vw-alert vw-alert-danger" role="alert">
-                    {confirmMutation.error?.response?.data?.detail || 'Could not confirm this booking.'}
+                    {confirmMutation.error?.response?.data?.detail || t('bookings.confirmFailed')}
                   </div>
                 )}
                 {startMutation.isError && startMutation.variables?.id === b.id && (
                   <div className="vw-alert vw-alert-danger" role="alert">
-                    Could not start this session. The connector may no longer be available.
+                    {t('bookings.startFailed')}
                   </div>
                 )}
               </div>
@@ -169,16 +172,16 @@ export default function BookingListPage() {
 
       <ConfirmDialog
         open={Boolean(cancelId)}
-        title="Cancel Booking"
-        message="Are you sure you want to cancel this booking? This cannot be undone."
-        confirmLabel="Cancel Booking"
+        title={t('bookings.cancelTitle')}
+        message={t('bookings.cancelBody')}
+        confirmLabel={t('bookings.cancelConfirm')}
         onConfirm={() => cancelMutation.mutate(cancelId)}
         onCancel={() => setCancelId(null)}
         variant="danger"
       />
       {cancelMutation.isError && (
         <div className="vw-alert vw-alert-danger" role="alert">
-          {cancelMutation.error?.response?.data?.detail || 'Could not cancel this booking.'}
+          {cancelMutation.error?.response?.data?.detail || t('bookings.cancelFailed')}
         </div>
       )}
 
@@ -191,29 +194,31 @@ export default function BookingListPage() {
 }
 
 function BookingDetailModal({ booking, onClose }) {
+  const { t, dir } = useUi();
   if (!booking) return null;
 
   const rows = [
-    ['Station', booking.station_name],
-    ['Connector', `${booking.connector_type} (#${booking.connector})`],
-    ['Vehicle', booking.vehicle ? `#${booking.vehicle}` : 'Not specified'],
-    ['Start', formatDateTime(booking.start_time)],
-    ['End', formatDateTime(booking.end_time)],
-    ['Status', STATUS_LABELS[booking.status] || booking.status],
-    ['Energy Delivered', booking.energy_delivered_kwh ? `${booking.energy_delivered_kwh} kWh` : '-'],
-    ['Total Cost', booking.total_cost ? `$${Number(booking.total_cost).toFixed(2)}` : '-'],
-    ['Booked At', formatDateTime(booking.created_at)],
+    [t('bookings.station'), booking.station_name],
+    [t('bookings.connector'), `${booking.connector_type} (#${booking.connector})`],
+    [t('bookings.vehicle'), booking.vehicle ? `#${booking.vehicle}` : t('bookings.notSpecified')],
+    [t('bookings.startAt'), formatDateTime(booking.start_time)],
+    [t('bookings.endAt'), formatDateTime(booking.end_time)],
+    [t('bookings.status'), STATUS_KEYS[booking.status] ? t(STATUS_KEYS[booking.status]) : booking.status],
+    [t('bookings.energy'), booking.energy_delivered_kwh ? `${booking.energy_delivered_kwh} kWh` : '-'],
+    [t('bookings.total'), booking.total_cost ? `$${Number(booking.total_cost).toFixed(2)}` : '-'],
+    [t('bookings.bookedAt'), formatDateTime(booking.created_at)],
   ];
+  const heading = `${t('bookings.detailTitle')} #${booking.id}`;
 
   return (
-    <Modal open={Boolean(booking)} onClose={onClose} title={`Booking #${booking.id}`} labelledBy="booking-detail-title">
-      <div className="vw-modal-header">
-        <h3 id="booking-detail-title" className="vw-modal-title">Booking #{booking.id}</h3>
+    <Modal open={Boolean(booking)} onClose={onClose} title={heading} labelledBy="booking-detail-title">
+      <div className="vw-modal-header" dir={dir}>
+        <h3 id="booking-detail-title" className="vw-modal-title">{heading}</h3>
         <Badge variant={STATUS_VARIANTS[booking.status] || 'default'}>
-          {STATUS_LABELS[booking.status] || booking.status}
+          {STATUS_KEYS[booking.status] ? t(STATUS_KEYS[booking.status]) : booking.status}
         </Badge>
       </div>
-      <div className="vw-detail-grid">
+      <div className="vw-detail-grid" dir={dir}>
         {rows.map(([label, value]) => (
           <div key={label} className="vw-detail-item">
             <span className="vw-detail-label">{label}</span>
@@ -223,12 +228,12 @@ function BookingDetailModal({ booking, onClose }) {
       </div>
       {booking.notes && (
         <div className="vw-form-group" style={{ marginTop: '1rem' }}>
-          <span className="vw-detail-label">Notes</span>
+          <span className="vw-detail-label">{t('bookings.notes')}</span>
           <p className="vw-dispute-description">{booking.notes}</p>
         </div>
       )}
       <div className="vw-modal-actions">
-        <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Close</button>
+        <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>{t('bookings.close')}</button>
       </div>
     </Modal>
   );
