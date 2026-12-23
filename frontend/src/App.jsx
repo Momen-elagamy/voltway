@@ -8,7 +8,6 @@ import ProtectedRoute from './components/ProtectedRoute';
 import OwnerRoute from './components/owner/OwnerRoute';
 import OwnerLayout from './components/owner/OwnerLayout';
 import ErrorBoundary from './components/ErrorBoundary';
-import OfflineBanner from './components/OfflineBanner';
 import { ToastProvider } from './components/Toast';
 import { LoadingState } from './components/ui';
 
@@ -84,7 +83,7 @@ const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 
 // Error pages (already statically imported by guards/boundary; keep static
 // to avoid an ineffective dynamic-import chunk warning).
-import { ForbiddenPage, NotFoundPage, ServerErrorPage } from './components/ErrorPages';
+import { ForbiddenPage, NotFoundPage, ServerErrorPage, OfflineGate } from './components/ErrorPages';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -115,7 +114,7 @@ export default function App() {
         <AuthProvider>
           <ToastProvider>
           <ErrorBoundary>
-            <OfflineBanner />
+            <OfflineGate>
             <Suspense fallback={<RouteFallback />}>
             <Routes>
               {/* Landing page */}
@@ -208,6 +207,7 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
+            </OfflineGate>
           </ErrorBoundary>
           </ToastProvider>
         </AuthProvider>

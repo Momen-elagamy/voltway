@@ -8749,3 +8749,100 @@ td em {
 
 
 
+
+/* ---------- error screens: 404, forbidden, stopped, offline ----------
+   The page's own type on its own canvas, a three-letter mark as the only
+   graphic, one accent button, one quiet link, a strip of machine facts. */
+.vw-err {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: clamp(28px, 7vw, 72px) 20px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.vw-err-mark {
+  margin: 0;
+  font-family: var(--vw-font);
+  font-weight: 800;
+  font-size: clamp(58px, 15vw, 100px);
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  color: var(--vw-text);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.vw-err-title {
+  margin: clamp(16px, 3vw, 24px) 0 0;
+  max-width: 22ch;
+  font-size: clamp(22px, 5.4vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 750;
+  color: var(--vw-text);
+}
+.vw-err-message {
+  margin: 12px 0 0;
+  max-width: 46ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--vw-muted);
+}
+.vw-err-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: clamp(20px, 4vw, 28px);
+}
+.vw-err-primary { width: auto; }
+.vw-err-quiet {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--vw-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.vw-err-quiet:hover { text-decoration: underline; }
+.vw-err-facts {
+  width: 100%;
+  margin-top: clamp(24px, 5vw, 38px);
+  padding-top: 13px;
+  border-top: 1px solid var(--vw-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 30px;
+}
+.vw-err-fact { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; }
+.vw-err-fact-k {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vw-muted);
+  white-space: nowrap;
+}
+.vw-err-fact-v {
+  font-size: 12.5px;
+  color: var(--vw-text);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 46vw;
+}
+@media (min-width: 900px) {
+  .vw-err { padding-block: clamp(48px, 7vw, 88px) 32px; }
+  .vw-err-fact-v { max-width: none; }
+}

@@ -1,33 +1,38 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { usePageTitle } from '../hooks/usePageTitle';
 
-function BoltArt() {
+/**
+ * Error screens in VoltWay's own grammar: the page's type on its own canvas,
+ * a three-letter mark as the only graphic, one accent button, one quiet link,
+ * and a strip of machine facts. No illustration, no card.
+ */
+function Facts({ pairs }) {
   return (
-    <svg viewBox="0 0 64 64" width="72" height="72" fill="none" aria-hidden="true">
-      <rect x="6" y="6" width="52" height="52" rx="14" className="vw-err-art-bg" />
-      <path
-        d="M35 12 20 34h9l-2 18 17-24h-10l1-16z"
-        className="vw-err-art-bolt"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <div className="vw-err-facts">
+      {pairs.map(([k, v]) => (
+        <span className="vw-err-fact" key={k}>
+          <span className="vw-err-fact-k">{k}</span>
+          <span className="vw-err-fact-v">{v}</span>
+        </span>
+      ))}
+    </div>
   );
 }
 
-/**
- * Shared shell for full-page error screens (404 / 403 / 500).
- * Branded illustration + clear message + obvious way out.
- */
-export function ErrorPage({ code, title, message, actions }) {
+function clock() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+export function ErrorPage({ mark, title, message, actions, facts }) {
   return (
-    <div className="vw-error-page">
-      <div className="vw-error-card">
-        <BoltArt />
-        {code && <p className="vw-error-code">{code}</p>}
-        <h1 className="vw-error-title">{title}</h1>
-        <p className="vw-error-message">{message}</p>
-        <div className="vw-error-actions">{actions}</div>
-      </div>
+    <div className="vw-err">
+      <p className="vw-err-mark">{mark}</p>
+      <h1 className="vw-err-title">{title}</h1>
+      <p className="vw-err-message">{message}</p>
+      <div className="vw-err-actions">{actions}</div>
+      {facts && <Facts pairs={facts} />}
     </div>
   );
 }
@@ -35,7 +40,7 @@ export function ErrorPage({ code, title, message, actions }) {
 export function GoBackButton() {
   const navigate = useNavigate();
   return (
-    <button type="button" className="vw-btn vw-btn-ghost" onClick={() => navigate(-1)}>
+    <button type="button" className="vw-err-quiet" onClick={() => navigate(-1)}>
       Go back
     </button>
   );
@@ -43,17 +48,19 @@ export function GoBackButton() {
 
 export function NotFoundPage() {
   usePageTitle('Page not found');
+  const { pathname } = useLocation();
   return (
     <ErrorPage
-      code="404"
-      title="Page not found"
-      message="The page you are looking for doesn't exist or has moved. Check the URL or head back to safety."
+      mark="404"
+      title="This page isn't here"
+      message="The link may be old, or the address was typed wrong. The home page still shows the network and the prices."
       actions={
         <>
-          <GoBackButton />
-          <Link to="/" className="vw-btn vw-btn-primary">Back to home</Link>
+          <Link to="/" className="vw-btn vw-btn-primary vw-err-primary">Back to home</Link>
+          <Link to="/stations" className="vw-err-quiet">Find a charger</Link>
         </>
       }
+      facts={[['PATH', pathname || '/'], ['TIME', clock()]]}
     />
   );
 }
@@ -62,38 +69,79 @@ export function ForbiddenPage({ message }) {
   usePageTitle('Access denied');
   return (
     <ErrorPage
-      code="403"
-      title="Access denied"
-      message={message || "You don't have permission to view this area with your current account."}
+      mark="403"
+      title="This area is not yours"
+      message={message || 'Your account does not have access to this page. Sign in with the right account, or go back to the network.'}
       actions={
         <>
+          <Link to="/" className="vw-btn vw-btn-primary vw-err-primary">Back to home</Link>
           <GoBackButton />
-          <Link to="/" className="vw-btn vw-btn-primary">Back to home</Link>
         </>
       }
+      facts={[['STATUS', '403'], ['TIME', clock()]]}
     />
   );
 }
 
 export function ServerErrorPage({ onRetry }) {
   usePageTitle('Something went wrong');
+  const [ref] = useState(() => 'E-' + Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, '0'));
   return (
     <ErrorPage
-      code="500"
-      title="Something went wrong"
-      message="An unexpected error occurred on our side. It has been noted - please try again."
+      mark="ERR"
+      title="This page stopped working"
+      message="Something failed while the page was loading. Nothing was charged. Reload the page; if it happens again, send me the code below."
       actions={
         <>
-          {onRetry ? (
-            <button type="button" className="vw-btn vw-btn-primary" onClick={onRetry}>Try again</button>
-          ) : (
-            <button type="button" className="vw-btn vw-btn-primary" onClick={() => window.location.reload()}>
-              Reload the page
-            </button>
-          )}
-          <Link to="/" className="vw-btn vw-btn-ghost">Back to home</Link>
+          <button
+            type="button"
+            className="vw-btn vw-btn-primary vw-err-primary"
+            onClick={() => (onRetry ? onRetry() : window.location.reload())}
+          >
+            Reload the page
+          </button>
+          <Link to="/" className="vw-err-quiet">Back to home</Link>
         </>
       }
+      facts={[['REF', ref], ['TIME', clock()]]}
     />
   );
+}
+
+/** Full-page offline state. Keeps the providers mounted; the routes come back on reconnect. */
+export function OfflinePage() {
+  usePageTitle('Offline');
+  const { pathname } = useLocation();
+  return (
+    <ErrorPage
+      mark="OFF"
+      title="You are offline"
+      message="The page cannot reach the network right now. Your booking is safe, and the page reloads itself when the connection comes back."
+      actions={
+        <>
+          <button type="button" className="vw-btn vw-btn-primary vw-err-primary" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+          <Link to="/" className="vw-err-quiet">Back to home</Link>
+        </>
+      }
+      facts={[['NET', 'offline'], ['PATH', pathname || '/'], ['TIME', clock()]]}
+    />
+  );
+}
+
+export function OfflineGate({ children }) {
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
+  useEffect(() => {
+    const goOffline = () => setOffline(true);
+    const goOnline = () => setOffline(false);
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    return () => {
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+    };
+  }, []);
+  if (offline) return <OfflinePage />;
+  return children;
 }
