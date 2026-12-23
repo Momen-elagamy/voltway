@@ -9,45 +9,41 @@ import {
 import { formatDateTime, formatMoney } from '../../lib/format';
 import SelectMenu from '../../components/SelectMenu';
 import { useToast } from '../../components/Toast';
+import { useUi } from '../../lib/ui/UiContext';
 import {
   IconPayment, IconRefresh, IconRevenue, IconWallet,
 } from '../../components/icons';
 
-const STATUS_OPTIONS = [
-  { value: '', label: 'All statuses' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'failed', label: 'Failed' },
-  { value: 'refunded', label: 'Refunded' },
-];
+const STATUS_VALUES = ['', 'pending', 'completed', 'failed', 'refunded'];
 
-const METHOD_LABELS = {
-  credit_card: 'Credit Card',
-  debit_card: 'Debit Card',
-  wallet: 'Wallet',
-  bank_transfer: 'Bank Transfer',
+const METHOD_KEYS = {
+  credit_card: 'pay.m.credit_card',
+  debit_card: 'pay.m.debit_card',
+  wallet: 'pay.m.wallet',
+  bank_transfer: 'pay.m.bank_transfer',
 };
 
-const TX_TYPE_LABELS = {
-  topup: 'Top-up',
-  payment: 'Charging payment',
-  refund: 'Refund',
+const TX_TYPE_KEYS = {
+  topup: 'pay.tx.topup',
+  payment: 'pay.tx.payment',
+  refund: 'pay.tx.refund',
 };
 
 export default function PaymentListPage() {
+  const { t, dir } = useUi();
   const [tab, setTab] = useState('transactions');
 
   return (
-    <div className="vw-page-container vw-customer-workspace">
+    <div className="vw-page-container vw-customer-workspace" dir={dir}>
       <PageHeader
-        title="Payments & Wallet"
-        subtitle="Track charging costs, manage your wallet balance, and download invoice details."
+        title={t('pay.title')}
+        subtitle={t('pay.subtitle')}
       />
 
       <Tabs
         tabs={[
-          { key: 'transactions', label: 'Transactions' },
-          { key: 'wallet', label: 'Wallet' },
+          { key: 'transactions', label: t('pay.transactions') },
+          { key: 'wallet', label: t('pay.wallet') },
         ]}
         active={tab}
         onChange={setTab}
@@ -61,6 +57,7 @@ export default function PaymentListPage() {
 /* ---------------- Transactions ---------------- */
 
 function TransactionsTab() {
+  const { t, lang } = useUi();
   const [status, setStatus] = useState('');
   const [detailId, setDetailId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
@@ -85,38 +82,38 @@ function TransactionsTab() {
   return (
     <>
       <section className="vw-dashboard-stats">
-        <StatCard label="Visible Spend" value={formatMoney(summary.total)} icon={<IconPayment size={18} />} subtitle="Current filtered list" />
-        <StatCard label="Completed" value={formatMoney(summary.completed)} icon={<IconRevenue size={18} />} subtitle="Successful payments" />
-        <StatCard label="Refunded" value={formatMoney(summary.refunded)} icon={<IconRefresh size={18} />} subtitle="Returned amounts" />
+        <StatCard label={t('pay.visibleSpend')} value={formatMoney(summary.total)} icon={<IconPayment size={18} />} subtitle={t('pay.visibleSpendSub')} />
+        <StatCard label={t('pay.completed')} value={formatMoney(summary.completed)} icon={<IconRevenue size={18} />} subtitle={t('pay.completedSub')} />
+        <StatCard label={t('pay.refunded')} value={formatMoney(summary.refunded)} icon={<IconRefresh size={18} />} subtitle={t('pay.refundedSub')} />
       </section>
 
       <div className="vw-filter-row">
         <SelectMenu
           value={status}
           onChange={setStatus}
-          options={STATUS_OPTIONS}
-          placeholder="All statuses"
+          options={STATUS_VALUES.map((v) => ({ value: v, label: v ? t(`status.${v}`) : t('pay.allStatuses') }))}
+          placeholder={t('pay.allStatuses')}
           searchable={false}
         />
       </div>
 
       {isError ? (
-        <ErrorState message="We couldn't load your payments." onRetry={() => refetch()} />
+        <ErrorState message={t('pay.loadFailed')} onRetry={() => refetch()} />
       ) : isLoading ? (
         <LoadingState />
       ) : payments.length === 0 ? (
-        <EmptyState title="No payments found." description="Completed charging sessions will appear here automatically." />
+        <EmptyState title={t('pay.empty')} description={t('pay.emptyHint')} />
       ) : (
         <div className="vw-table-wrap vw-customer-table">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>Payment</th>
-                <th>Method</th>
-                <th>Amount</th>
-                <th>Fee</th>
-                <th>Status</th>
-                <th>Date</th>
+                <th>{t('pay.payment')}</th>
+                <th>{t('pay.method')}</th>
+                <th>{t('pay.amount')}</th>
+                <th>{t('pay.fee')}</th>
+                <th>{t('pay.status')}</th>
+                <th>{t('pay.date')}</th>
                 <th><span className="vw-visually-hidden">Actions</span></th>
               </tr>
             </thead>
@@ -126,14 +123,14 @@ function TransactionsTab() {
                   <td>
                     <div className="vw-cell-title">#{payment.id}</div>
                     <div className="vw-cell-subtitle">
-                      {payment.transaction_id || `Session ${payment.charging_session || payment.booking || '-'}`}
+                      {payment.transaction_id || `${t('pay.session')} ${payment.charging_session || payment.booking || '-'}`}
                     </div>
                   </td>
-                  <td><Badge variant="muted">{METHOD_LABELS[payment.method] || payment.method}</Badge></td>
+                  <td><Badge variant="muted">{METHOD_KEYS[payment.method] ? t(METHOD_KEYS[payment.method]) : payment.method}</Badge></td>
                   <td className="vw-cell-strong">{formatMoney(payment.amount)}</td>
                   <td>{formatMoney(payment.platform_fee)}</td>
                   <td><StatusBadge status={payment.status} /></td>
-                  <td>{formatDateTime(payment.created_at)}</td>
+                  <td>{formatDateTime(payment.created_at, lang)}</td>
                   <td>
                     <div className="vw-btn-row-nowrap">
                       {payment.status !== 'pending' && (
@@ -141,14 +138,14 @@ function TransactionsTab() {
                           className="vw-btn vw-btn-ghost vw-btn-sm"
                           onClick={() => setInvoiceId(payment.id)}
                         >
-                          Invoice
+                          {t('pay.invoice')}
                         </button>
                       )}
                       <button
                         className="vw-btn vw-btn-ghost vw-btn-sm"
                         onClick={() => setDetailId(payment.id)}
                       >
-                        Details
+                        {t('pay.details')}
                       </button>
                     </div>
                   </td>
@@ -172,6 +169,7 @@ function TransactionsTab() {
 }
 
 function InvoiceModal({ paymentId, onClose }) {
+  const { t, lang } = useUi();
   const { data, isLoading, isError } = useQuery({
     queryKey: ['invoice', paymentId],
     queryFn: () => getInvoice(paymentId).then((r) => r.data),
@@ -182,37 +180,37 @@ function InvoiceModal({ paymentId, onClose }) {
     <Modal open={Boolean(paymentId)} onClose={onClose} labelledBy="invoice-title" size="lg">
       <div className="vw-modal-header">
         <h3 id="invoice-title" className="vw-modal-title">
-          Invoice {data?.invoice_number || `#${paymentId}`}
+          {t('pay.invoice')} {data?.invoice_number || `#${paymentId}`}
         </h3>
         {data && <StatusBadge status={data.status} />}
       </div>
 
-      {isError && <ErrorState message="Could not load the invoice." onRetry={onClose} />}
-      {isLoading && <LoadingState text="Loading invoice…" />}
+      {isError && <ErrorState message={t('pay.invoiceLoadFailed')} onRetry={onClose} />}
+      {isLoading && <LoadingState text={t('pay.loadingInvoice')} />}
 
       {data && (
         <div className="vw-invoice">
           <div className="vw-detail-grid">
             <div className="vw-detail-item">
-              <span className="vw-detail-label">Issued</span>
-              <span>{formatDateTime(data.issued_at)}</span>
+              <span className="vw-detail-label">{t('pay.issued')}</span>
+              <span>{formatDateTime(data.issued_at, lang)}</span>
             </div>
             <div className="vw-detail-item">
-              <span className="vw-detail-label">Method</span>
-              <span>{METHOD_LABELS[data.method] || data.method}</span>
+              <span className="vw-detail-label">{t('pay.method')}</span>
+              <span>{METHOD_KEYS[data.method] ? t(METHOD_KEYS[data.method]) : data.method}</span>
             </div>
             {data.station && (
               <div className="vw-detail-item">
-                <span className="vw-detail-label">Station</span>
+                <span className="vw-detail-label">{t('pay.station')}</span>
                 <span>{data.station.name}, {data.station.city}</span>
               </div>
             )}
             {data.session && (
               <div className="vw-detail-item">
-                <span className="vw-detail-label">Session</span>
+                <span className="vw-detail-label">{t('pay.session')}</span>
                 <span>
                   #{data.session.id} · {Number(data.session.energy_kwh).toFixed(2)} kWh ·{' '}
-                  {formatDateTime(data.session.start_time)}
+                  {formatDateTime(data.session.start_time, lang)}
                 </span>
               </div>
             )}
@@ -222,8 +220,8 @@ function InvoiceModal({ paymentId, onClose }) {
             <table className="vw-table">
               <thead>
                 <tr>
-                  <th scope="col">Description</th>
-                  <th scope="col" className="vw-col-right">Amount</th>
+                  <th scope="col">{t('pay.description')}</th>
+                  <th scope="col" className="vw-col-right">{t('pay.amount')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -234,7 +232,7 @@ function InvoiceModal({ paymentId, onClose }) {
                   </tr>
                 ))}
                 <tr>
-                  <td className="vw-cell-strong">Total</td>
+                  <td className="vw-cell-strong">{t('pay.total')}</td>
                   <td className="vw-cell-strong vw-col-right">{formatMoney(data.total)}</td>
                 </tr>
               </tbody>
@@ -244,32 +242,33 @@ function InvoiceModal({ paymentId, onClose }) {
       )}
 
       <div className="vw-modal-actions">
-        <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Close</button>
+        <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>{t('common.close')}</button>
       </div>
     </Modal>
   );
 }
 
 function PaymentDetailModal({ payment, onClose }) {
+  const { t, lang } = useUi();
   if (!payment) return null;
 
   const transactions = payment.transactions || [];
   const rows = [
-    ['Payment ID', `#${payment.id}`],
-    ['Amount', formatMoney(payment.amount)],
-    ['Platform Fee', formatMoney(payment.platform_fee)],
-    ['Method', METHOD_LABELS[payment.method] || payment.method],
-    ['Transaction ID', payment.transaction_id || '-'],
-    ['Related Booking', payment.booking ? `#${payment.booking}` : '-'],
-    ['Charging Session', payment.charging_session ? `#${payment.charging_session}` : '-'],
-    ['Created', formatDateTime(payment.created_at)],
-    ['Last Updated', formatDateTime(payment.updated_at)],
+    [t('pay.paymentId'), `#${payment.id}`],
+    [t('pay.amount'), formatMoney(payment.amount)],
+    [t('pay.platformFee'), formatMoney(payment.platform_fee)],
+    [t('pay.method'), METHOD_KEYS[payment.method] ? t(METHOD_KEYS[payment.method]) : payment.method],
+    [t('pay.transactionId'), payment.transaction_id || '-'],
+    [t('pay.relatedBooking'), payment.booking ? `#${payment.booking}` : '-'],
+    [t('pay.chargingSession'), payment.charging_session ? `#${payment.charging_session}` : '-'],
+    [t('pay.created'), formatDateTime(payment.created_at, lang)],
+    [t('pay.lastUpdated'), formatDateTime(payment.updated_at, lang)],
   ];
 
   return (
     <Modal open={Boolean(payment)} onClose={onClose} labelledBy="payment-detail-title" size="lg">
       <div className="vw-modal-header">
-        <h3 id="payment-detail-title" className="vw-modal-title">Payment #{payment.id}</h3>
+        <h3 id="payment-detail-title" className="vw-modal-title">{t('pay.paymentTitle')} #{payment.id}</h3>
         <StatusBadge status={payment.status} />
       </div>
         <div className="vw-detail-grid">
@@ -282,15 +281,15 @@ function PaymentDetailModal({ payment, onClose }) {
         </div>
         {transactions.length > 0 && (
           <div className="vw-form-group" style={{ marginTop: '1.15rem' }}>
-            <span className="vw-detail-label">Transaction History</span>
+            <span className="vw-detail-label">{t('pay.txHistory')}</span>
             <div className="vw-table-wrap" style={{ marginTop: '0.5rem' }}>
               <table className="vw-table">
                 <thead>
                   <tr>
-                    <th>Type</th>
-                    <th>Amount</th>
-                    <th>Description</th>
-                    <th>Date</th>
+                    <th>{t('pay.type')}</th>
+                    <th>{t('pay.amount')}</th>
+                    <th>{t('pay.description')}</th>
+                    <th>{t('pay.date')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -299,7 +298,7 @@ function PaymentDetailModal({ payment, onClose }) {
                       <td>{t.type}</td>
                       <td>{formatMoney(t.amount)}</td>
                       <td className="vw-cell-subtitle">{t.description || '-'}</td>
-                      <td>{formatDateTime(t.created_at)}</td>
+                      <td>{formatDateTime(t.created_at, lang)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -308,7 +307,7 @@ function PaymentDetailModal({ payment, onClose }) {
           </div>
         )}
         <div className="vw-modal-actions">
-          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Close</button>
+          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>{t('common.close')}</button>
         </div>
     </Modal>
   );
@@ -319,6 +318,7 @@ function PaymentDetailModal({ payment, onClose }) {
 const TOPUP_PRESETS = ['10', '25', '50', '100'];
 
 function WalletTab() {
+  const { t, lang } = useUi();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [topUpOpen, setTopUpOpen] = useState(false);
@@ -335,41 +335,41 @@ function WalletTab() {
     <>
       <section className="vw-dashboard-stats">
         <StatCard
-          label="Wallet Balance"
+          label={t('pay.walletBalance')}
           value={wallet ? formatMoney(wallet.balance) : '—'}
           icon={<IconWallet size={18} />}
-          subtitle="Available for charging"
+          subtitle={t('pay.walletSub')}
         />
-        <StatCard label="Ledger Entries" value={String(transactions.length)} icon={<IconPayment size={18} />} subtitle="Top-ups and payments" countUp />
+        <StatCard label={t('pay.ledger')} value={String(transactions.length)} icon={<IconPayment size={18} />} subtitle={t('pay.ledgerSub')} countUp />
       </section>
 
       {isError ? (
-        <ErrorState message="We couldn't load your wallet." onRetry={() => refetch()} />
+        <ErrorState message={t('pay.walletLoadFailed')} onRetry={() => refetch()} />
       ) : isLoading ? (
         <LoadingState />
       ) : (
         <>
           <div className="vw-wallet-actions">
             <button type="button" className="vw-btn vw-btn-primary" onClick={() => setTopUpOpen(true)}>
-              Top up wallet
+              {t('pay.topUp')}
             </button>
           </div>
 
           {transactions.length === 0 ? (
             <EmptyState
-              title="No wallet activity yet."
-              description="Top up your wallet to pay for charging in one tap."
+              title={t('pay.noWalletActivity')}
+              description={t('pay.noWalletHint')}
             />
           ) : (
             <div className="vw-table-wrap vw-customer-table">
               <table className="vw-table">
                 <thead>
                   <tr>
-                    <th>Type</th>
-                    <th>Amount</th>
-                    <th>Balance After</th>
-                    <th>Description</th>
-                    <th>Date</th>
+                    <th>{t('pay.type')}</th>
+                    <th>{t('pay.amount')}</th>
+                    <th>{t('pay.balanceAfter')}</th>
+                    <th>{t('pay.description')}</th>
+                    <th>{t('pay.date')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -377,13 +377,13 @@ function WalletTab() {
                     <tr key={tx.id}>
                       <td>
                         <Badge variant={tx.type === 'topup' ? 'success' : tx.type === 'refund' ? 'info' : 'default'}>
-                          {TX_TYPE_LABELS[tx.type] || tx.type}
+                          {TX_TYPE_KEYS[tx.type] ? t(TX_TYPE_KEYS[tx.type]) : tx.type}
                         </Badge>
                       </td>
                       <td className="vw-cell-strong">{formatMoney(tx.amount)}</td>
                       <td>{formatMoney(tx.balance_after)}</td>
                       <td className="vw-cell-subtitle">{tx.description || '-'}</td>
-                      <td>{formatDateTime(tx.created_at)}</td>
+                      <td>{formatDateTime(tx.created_at, lang)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -397,7 +397,7 @@ function WalletTab() {
         open={topUpOpen}
         onClose={() => setTopUpOpen(false)}
         onSuccess={(walletData) => {
-          toast.success(`Wallet topped up to ${formatMoney(walletData?.balance ?? 0)}.`);
+          toast.success(`${t('pay.toppedUp')} ${formatMoney(walletData?.balance ?? 0)}.`);
           queryClient.invalidateQueries({ queryKey: ['wallet'] });
           queryClient.invalidateQueries({ queryKey: ['payments'] });
           setTopUpOpen(false);
@@ -408,6 +408,7 @@ function WalletTab() {
 }
 
 function TopUpModal({ open, onClose, onSuccess }) {
+  const { t } = useUi();
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('credit_card');
   const [error, setError] = useState(null);
@@ -416,14 +417,14 @@ function TopUpModal({ open, onClose, onSuccess }) {
     mutationFn: () => topUpWallet(amount, method),
     onSuccess: ({ data }) => onSuccess(data.wallet),
     onError: (err) =>
-      setError(err.response?.data?.detail || 'Top-up failed. Check the amount and try again.'),
+      setError(err.response?.data?.detail || t('pay.topUpFailed')),
   });
 
   const submit = (e) => {
     e.preventDefault();
     setError(null);
     if (!(Number(amount) > 0)) {
-      setError('Enter an amount greater than zero.');
+      setError(t('pay.enterAmount'));
       return;
     }
     mutation.mutate();
@@ -431,11 +432,11 @@ function TopUpModal({ open, onClose, onSuccess }) {
 
   return (
     <Modal open={open} onClose={onClose} labelledBy="topup-title">
-      <h3 id="topup-title" className="vw-modal-title">Top up wallet</h3>
+      <h3 id="topup-title" className="vw-modal-title">{t('pay.topUp')}</h3>
       <form onSubmit={submit} noValidate className="vw-stack-sm">
         {error && <div className="vw-alert vw-alert-danger" role="alert">{error}</div>}
 
-        <div className="vw-chip-row" role="group" aria-label="Quick amounts">
+        <div className="vw-chip-row" role="group" aria-label={t('pay.quickAmounts')}>
           {TOPUP_PRESETS.map((preset) => (
             <button
               key={preset}
@@ -450,7 +451,7 @@ function TopUpModal({ open, onClose, onSuccess }) {
         </div>
 
         <div className="vw-form-group">
-          <label htmlFor="topup-amount" className="vw-label">Amount (USD)</label>
+          <label htmlFor="topup-amount" className="vw-label">{t('pay.amountUsd')}</label>
           <input
             id="topup-amount"
             className="vw-input"
@@ -462,26 +463,26 @@ function TopUpModal({ open, onClose, onSuccess }) {
         </div>
 
         <div className="vw-form-group">
-          <label htmlFor="topup-method" className="vw-label">Pay with</label>
+          <label htmlFor="topup-method" className="vw-label">{t('pay.payWith')}</label>
           <select
             id="topup-method"
             className="vw-input"
             value={method}
             onChange={(e) => setMethod(e.target.value)}
           >
-            <option value="credit_card">Credit Card</option>
-            <option value="debit_card">Debit Card</option>
+            <option value="credit_card">{t('pay.m.credit_card')}</option>
+            <option value="debit_card">{t('pay.m.debit_card')}</option>
           </select>
         </div>
 
         <p className="vw-form-hint">
-          Demo environment: card charges are simulated and complete instantly.
+          {t('pay.demoHint')}
         </p>
 
         <div className="vw-modal-actions">
-          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
           <button type="submit" className="vw-btn vw-btn-primary" disabled={mutation.isPending}>
-            {mutation.isPending ? 'Processing…' : 'Add funds'}
+            {mutation.isPending ? t('pay.processing') : t('pay.addFunds')}
           </button>
         </div>
       </form>
