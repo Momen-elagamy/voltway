@@ -6,7 +6,7 @@ import { IconStaff, IconPlus, IconTrash } from '../../components/icons';
 
 const ROLE_OPTIONS = ['Operator', 'Technician', 'Manager'];
 
-const AVATAR_COLORS = ['#0f7b4b', '#2563eb', '#b45309', '#7c3aed', '#be185d', '#0e7490'];
+const AVATAR_COLORS = ['var(--vw-primary)', '#2563eb', 'var(--vw-warning)', '#7c3aed', '#be185d', '#0e7490'];
 
 function avatarColor(email) {
   let hash = 0;

@@ -8,10 +8,10 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'active', label: 'Active', color: '#10b981' },
-  { value: 'pending_review', label: 'Pending Review', color: '#f59e0b' },
-  { value: 'maintenance', label: 'Maintenance', color: '#f97316' },
-  { value: 'inactive', label: 'Inactive', color: '#9aa0a8' },
+  { value: 'active', label: 'Active', color: 'var(--vw-success)' },
+  { value: 'pending_review', label: 'Pending Review', color: 'var(--vw-warning)' },
+  { value: 'maintenance', label: 'Maintenance', color: 'var(--vw-warning)' },
+  { value: 'inactive', label: 'Inactive', color: 'var(--vw-muted)' },
 ];
 
 export default function AdminStationsPage() {

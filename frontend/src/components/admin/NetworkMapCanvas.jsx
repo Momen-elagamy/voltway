@@ -11,10 +11,10 @@ const EGYPT_CENTER = [26.8, 30.5];
 const EGYPT_ZOOM = 6;
 
 function healthColor(health, stationStatus) {
-  if (stationStatus === 'maintenance') return '#f97316';
+  if (stationStatus === 'maintenance') return 'var(--vw-warning)';
   if (health >= 70) return '#16a34a';
-  if (health >= 30) return '#f59e0b';
-  return '#dc2626';
+  if (health >= 30) return 'var(--vw-warning)';
+  return 'var(--vw-danger)';
 }
 
 function FitBounds({ stations }) {
@@ -90,7 +90,7 @@ export default function NetworkMapCanvas({ stations }) {
       <div className="vw-map-legend" aria-hidden="true">
         <span><i style={{ background: 'rgba(22,163,74,.55)', border: '1.5px solid #16a34a' }} /> Healthy (70-100%)</span>
         <span><i style={{ background: 'rgba(245,158,11,.55)', border: '1.5px solid #d97706' }} /> Degraded (30-69%)</span>
-        <span><i style={{ background: 'rgba(220,38,38,.5)', border: '1.5px solid #dc2626' }} /> Critical (&lt;30%)</span>
+        <span><i style={{ background: 'rgba(220,38,38,.5)', border: '1.5px solid var(--vw-danger)' }} /> Critical (&lt;30%)</span>
         <span><i style={{ background: 'rgba(249,115,22,.5)', border: '1.5px solid #ea580c' }} /> Station in maintenance</span>
       </div>
     </div>

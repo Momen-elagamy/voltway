@@ -70,7 +70,7 @@ export default function OwnerPayoutsPage() {
           <div className="vw-stat-card-header">
             <span className="vw-stat-label">Pending</span>
           </div>
-          <div className="vw-stat-value" style={{ color: '#b45309' }}>
+          <div className="vw-stat-value" style={{ color: 'var(--vw-warning)' }}>
             ${Number(balance?.pending || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
           </div>
         </div>
@@ -106,15 +106,15 @@ export default function OwnerPayoutsPage() {
             </button>
           </div>
           {overBalance && (
-            <small style={{ color: '#dc2626', fontSize: '0.72rem', marginTop: 4, display: 'block' }}>
+            <small style={{ color: 'var(--vw-danger)', fontSize: '0.72rem', marginTop: 4, display: 'block' }}>
               Amount exceeds your available balance
             </small>
           )}
           {requestMutation.isSuccess && !requestMutation.isPending && amount === '' && (
-            <small style={{ color: '#0f7b4b', fontSize: '0.72rem', display: 'block', marginTop: 4 }}>Requested ✓</small>
+            <small style={{ color: 'var(--vw-primary)', fontSize: '0.72rem', display: 'block', marginTop: 4 }}>Requested ✓</small>
           )}
           {requestMutation.isError && (
-            <small style={{ color: '#dc2626', fontSize: '0.72rem', marginTop: 4, display: 'block' }}>
+            <small style={{ color: 'var(--vw-danger)', fontSize: '0.72rem', marginTop: 4, display: 'block' }}>
               {requestMutation.error?.response?.data?.detail || 'Request failed'}
             </small>
           )}

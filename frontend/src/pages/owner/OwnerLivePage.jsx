@@ -6,10 +6,10 @@ import { IconLive } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 
 const STATUS_META = {
-  available: { label: 'Available', color: '#10b981', cls: 'cs-available' },
-  occupied: { label: 'Charging', color: '#f59e0b', cls: 'cs-occupied' },
-  offline: { label: 'Offline', color: '#9aa0a8', cls: 'cs-offline' },
-  maintenance: { label: 'Maintenance', color: '#f97316', cls: 'cs-maintenance' },
+  available: { label: 'Available', color: 'var(--vw-success)', cls: 'cs-available' },
+  occupied: { label: 'Charging', color: 'var(--vw-warning)', cls: 'cs-occupied' },
+  offline: { label: 'Offline', color: 'var(--vw-muted)', cls: 'cs-offline' },
+  maintenance: { label: 'Maintenance', color: 'var(--vw-warning)', cls: 'cs-maintenance' },
 };
 
 export default function OwnerLivePage() {

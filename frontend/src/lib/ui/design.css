@@ -13,6 +13,15 @@
   --vw-primary: #0f7b4b;
   --vw-primary-strong: #0c6a40;
   --vw-primary-light: #e6f3ec;
+  --vw-success: #14603f;
+  --vw-success-surface: #e8f5ee;
+  --vw-danger: #a5281b;
+  --vw-danger-surface: #fde8e8;
+  --vw-warning: #7a5200;
+  --vw-warning-surface: #fff8e1;
+  --vw-info: #144a8f;
+  --vw-info-surface: #e8f0fe;
+  --vw-neutral-surface: #f0f1ef;
   --vw-shadow-sm: 0 1px 2px rgba(15, 26, 20, 0.04), 0 8px 22px rgba(15, 26, 20, 0.05);
   --vw-shadow-md: 0 16px 40px rgba(15, 26, 20, 0.10);
   --vw-radius-sm: 10px;
@@ -32,6 +41,13 @@
   --vw-primary-light: #14301f;
   --vw-danger: #f08a5d;
   --vw-warning: #e0a94a;
+  --vw-success: #37c98c;
+  --vw-success-surface: #14301f;
+  --vw-danger-surface: #3a1f1a;
+  --vw-warning-surface: #3a2f16;
+  --vw-info: #93c5fd;
+  --vw-info-surface: #16243a;
+  --vw-neutral-surface: #1c211e;
   --vw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(0, 0, 0, 0.35);
   --vw-shadow-md: 0 18px 44px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
@@ -387,3 +403,11 @@ section[id] { scroll-margin-top: 76px; }
   color: rgba(255, 255, 255, 0.9) !important;
 }
 .vw-dashboard-hero h1 { color: #fff !important; }
+[data-theme='dark'] .vw-btn-primary,
+[data-theme='dark'] .btn-primary { color: #08251a !important; }
+[data-theme='dark'] .vw-segmented { background: var(--vw-surface-muted) !important; border-color: var(--vw-border) !important; }
+[data-theme='dark'] .vw-segmented button { color: var(--vw-muted) !important; }
+[data-theme='dark'] .vw-segmented button.active {
+  background: var(--vw-surface) !important;
+  color: var(--vw-text) !important;
+}

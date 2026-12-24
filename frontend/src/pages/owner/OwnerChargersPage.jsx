@@ -9,10 +9,10 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'available', label: 'Available', color: '#10b981' },
-  { value: 'occupied', label: 'Occupied', color: '#f59e0b' },
-  { value: 'offline', label: 'Offline', color: '#9aa0a8' },
-  { value: 'maintenance', label: 'Maintenance', color: '#f97316' },
+  { value: 'available', label: 'Available', color: 'var(--vw-success)' },
+  { value: 'occupied', label: 'Occupied', color: 'var(--vw-warning)' },
+  { value: 'offline', label: 'Offline', color: 'var(--vw-muted)' },
+  { value: 'maintenance', label: 'Maintenance', color: 'var(--vw-warning)' },
 ];
 
 export default function OwnerChargersPage() {

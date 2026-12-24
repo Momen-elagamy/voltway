@@ -6,9 +6,9 @@ import { EmptyState, ErrorState, LoadingState, Modal } from '../../components/ui
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'pending', label: 'Pending', color: '#f59e0b' },
-  { value: 'approved', label: 'Approved', color: '#10b981' },
-  { value: 'rejected', label: 'Rejected', color: '#ef4444' },
+  { value: 'pending', label: 'Pending', color: 'var(--vw-warning)' },
+  { value: 'approved', label: 'Approved', color: 'var(--vw-success)' },
+  { value: 'rejected', label: 'Rejected', color: 'var(--vw-danger)' },
 ];
 
 function formatDate(iso) {

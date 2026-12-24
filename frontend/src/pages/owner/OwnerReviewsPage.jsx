@@ -8,14 +8,14 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 
 const RATING_FILTERS = [
   { value: '', label: 'All ratings' },
-  { value: '5', label: '5 stars', color: '#10b981' },
+  { value: '5', label: '5 stars', color: 'var(--vw-success)' },
   { value: '4', label: '4 stars', color: '#84cc16' },
-  { value: '3', label: '3 stars', color: '#f59e0b' },
-  { value: '2', label: '2 stars', color: '#f97316' },
-  { value: '1', label: '1 star', color: '#ef4444' },
+  { value: '3', label: '3 stars', color: 'var(--vw-warning)' },
+  { value: '2', label: '2 stars', color: 'var(--vw-warning)' },
+  { value: '1', label: '1 star', color: 'var(--vw-danger)' },
 ];
 
-const AVATAR_COLORS = ['#0f7b4b', '#2563eb', '#b45309', '#7c3aed', '#be185d', '#0e7490'];
+const AVATAR_COLORS = ['var(--vw-primary)', '#2563eb', 'var(--vw-warning)', '#7c3aed', '#be185d', '#0e7490'];
 
 function avatarColor(email) {
   let hash = 0;
@@ -89,7 +89,7 @@ export default function OwnerReviewsPage() {
               {[5, 4, 3, 2, 1].map((star) => {
                 const count = stats.distribution?.[String(star)] || 0;
                 const total = stats.total_reviews || 1;
-                const hue = star >= 4 ? '#10b981' : star === 3 ? '#f59e0b' : '#ef4444';
+                const hue = star >= 4 ? 'var(--vw-success)' : star === 3 ? 'var(--vw-warning)' : 'var(--vw-danger)';
                 return (
                   <div key={star} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                     <span style={{ width: 34 }}>{star} ★</span>

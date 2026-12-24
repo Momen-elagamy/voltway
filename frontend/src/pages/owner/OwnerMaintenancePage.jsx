@@ -7,18 +7,18 @@ import { IconMaintenance, IconCheck, IconPlus } from '../../components/icons';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'open', label: 'Open', color: '#ef4444' },
-  { value: 'assigned', label: 'Assigned', color: '#3b82f6' },
-  { value: 'in_progress', label: 'In Progress', color: '#10b981' },
-  { value: 'resolved', label: 'Resolved', color: '#64748b' },
+  { value: 'open', label: 'Open', color: 'var(--vw-danger)' },
+  { value: 'assigned', label: 'Assigned', color: 'var(--vw-info)' },
+  { value: 'in_progress', label: 'In Progress', color: 'var(--vw-success)' },
+  { value: 'resolved', label: 'Resolved', color: 'var(--vw-muted)' },
 ];
 
 const PRIORITY_FILTERS = [
   { value: '', label: 'All priorities' },
-  { value: 'low', label: 'Low', color: '#94a3b8' },
-  { value: 'medium', label: 'Medium', color: '#3b82f6' },
-  { value: 'high', label: 'High', color: '#f97316' },
-  { value: 'critical', label: 'Critical', color: '#ef4444' },
+  { value: 'low', label: 'Low', color: 'var(--vw-muted)' },
+  { value: 'medium', label: 'Medium', color: 'var(--vw-info)' },
+  { value: 'high', label: 'High', color: 'var(--vw-warning)' },
+  { value: 'critical', label: 'Critical', color: 'var(--vw-danger)' },
 ];
 
 const ISSUE_TYPES = ['Hardware', 'Software', 'Connectivity', 'Electrical', 'Other'];

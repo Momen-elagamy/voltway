@@ -15,10 +15,10 @@ const TYPE_FILTERS = [
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'available', label: 'Available', color: '#10b981' },
-  { value: 'occupied', label: 'Occupied', color: '#f59e0b' },
-  { value: 'maintenance', label: 'Maintenance', color: '#f97316' },
-  { value: 'offline', label: 'Offline', color: '#9aa0a8' },
+  { value: 'available', label: 'Available', color: 'var(--vw-success)' },
+  { value: 'occupied', label: 'Occupied', color: 'var(--vw-warning)' },
+  { value: 'maintenance', label: 'Maintenance', color: 'var(--vw-warning)' },
+  { value: 'offline', label: 'Offline', color: 'var(--vw-muted)' },
 ];
 
 const TYPE_LABELS = {

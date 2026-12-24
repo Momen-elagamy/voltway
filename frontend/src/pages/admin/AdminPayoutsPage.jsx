@@ -8,11 +8,11 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'requested', label: 'Requested', color: '#f59e0b' },
-  { value: 'processing', label: 'Processing', color: '#3b82f6' },
-  { value: 'completed', label: 'Completed', color: '#10b981' },
-  { value: 'failed', label: 'Failed', color: '#ef4444' },
-  { value: 'cancelled', label: 'Cancelled', color: '#94a3b8' },
+  { value: 'requested', label: 'Requested', color: 'var(--vw-warning)' },
+  { value: 'processing', label: 'Processing', color: 'var(--vw-info)' },
+  { value: 'completed', label: 'Completed', color: 'var(--vw-success)' },
+  { value: 'failed', label: 'Failed', color: 'var(--vw-danger)' },
+  { value: 'cancelled', label: 'Cancelled', color: 'var(--vw-muted)' },
 ];
 
 export default function AdminPayoutsPage() {

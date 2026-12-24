@@ -6,11 +6,11 @@ import SelectMenu from '../../components/SelectMenu';
 
 const RATING_FILTERS = [
   { value: '', label: 'All ratings' },
-  { value: '5', label: '5 stars', color: '#10b981' },
+  { value: '5', label: '5 stars', color: 'var(--vw-success)' },
   { value: '4', label: '4 stars', color: '#84cc16' },
-  { value: '3', label: '3 stars', color: '#f59e0b' },
-  { value: '2', label: '2 stars', color: '#f97316' },
-  { value: '1', label: '1 star', color: '#ef4444' },
+  { value: '3', label: '3 stars', color: 'var(--vw-warning)' },
+  { value: '2', label: '2 stars', color: 'var(--vw-warning)' },
+  { value: '1', label: '1 star', color: 'var(--vw-danger)' },
 ];
 
 function StarRating({ rating }) {

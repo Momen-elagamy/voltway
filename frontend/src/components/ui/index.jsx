@@ -109,8 +109,8 @@ export function StatusDot({ status, size = 8 }) {
     critical: 'var(--vw-danger)',
     maintenance: 'var(--vw-danger)',
     open: 'var(--vw-warning)',
-    assigned: '#5b8def',
-    in_progress: '#5b8def',
+    assigned: 'var(--vw-info)',
+    in_progress: 'var(--vw-info)',
     resolved: 'var(--vw-primary)',
     occupied: 'var(--vw-warning)',
   };
@@ -131,12 +131,12 @@ export function StatusDot({ status, size = 8 }) {
 
 export function Badge({ children, variant = 'default', className = '' }) {
   const variants = {
-    default: { background: '#f0f1ef', color: 'var(--vw-text)' },
+    default: { background: 'var(--vw-neutral-surface)', color: 'var(--vw-text)' },
     primary: { background: 'var(--vw-primary-light)', color: 'var(--vw-primary)' },
-    success: { background: '#e8f5ee', color: '#176B4D' },
-    warning: { background: '#fff8e1', color: '#b8860b' },
-    danger: { background: '#fde8e8', color: '#c0392b' },
-    info: { background: '#e8f0fe', color: '#1a5fb4' },
+    success: { background: 'var(--vw-success-surface)', color: 'var(--vw-success)' },
+    warning: { background: 'var(--vw-warning-surface)', color: 'var(--vw-warning)' },
+    danger: { background: 'var(--vw-danger-surface)', color: 'var(--vw-danger)' },
+    info: { background: 'var(--vw-info-surface)', color: 'var(--vw-info)' },
     muted: { background: 'var(--vw-bg)', color: 'var(--vw-text-muted)' },
   };
   const style = variants[variant] || variants.default;

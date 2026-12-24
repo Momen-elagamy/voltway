@@ -7,11 +7,11 @@ import { EmptyState, ErrorState, LoadingState, Modal, StatusBadge } from '../../
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'pending', label: 'Pending', color: '#f59e0b' },
-  { value: 'in_progress', label: 'In Progress', color: '#10b981' },
-  { value: 'completed', label: 'Completed', color: '#64748b' },
-  { value: 'failed', label: 'Failed', color: '#ef4444' },
-  { value: 'cancelled', label: 'Cancelled', color: '#94a3b8' },
+  { value: 'pending', label: 'Pending', color: 'var(--vw-warning)' },
+  { value: 'in_progress', label: 'In Progress', color: 'var(--vw-success)' },
+  { value: 'completed', label: 'Completed', color: 'var(--vw-muted)' },
+  { value: 'failed', label: 'Failed', color: 'var(--vw-danger)' },
+  { value: 'cancelled', label: 'Cancelled', color: 'var(--vw-muted)' },
 ];
 
 const formatDate = (value) => (

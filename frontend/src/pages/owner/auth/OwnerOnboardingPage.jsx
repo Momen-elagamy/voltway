@@ -101,7 +101,7 @@ export default function OwnerOnboardingPage() {
           <div
             style={{
               background: '#fde8e8',
-              color: '#c0392b',
+              color: 'var(--vw-danger)',
               padding: '0.6rem 0.75rem',
               borderRadius: 6,
               fontSize: '0.85rem',
@@ -123,7 +123,7 @@ export default function OwnerOnboardingPage() {
               {...register('business_name')}
             />
             {errors.business_name && (
-              <div style={{ color: '#c0392b', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+              <div style={{ color: 'var(--vw-danger)', fontSize: '0.8rem', marginTop: '0.25rem' }}>
                 {errors.business_name.message}
               </div>
             )}
@@ -141,7 +141,7 @@ export default function OwnerOnboardingPage() {
               ))}
             </select>
             {errors.business_type && (
-              <div style={{ color: '#c0392b', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+              <div style={{ color: 'var(--vw-danger)', fontSize: '0.8rem', marginTop: '0.25rem' }}>
                 {errors.business_type.message}
               </div>
             )}
@@ -157,7 +157,7 @@ export default function OwnerOnboardingPage() {
               {...register('business_phone')}
             />
             {errors.business_phone && (
-              <div style={{ color: '#c0392b', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+              <div style={{ color: 'var(--vw-danger)', fontSize: '0.8rem', marginTop: '0.25rem' }}>
                 {errors.business_phone.message}
               </div>
             )}
@@ -172,7 +172,7 @@ export default function OwnerOnboardingPage() {
               {...register('business_address')}
             />
             {errors.business_address && (
-              <div style={{ color: '#c0392b', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+              <div style={{ color: 'var(--vw-danger)', fontSize: '0.8rem', marginTop: '0.25rem' }}>
                 {errors.business_address.message}
               </div>
             )}
@@ -187,7 +187,7 @@ export default function OwnerOnboardingPage() {
               {...register('business_city')}
             />
             {errors.business_city && (
-              <div style={{ color: '#c0392b', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+              <div style={{ color: 'var(--vw-danger)', fontSize: '0.8rem', marginTop: '0.25rem' }}>
                 {errors.business_city.message}
               </div>
             )}

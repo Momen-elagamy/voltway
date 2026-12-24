@@ -20,11 +20,11 @@ const TYPE_OPTIONS = [
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'open', label: 'Open', color: '#ef4444' },
-  { value: 'under_review', label: 'Under Review', color: '#3b82f6' },
-  { value: 'resolved', label: 'Resolved', color: '#10b981' },
-  { value: 'rejected', label: 'Rejected', color: '#64748b' },
-  { value: 'closed', label: 'Closed', color: '#94a3b8' },
+  { value: 'open', label: 'Open', color: 'var(--vw-danger)' },
+  { value: 'under_review', label: 'Under Review', color: 'var(--vw-info)' },
+  { value: 'resolved', label: 'Resolved', color: 'var(--vw-success)' },
+  { value: 'rejected', label: 'Rejected', color: 'var(--vw-muted)' },
+  { value: 'closed', label: 'Closed', color: 'var(--vw-muted)' },
 ];
 
 const TYPE_LABELS = Object.fromEntries(TYPE_OPTIONS);

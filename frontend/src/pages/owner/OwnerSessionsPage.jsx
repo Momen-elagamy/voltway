@@ -8,9 +8,9 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'in_progress', label: 'In Progress', color: '#10b981' },
-  { value: 'completed', label: 'Completed', color: '#64748b' },
-  { value: 'failed', label: 'Failed', color: '#ef4444' },
+  { value: 'in_progress', label: 'In Progress', color: 'var(--vw-success)' },
+  { value: 'completed', label: 'Completed', color: 'var(--vw-muted)' },
+  { value: 'failed', label: 'Failed', color: 'var(--vw-danger)' },
 ];
 
 const formatMoney = (value) => `$${Number(value || 0).toFixed(2)}`;
@@ -66,12 +66,12 @@ export default function OwnerSessionsPage() {
               <span>Sessions</span>
             </div>
             <div className="vw-live-summary-item">
-              <i style={{ background: '#10b981' }} />
+              <i style={{ background: 'var(--vw-success)' }} />
               <strong>${sessions.reduce((sum, s) => sum + Number(s.total_cost || 0), 0).toFixed(2)}</strong>
               <span>Revenue</span>
             </div>
             <div className="vw-live-summary-item">
-              <i style={{ background: '#f59e0b' }} />
+              <i style={{ background: 'var(--vw-warning)' }} />
               <strong>{sessions.reduce((sum, s) => sum + Number(s.energy_delivered_kwh || 0), 0).toFixed(1)} kWh</strong>
               <span>Energy</span>
             </div>

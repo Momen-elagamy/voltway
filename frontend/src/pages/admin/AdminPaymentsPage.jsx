@@ -7,9 +7,9 @@ import { EmptyState, ErrorState, LoadingState, Modal } from '../../components/ui
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'pending', label: 'Pending', color: '#f59e0b' },
-  { value: 'completed', label: 'Completed', color: '#10b981' },
-  { value: 'failed', label: 'Failed', color: '#ef4444' },
+  { value: 'pending', label: 'Pending', color: 'var(--vw-warning)' },
+  { value: 'completed', label: 'Completed', color: 'var(--vw-success)' },
+  { value: 'failed', label: 'Failed', color: 'var(--vw-danger)' },
   { value: 'refunded', label: 'Refunded', color: '#6366f1' },
 ];
 

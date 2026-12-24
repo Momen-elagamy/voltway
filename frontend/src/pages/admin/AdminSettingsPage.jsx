@@ -516,7 +516,7 @@ function TemplateEditorModal({ template, open, onClose, coveredKeys, onSaved }) 
               <h4 className="vw-panel-title" style={{ marginBottom: 'var(--vw-space-2)' }}>Preview</h4>
               <div style={{ padding: 'var(--vw-space-3)', background: '#fff', borderRadius: 'var(--vw-radius)', border: '1px solid var(--vw-line, #e2e8f0)' }}>
                 <div style={{ fontWeight: 600, marginBottom: 'var(--vw-space-1)' }}>{previewTitle || 'Notification title'}</div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--vw-text-secondary, #64748b)' }}>{previewMessage || 'Notification message will appear here.'}</div>
+                <div style={{ fontSize: '0.9rem', color: 'var(--vw-text-secondary, var(--vw-muted))' }}>{previewMessage || 'Notification message will appear here.'}</div>
               </div>
             </div>
           </div>

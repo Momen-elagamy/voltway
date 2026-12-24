@@ -6,12 +6,12 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'pending', label: 'Pending', color: '#f59e0b' },
-  { value: 'confirmed', label: 'Confirmed', color: '#3b82f6' },
-  { value: 'active', label: 'Active', color: '#10b981' },
-  { value: 'completed', label: 'Completed', color: '#64748b' },
-  { value: 'cancelled', label: 'Cancelled', color: '#ef4444' },
-  { value: 'no_show', label: 'No Show', color: '#ef4444' },
+  { value: 'pending', label: 'Pending', color: 'var(--vw-warning)' },
+  { value: 'confirmed', label: 'Confirmed', color: 'var(--vw-info)' },
+  { value: 'active', label: 'Active', color: 'var(--vw-success)' },
+  { value: 'completed', label: 'Completed', color: 'var(--vw-muted)' },
+  { value: 'cancelled', label: 'Cancelled', color: 'var(--vw-danger)' },
+  { value: 'no_show', label: 'No Show', color: 'var(--vw-danger)' },
 ];
 
 const TYPE_LABELS = {

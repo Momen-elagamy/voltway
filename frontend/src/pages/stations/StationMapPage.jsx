@@ -10,7 +10,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
 const CAIRO_CENTER = [30.05, 31.23];
-const STATUS_COLORS = { active: '#10b981', maintenance: '#f59e0b', pending_review: '#f59e0b', inactive: '#9aa0a8' };
+const STATUS_COLORS = { active: 'var(--vw-success)', maintenance: 'var(--vw-warning)', pending_review: 'var(--vw-warning)', inactive: 'var(--vw-muted)' };
 const MIN_REROUTE_METERS = 40;
 const ARRIVAL_RADIUS_METERS = 90;
 
@@ -324,7 +324,7 @@ export default function StationMapPage() {
                   <Marker
                     key={`${s.id}-${s.id === selectedId ? 'sel' : 'std'}`}
                     position={[s.lat, s.lng]}
-                    icon={evPinIcon(STATUS_COLORS[s.status] || '#10b981', s.id === selectedId)}
+                    icon={evPinIcon(STATUS_COLORS[s.status] || 'var(--vw-success)', s.id === selectedId)}
                     eventHandlers={{ click: () => selectStation(s) }}
                   />
                 ))}
@@ -428,7 +428,7 @@ export default function StationMapPage() {
                 className={`vw-near-card${s.id === selectedId ? ' is-active' : ''}`}
                 onClick={() => selectStation(s)}
               >
-                <span className="vw-near-status" style={{ background: STATUS_COLORS[s.status] || '#10b981' }} />
+                <span className="vw-near-status" style={{ background: STATUS_COLORS[s.status] || 'var(--vw-success)' }} />
                 <span className="vw-near-body">
                   <span className="vw-near-name">{s.name}</span>
                   <span className="vw-near-sub">

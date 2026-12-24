@@ -5,13 +5,13 @@ import SelectMenu from '../../components/SelectMenu';
 import { IconStaff, IconShield, IconStation, IconCharger } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState, StatCard } from '../../components/ui';
 
-const AVATAR_COLORS = ['#0f7b4b', '#2563eb', '#b45309', '#7c3aed', '#be185d', '#0e7490'];
+const AVATAR_COLORS = ['var(--vw-primary)', '#2563eb', 'var(--vw-warning)', '#7c3aed', '#be185d', '#0e7490'];
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
-  { value: 'approved', label: 'Approved', color: '#10b981' },
-  { value: 'pending', label: 'Pending', color: '#f59e0b' },
-  { value: 'rejected', label: 'Rejected', color: '#ef4444' },
+  { value: 'approved', label: 'Approved', color: 'var(--vw-success)' },
+  { value: 'pending', label: 'Pending', color: 'var(--vw-warning)' },
+  { value: 'rejected', label: 'Rejected', color: 'var(--vw-danger)' },
 ];
 
 const SORT_OPTIONS = [

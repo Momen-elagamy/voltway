@@ -8,8 +8,8 @@ import { useDebouncedValue } from '../../hooks/useDebounce';
 
 const ROLE_FILTER_OPTIONS = [
   { value: '', label: 'All roles' },
-  { value: 'customer', label: 'Customers', color: '#3b82f6' },
-  { value: 'station_owner', label: 'Owners', color: '#f59e0b' },
+  { value: 'customer', label: 'Customers', color: 'var(--vw-info)' },
+  { value: 'station_owner', label: 'Owners', color: 'var(--vw-warning)' },
   { value: 'admin', label: 'Admins', color: '#8b5cf6' },
 ];
 
@@ -19,7 +19,7 @@ const ROLE_LABELS = {
   admin: 'Admin',
 };
 
-const AVATAR_COLORS = ['#0f7b4b', '#2563eb', '#b45309', '#7c3aed', '#be185d', '#0e7490'];
+const AVATAR_COLORS = ['var(--vw-primary)', '#2563eb', 'var(--vw-warning)', '#7c3aed', '#be185d', '#0e7490'];
 
 function avatarColor(email) {
   let hash = 0;
