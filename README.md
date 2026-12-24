@@ -67,7 +67,7 @@ voltway/
 
 ## Local Development
 
-Prerequisites: Python 3.12+, Node 20+, PostgreSQL 14+, Redis (optional locally — Celery falls back to synchronous delivery).
+Prerequisites: Python 3.12+, Node 22+, PostgreSQL 14+, Redis (optional locally — Celery falls back to synchronous delivery).
 
 ```bash
 # 1. Environment
@@ -153,7 +153,7 @@ CI runs migration checks, the backend suite (Postgres service), lint, unit tests
 
 ## CI status
 
-Backend job: green (migration check and pytest against Postgres 16). Frontend job: red since August 2026. It stops at `npm run lint` (89 errors, mostly unused `lang` / `tf` / `t` bindings left by the Arabic work); `npm test` also fails 8 of 23 assertions in `src/pages/auth/__tests__/LoginPage.test.jsx`, where a query matches more than one element.
+Both jobs are green. The backend runs the migration check and pytest against Postgres 16; the frontend runs `npm run lint`, the unit suite and the production build on Node 22, with 0 lint errors and 23 of 23 tests passing. Eight `react-hooks` warnings stay in the lint output; they do not fail the job.
 
 ## Production Deployment (Render)
 
