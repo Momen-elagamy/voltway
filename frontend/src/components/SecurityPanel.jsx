@@ -89,7 +89,7 @@ function ChangePasswordForm({ onRotated }) {
         registration={register('new_password_confirm')}
         error={errors.new_password_confirm?.message}
       />
-      <button type="submit" className="vw-btn vw-btn-primary" disabled={busy}>
+      <button type="submit" className="vw-btn vw-btn-secondary" disabled={busy}>
         {busy ? t('sec.updating') : t('sec.changePassword')}
       </button>
       <p className="vw-form-hint">
@@ -169,7 +169,7 @@ function TwoFactorSection({ enabled, onChanged }) {
           <p className="vw-form-hint">
             {t('sec.totpHint')}
           </p>
-          <button type="button" className="vw-btn vw-btn-primary" onClick={startSetup} disabled={busy}>
+          <button type="button" className="vw-btn vw-btn-secondary" onClick={startSetup} disabled={busy}>
             {busy ? t('sec.preparing') : t('sec.enable2fa')}
           </button>
         </>
@@ -198,7 +198,7 @@ function TwoFactorSection({ enabled, onChanged }) {
             autoComplete="one-time-code"
           />
           <div className="vw-btn-row">
-            <button type="button" className="vw-btn vw-btn-primary" onClick={confirmActivate} disabled={busy}>
+            <button type="button" className="vw-btn vw-btn-secondary" onClick={confirmActivate} disabled={busy}>
               {busy ? t('sec.verifying') : t('sec.activate')}
             </button>
             <button type="button" className="vw-btn vw-btn-ghost" onClick={() => { setSetup(null); setError(null); }}>
@@ -279,7 +279,7 @@ export default function SecurityPanel() {
         {!user?.email_verified && (
           <div className="vw-alert vw-alert-warning" role="status">
             <p>{t('sec.emailUnverified')}</p>
-            <button type="button" className="vw-btn vw-btn-sm vw-btn-primary" onClick={resend} disabled={resendBusy}>
+            <button type="button" className="vw-btn vw-btn-sm vw-btn-secondary" onClick={resend} disabled={resendBusy}>
               {resendBusy ? t('sec.sending') : t('sec.sendVerification')}
             </button>
             {resendLink && (

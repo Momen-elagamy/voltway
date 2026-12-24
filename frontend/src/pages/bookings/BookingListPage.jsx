@@ -139,7 +139,7 @@ export default function BookingListPage() {
                     )}
                     {b.status === 'confirmed' && (
                       <button
-                        className="vw-btn vw-btn-primary"
+                        className="vw-btn vw-btn-secondary"
                         onClick={() => startMutation.mutate(b)}
                         disabled={startMutation.isPending}
                       >

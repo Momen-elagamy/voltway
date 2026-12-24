@@ -261,7 +261,7 @@ export default function StationDetailPage() {
                   )}
                   <button
                     type="submit"
-                    className="vw-btn vw-btn-primary vw-btn-sm"
+                    className="vw-btn vw-btn-secondary vw-btn-sm"
                     disabled={!canSubmitReview || reviewMutation.isPending}
                     style={{ alignSelf: 'flex-start' }}
                   >
@@ -272,7 +272,7 @@ export default function StationDetailPage() {
                 <div className="vw-login-rate">
                   <StarPicker value={0} onChange={() => navigate('/login')} />
                   <p>{t('sd.clickStar')}</p>
-                  <Link to="/login" className="vw-btn vw-btn-primary vw-btn-sm">{t('sd.loginToRate')}</Link>
+                  <Link to="/login" className="vw-btn vw-btn-secondary vw-btn-sm">{t('sd.loginToRate')}</Link>
                 </div>
               )}
 

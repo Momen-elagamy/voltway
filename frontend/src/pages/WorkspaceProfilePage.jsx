@@ -82,7 +82,7 @@ export default function WorkspaceProfilePage() {
         actions={(
           <button
             type="button"
-            className="vw-btn vw-btn-primary"
+            className="vw-btn vw-btn-ghost"
             onClick={() => fileInputRef.current?.click()}
             disabled={avatarBusy}
           >
