@@ -12,6 +12,7 @@ import {
   IconStation, IconUser, IconCharger, IconSession, IconPayment,
   IconPayout, IconMaintenance, IconBooking, IconReview, IconShield,
 } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const QUICK_LINKS = [
   { to: '/admin/users', label: 'Users', icon: IconUser },
@@ -25,6 +26,7 @@ const QUICK_LINKS = [
 ];
 
 export default function AdminDashboardPage() {
+  const { t, dir, lang } = useUi();
   usePageTitle('Admin dashboard');
   const { data: applications, isLoading: appsLoading, isError } = useQuery({
     queryKey: ['admin', 'dashboard', 'applications'],
@@ -80,10 +82,10 @@ export default function AdminDashboardPage() {
   const pendingStations = pendingStationsData?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <PageHeader
-        title="Admin Dashboard"
-        subtitle="Monitor platform health, reviews, payments, and operational queues from one workspace."
+        title={t('Admin Dashboard')}
+        subtitle={t('Monitor platform health, reviews, payments, and operational queues from one workspace.')}
         actions={(
           <Link to="/admin/reports" className="vw-btn vw-btn-primary">
             View Reports
@@ -93,50 +95,50 @@ export default function AdminDashboardPage() {
 
       {isError ? (
         <ErrorState
-          message="Couldn't load dashboard data."
+          message={t('Couldn\'t load dashboard data.')}
           onRetry={() => window.location.reload()}
         />
       ) : appsLoading ? (
         <LoadingState />
       ) : (
       <>
-      <h3 className="vw-admin-section-title">Needs attention</h3>
+      <h3 className="vw-admin-section-title">{t('Needs attention')}</h3>
       <div className="vw-stats-grid">
         <StatCard
-          label="Pending Applications"
+          label={t('Pending Applications')}
           value={applications?.count || 0}
           icon={<IconUser size={20} />}
-          subtitle="Owner sign-ups to review"
+          subtitle={t('Owner sign-ups to review')}
         />
         <StatCard
-          label="Pending Stations"
+          label={t('Pending Stations')}
           value={pendingStationsData?.count || 0}
           icon={<IconStation size={20} />}
-          subtitle="Awaiting approval"
+          subtitle={t('Awaiting approval')}
         />
         <StatCard
-          label="Open Tickets"
+          label={t('Open Tickets')}
           value={openTickets?.count || 0}
           icon={<IconMaintenance size={20} />}
-          subtitle="Maintenance in queue"
+          subtitle={t('Maintenance in queue')}
         />
         <StatCard
-          label="Pending Payouts"
+          label={t('Pending Payouts')}
           value={pendingPayouts?.count || 0}
           icon={<IconPayout size={20} />}
-          subtitle="Requests to process"
+          subtitle={t('Requests to process')}
         />
       </div>
 
       <div className="vw-admin-queues">
         <div className="vw-card vw-admin-queue-card">
           <div className="vw-card-header">
-            <h3 className="vw-card-title">Latest owner applications</h3>
-            <Link to="/admin/owners/applications" className="vw-link-muted">Review all</Link>
+            <h3 className="vw-card-title">{t('Latest owner applications')}</h3>
+            <Link to="/admin/owners/applications" className="vw-link-muted">{t('Review all')}</Link>
           </div>
           <div className="vw-card-body">
             {applicationItems.length === 0 ? (
-              <p className="vw-text-muted">No pending applications.</p>
+              <p className="vw-text-muted">{t('No pending applications.')}</p>
             ) : (
               applicationItems.slice(0, 5).map((app) => (
                 <div key={app.id} className="vw-queue-row">
@@ -144,7 +146,7 @@ export default function AdminDashboardPage() {
                     <strong>{app.user_email}</strong>
                     <small>{app.business_name}</small>
                   </span>
-                  <span className="vw-queue-date">{formatDate(app.created_at)}</span>
+                  <span className="vw-queue-date">{formatDate(app.created_at, lang)}</span>
                 </div>
               ))
             )}
@@ -153,12 +155,12 @@ export default function AdminDashboardPage() {
 
         <div className="vw-card vw-admin-queue-card">
           <div className="vw-card-header">
-            <h3 className="vw-card-title">Stations awaiting approval</h3>
-            <Link to="/admin/stations" className="vw-link-muted">Open stations</Link>
+            <h3 className="vw-card-title">{t('Stations awaiting approval')}</h3>
+            <Link to="/admin/stations" className="vw-link-muted">{t('Open stations')}</Link>
           </div>
           <div className="vw-card-body">
             {pendingStations.length === 0 ? (
-              <p className="vw-text-muted">No pending stations.</p>
+              <p className="vw-text-muted">{t('No pending stations.')}</p>
             ) : (
               pendingStations.slice(0, 5).map((st) => (
                 <div key={st.id} className="vw-queue-row">
@@ -166,7 +168,7 @@ export default function AdminDashboardPage() {
                     <strong>{st.name}</strong>
                     <small>{st.city}</small>
                   </span>
-                  <span className="vw-queue-date">{formatDate(st.created_at)}</span>
+                  <span className="vw-queue-date">{formatDate(st.created_at, lang)}</span>
                 </div>
               ))
             )}
@@ -174,17 +176,17 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      <h3 className="vw-admin-section-title">Network at a glance</h3>
+      <h3 className="vw-admin-section-title">{t('Network at a glance')}</h3>
       <div className="vw-stats-grid">
-        <StatCard label="Total Users" value={usersData?.count || 0} icon={<IconUser size={20} />} />
-        <StatCard label="Total Stations" value={stationsData?.count || 0} icon={<IconStation size={20} />} />
-        <StatCard label="Total Chargers" value={totalChargers} icon={<IconCharger size={20} />} />
-        <StatCard label="Active Sessions" value={activeSessions?.count || 0} icon={<IconSession size={20} />} />
-        <StatCard label="Revenue" value={`$${totalRevenue.toFixed(2)}`} icon={<IconPayment size={20} />} />
+        <StatCard label={t('Total Users')} value={usersData?.count || 0} icon={<IconUser size={20} />} />
+        <StatCard label={t('Total Stations')} value={stationsData?.count || 0} icon={<IconStation size={20} />} />
+        <StatCard label={t('Total Chargers')} value={totalChargers} icon={<IconCharger size={20} />} />
+        <StatCard label={t('Active Sessions')} value={activeSessions?.count || 0} icon={<IconSession size={20} />} />
+        <StatCard label={t('Revenue')} value={`$${totalRevenue.toFixed(2)}`} icon={<IconPayment size={20} />} />
       </div>
 
-      <h3 className="vw-admin-section-title">Jump to</h3>
-      <section className="vw-quick-actions" aria-label="Admin sections">
+      <h3 className="vw-admin-section-title">{t('Jump to')}</h3>
+      <section className="vw-quick-actions" aria-label={t('Admin sections')}>
         {QUICK_LINKS.map((item) => {
           const Icon = item.icon;
           return (
@@ -196,7 +198,7 @@ export default function AdminDashboardPage() {
         })}
         <Link to="/admin/bookings" className="vw-action-tile">
           <IconBooking size={18} />
-          <span>Bookings</span>
+          <span>{t('Bookings')}</span>
         </Link>
       </section>
       </>

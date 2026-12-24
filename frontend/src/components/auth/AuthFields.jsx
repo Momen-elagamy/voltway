@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { IconEye, IconEyeOff } from '../icons';
 import { scorePassword } from './authValidation';
+import { useUi } from '../../lib/ui/UiContext';
 
 export function AuthField({
   id,
@@ -13,9 +14,10 @@ export function AuthField({
   registration,
   ...rest
 }) {
+  const { t } = useUi();
   return (
     <div className="vw-form-group">
-      <label htmlFor={id} className="vw-label">{label}</label>
+      <label htmlFor={id} className="vw-label">{t(label)}</label>
       <input
         id={id}
         type={type}
@@ -28,10 +30,10 @@ export function AuthField({
         {...rest}
       />
       {hint && !error && (
-        <span id={`${id}-hint`} className="vw-field-hint">{hint}</span>
+        <span id={`${id}-hint`} className="vw-field-hint">{t(hint)}</span>
       )}
       {error && (
-        <span id={`${id}-error`} className="vw-error" role="alert">{error}</span>
+        <span id={`${id}-error`} className="vw-error" role="alert">{t(error)}</span>
       )}
     </div>
   );
@@ -47,12 +49,13 @@ export function PasswordField({
   showStrength = false,
   value = '',
 }) {
+  const { t } = useUi();
   const [visible, setVisible] = useState(false);
   const strength = showStrength ? scorePassword(value) : null;
 
   return (
     <div className="vw-form-group">
-      <label htmlFor={id} className="vw-label">{label}</label>
+      <label htmlFor={id} className="vw-label">{t(label)}</label>
       <div className="vw-password-wrap">
         <input
           id={id}
@@ -72,9 +75,9 @@ export function PasswordField({
           type="button"
           className="vw-password-toggle"
           onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? t('Hide password') : t('Show password')}
           aria-pressed={visible}
-          title={visible ? 'Hide password' : 'Show password'}
+          title={visible ? t('Hide password') : t('Show password')}
         >
           {visible ? <IconEyeOff size={16} /> : <IconEye size={16} />}
         </button>
@@ -88,19 +91,20 @@ export function PasswordField({
             ))}
           </div>
           <span className="vw-password-meter-label" aria-live="polite">
-            {strength.label}
+            {t(strength.label)}
           </span>
         </div>
       ) : null}
 
       {error && (
-        <span id={`${id}-error`} className="vw-error" role="alert">{error}</span>
+        <span id={`${id}-error`} className="vw-error" role="alert">{t(error)}</span>
       )}
     </div>
   );
 }
 
 export function SubmitButton({ busy, children, busyText = 'Please wait...' }) {
+  const { t } = useUi();
   return (
     <button
       type="submit"
@@ -109,7 +113,7 @@ export function SubmitButton({ busy, children, busyText = 'Please wait...' }) {
       aria-busy={busy}
     >
       {busy && <span className="vw-spinner vw-btn-spinner" aria-hidden="true" />}
-      {busy ? busyText : children}
+      {busy ? t(busyText) : children}
     </button>
   );
 }

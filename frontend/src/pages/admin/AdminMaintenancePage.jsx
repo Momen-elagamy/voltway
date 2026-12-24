@@ -4,6 +4,7 @@ import { getAdminMaintenance, adminMaintenanceAction } from '../../api/admin';
 import SelectMenu from '../../components/SelectMenu';
 import { IconCheck } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const PRIORITY_FILTERS = [
   { value: '', label: 'All priorities' },
@@ -23,6 +24,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminMaintenancePage() {
+  const { t, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const queryClient = useQueryClient();
@@ -43,10 +45,10 @@ export default function AdminMaintenancePage() {
   const tickets = data?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          Maintenance
+          {t('Maintenance')}
           <span className="vw-map-count">{data?.count ?? tickets.length}</span>
         </h1>
         <div className="vw-page-filters">
@@ -54,64 +56,64 @@ export default function AdminMaintenancePage() {
             value={priorityFilter}
             onChange={setPriorityFilter}
             options={PRIORITY_FILTERS}
-            placeholder="All priorities"
+            placeholder={t('All priorities')}
             searchable={false}
           />
           <SelectMenu
             value={statusFilter}
             onChange={setStatusFilter}
             options={STATUS_FILTERS}
-            placeholder="All statuses"
+            placeholder={t('All statuses')}
             searchable={false}
           />
         </div>
       </div>
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : tickets.length === 0 ? (
-        <EmptyState title="No tickets found" description="No maintenance tickets match your filters." />
+        <EmptyState title={t('No tickets found')} description={t('No maintenance tickets match your filters.')} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Station</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Reported By</th>
-                <th>Assigned To</th>
-                <th>Est. Cost</th>
-                <th>Actions</th>
+                <th>{t('ID')}</th>
+                <th>{t('Title')}</th>
+                <th>{t('Station')}</th>
+                <th>{t('Priority')}</th>
+                <th>{t('Status')}</th>
+                <th>{t('Reported By')}</th>
+                <th>{t('Assigned To')}</th>
+                <th>{t('Est. Cost')}</th>
+                <th>{t('Actions')}</th>
               </tr>
             </thead>
             <tbody>
               {tickets.map((t) => (
                 <tr key={t.id}>
-                  <td data-label="ID" className="vw-text-muted">#{t.id}</td>
-                  <td data-label="Title">
+                  <td data-label={t('ID')} className="vw-text-muted">#{t.id}</td>
+                  <td data-label={t('Title')}>
                     <div className="vw-user-cell-text">
                       <strong>{t.title}</strong>
                     </div>
                   </td>
-                  <td data-label="Station" className="vw-text-muted">{t.station_name}</td>
-                  <td data-label="Priority">
+                  <td data-label={t('Station')} className="vw-text-muted">{t.station_name}</td>
+                  <td data-label={t('Priority')}>
                     <span className={`vw-st-pill pr-${t.priority}`}>
                       <i />
                       {t.priority}
                     </span>
                   </td>
-                  <td data-label="Status">
+                  <td data-label={t('Status')}>
                     <span className={`vw-st-pill mt-${t.status}`}>
                       <i />
                       {(STATUS_FILTERS.find((f) => f.value === t.status)?.label) || t.status}
                     </span>
                   </td>
-                  <td data-label="Reported By" className="vw-text-muted">{t.reported_by_email || '—'}</td>
-                  <td data-label="Assigned To" className="vw-text-muted">{t.assigned_to_email || <em>Unassigned</em>}</td>
-                  <td data-label="Est. Cost">
+                  <td data-label={t('Reported By')} className="vw-text-muted">{t.reported_by_email || '—'}</td>
+                  <td data-label={t('Assigned To')} className="vw-text-muted">{t.assigned_to_email || <em>{t('Unassigned')}</em>}</td>
+                  <td data-label={t('Est. Cost')}>
                     {Number(t.estimated_cost) > 0
                       ? <span className="vw-price-value">${Number(t.estimated_cost).toFixed(2)}</span>
                       : <span className="vw-text-muted">—</span>}
@@ -121,7 +123,7 @@ export default function AdminMaintenancePage() {
                       <button
                         className="vw-btn-icon vw-text-success"
                         onClick={() => resolveMutation.mutate(t.id)}
-                        title="Resolve"
+                        title={t('Resolve')}
                         disabled={resolveMutation.isPending}
                       >
                         <IconCheck size={16} />

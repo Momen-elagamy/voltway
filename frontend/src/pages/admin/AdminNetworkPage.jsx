@@ -6,6 +6,7 @@ import {
 } from '../../components/ui';
 import SelectMenu from '../../components/SelectMenu';
 import NetworkMapCanvas from '../../components/admin/NetworkMapCanvas';
+import { useUi } from '../../lib/ui/UiContext';
 
 function healthVariant(health, stationStatus) {
   if (stationStatus === 'maintenance') return 'warning';
@@ -15,6 +16,7 @@ function healthVariant(health, stationStatus) {
 }
 
 export default function AdminNetworkPage() {
+  const { t, tf, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -51,15 +53,15 @@ export default function AdminNetworkPage() {
   }, [data]);
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <PageHeader
-        title="Network Map"
-        subtitle="Live map of every station in the Egyptian network. Tap a marker for details."
+        title={t('Network Map')}
+        subtitle={t('Live map of every station in the Egyptian network. Tap a marker for details.')}
         actions={
           <>
-            <Badge variant="muted">{totals.activeSessions} live sessions</Badge>
+            <Badge variant="muted">{tf('{n} live sessions', { n: totals.activeSessions })}</Badge>
             <Badge variant={totals.offline + totals.maintenance > 0 ? 'danger' : 'success'}>
-              {totals.offline + totals.maintenance} chargers offline/faulted
+              {tf('{n} chargers offline/faulted', { n: totals.offline + totals.maintenance })}
             </Badge>
           </>
         }
@@ -71,21 +73,21 @@ export default function AdminNetworkPage() {
           onChange={setStatusFilter}
           searchable={false}
           options={[
-            { value: '', label: 'All stations' },
-            { value: 'issues', label: 'With issues' },
-            { value: 'active', label: 'Active only' },
-            { value: 'inactive', label: 'Inactive' },
-            { value: 'maintenance', label: 'Maintenance' },
+            { value: '', label: t('All stations') },
+            { value: 'issues', label: t('With issues') },
+            { value: 'active', label: t('Active only') },
+            { value: 'inactive', label: t('Inactive') },
+            { value: 'maintenance', label: t('Maintenance') },
           ]}
         />
       </div>
 
       {isError ? (
-        <ErrorState message="Could not load the network map." onRetry={() => refetch()} />
+        <ErrorState message={t('Could not load the network map.')} onRetry={() => refetch()} />
       ) : isLoading || !data ? (
         <LoadingState text="Loading network…" />
       ) : stations.length === 0 ? (
-        <EmptyState title="No stations match this filter." />
+        <EmptyState title={t('No stations match this filter.')} />
       ) : (
         <>
           <NetworkMapCanvas stations={stations} />
@@ -97,13 +99,13 @@ export default function AdminNetworkPage() {
                 <table className="vw-table">
                   <thead>
                     <tr>
-                      <th scope="col">Station</th>
-                      <th scope="col">City</th>
-                      <th scope="col">Health</th>
-                      <th scope="col">Chargers</th>
-                      <th scope="col">Available</th>
-                      <th scope="col">Offline/Faulted</th>
-                      <th scope="col">Live Sessions</th>
+                      <th scope="col">{t('Station')}</th>
+                      <th scope="col">{t('City')}</th>
+                      <th scope="col">{t('Health')}</th>
+                      <th scope="col">{t('Chargers')}</th>
+                      <th scope="col">{t('Available')}</th>
+                      <th scope="col">{t('Offline/Faulted')}</th>
+                      <th scope="col">{t('Live Sessions')}</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -5,6 +5,7 @@ import { EmptyState, ErrorState, LoadingState, Modal } from '../../components/ui
 import SelectMenu from '../../components/SelectMenu';
 import { IconEdit } from '../../components/icons';
 import { useDebouncedValue } from '../../hooks/useDebounce';
+import { useUi } from '../../lib/ui/UiContext';
 
 const ROLE_FILTER_OPTIONS = [
   { value: '', label: 'All roles' },
@@ -77,7 +78,7 @@ function UserEditDrawer({ user, onClose }) {
         <div className="vw-user-edit-body">
           <div className="vw-form-row">
             <div className="vw-form-group">
-              <label className="vw-label">First name</label>
+              <label className="vw-label">{t('First name')}</label>
               <input
                 className="vw-input"
                 value={form.first_name}
@@ -85,7 +86,7 @@ function UserEditDrawer({ user, onClose }) {
               />
             </div>
             <div className="vw-form-group">
-              <label className="vw-label">Last name</label>
+              <label className="vw-label">{t('Last name')}</label>
               <input
                 className="vw-input"
                 value={form.last_name}
@@ -95,7 +96,7 @@ function UserEditDrawer({ user, onClose }) {
           </div>
 
           <div className="vw-form-group">
-            <label className="vw-label">Phone number</label>
+            <label className="vw-label">{t('Phone number')}</label>
             <input
               className="vw-input"
               value={form.phone_number}
@@ -104,8 +105,8 @@ function UserEditDrawer({ user, onClose }) {
           </div>
 
           <div className="vw-form-group">
-            <span className="vw-label">Role</span>
-            <div className="vw-user-role-grid" role="radiogroup" aria-label="Role">
+            <span className="vw-label">{t('Role')}</span>
+            <div className="vw-user-role-grid" role="radiogroup" aria-label={t('Role')}>
               {ROLE_DEFS.map((roleDef) => (
                 <button
                   key={roleDef.value}
@@ -124,8 +125,8 @@ function UserEditDrawer({ user, onClose }) {
 
           <div className="vw-user-active-row">
             <div>
-              <strong>Account active</strong>
-              <small>Inactive users cannot sign in</small>
+              <strong>{t('Account active')}</strong>
+              <small>{t('Inactive users cannot sign in')}</small>
             </div>
             <button
               type="button"
@@ -146,7 +147,7 @@ function UserEditDrawer({ user, onClose }) {
         </div>
 
         <div className="vw-modal-actions">
-          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>{t('Cancel')}</button>
           <button
             type="button"
             className="vw-btn vw-btn-primary"
@@ -161,6 +162,7 @@ function UserEditDrawer({ user, onClose }) {
 }
 
 export default function AdminUsersPage() {
+  const { t, dir, lang } = useUi();
   const [roleFilter, setRoleFilter] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput, 350);
@@ -179,17 +181,17 @@ export default function AdminUsersPage() {
   const editing = users.find((u) => u.id === editId) || null;
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          Users
+          {t('Users')}
           <span className="vw-map-count">{data?.count ?? 0}</span>
         </h1>
         <div className="vw-page-filters">
           <input
             className="vw-input"
-            placeholder="Search users..."
-            aria-label="Search users"
+            placeholder={t('Search users...')}
+            aria-label={t('Search users')}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             style={{ maxWidth: 240 }}
@@ -198,32 +200,32 @@ export default function AdminUsersPage() {
             value={roleFilter}
             onChange={setRoleFilter}
             options={ROLE_FILTER_OPTIONS}
-            placeholder="All roles"
+            placeholder={t('All roles')}
             searchable={false}
           />
         </div>
       </div>
 
       {isError ? (
-        <ErrorState message="Couldn't load users." onRetry={() => refetch()} />
+        <ErrorState message={t('Couldn\'t load users.')} onRetry={() => refetch()} />
       ) : isLoading ? <LoadingState /> : users.length === 0 ? (
-        <EmptyState title="No users found" description="No users match your filters." />
+        <EmptyState title={t('No users found')} description={t('No users match your filters.')} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>User</th>
-                <th>Role</th>
-                <th>Joined</th>
-                <th>Status</th>
+                <th>{t('User')}</th>
+                <th>{t('Role')}</th>
+                <th>{t('Joined')}</th>
+                <th>{t('Status')}</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td data-label="User">
+                  <td data-label={t('User')}>
                     <div className="vw-user-cell">
                       <span className="vw-user-avatar" style={{ background: avatarColor(u.email) }}>
                         {userInitials(u)}
@@ -234,13 +236,13 @@ export default function AdminUsersPage() {
                       </div>
                     </div>
                   </td>
-                  <td data-label="Role">
+                  <td data-label={t('Role')}>
                     <span className={`vw-role-chip is-${u.role}`}>{ROLE_LABELS[u.role] || u.role}</span>
                   </td>
-                  <td data-label="Joined" className="vw-text-muted">
+                  <td data-label={t('Joined')} className="vw-text-muted">
                     {new Date(u.date_joined).toLocaleDateString()}
                   </td>
-                  <td data-label="Status">
+                  <td data-label={t('Status')}>
                     <span className={`vw-status-pill ${u.is_active ? 'is-on' : 'is-off'}`}>
                       <i />
                       {u.is_active ? 'Active' : 'Inactive'}
@@ -251,7 +253,7 @@ export default function AdminUsersPage() {
                       className="vw-btn-icon vw-users-edit"
                       onClick={() => setEditId(u.id)}
                       aria-label={`Edit ${u.email}`}
-                      title="Edit user"
+                      title={t('Edit user')}
                     >
                       <IconEdit size={15} />
                     </button>

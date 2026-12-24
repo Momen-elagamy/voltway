@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { translate, translateLabel } from './i18n';
+import { translate, translateLabel, translateParams } from './i18n';
 
 const UiContext = createContext(null);
 
@@ -38,6 +38,7 @@ export function UiProvider({ children }) {
     toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
     toggleLang: () => setLang((l) => (l === 'ar' ? 'en' : 'ar')),
     t: (key, fallback) => translate(lang, key, fallback),
+    tf: (key, params) => translateParams(lang, key, params),
     tl: (label) => translateLabel(lang, label),
   }), [theme, lang]);
 
@@ -54,6 +55,7 @@ export function useUi() {
       toggleTheme: () => {},
       toggleLang: () => {},
       t: (key, fallback) => translate('en', key, fallback),
+      tf: (key, params) => translateParams('en', key, params),
       tl: (label) => label,
     };
   }

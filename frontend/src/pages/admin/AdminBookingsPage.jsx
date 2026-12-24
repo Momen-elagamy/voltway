@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getAdminBookings } from '../../api/admin';
 import SelectMenu from '../../components/SelectMenu';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
@@ -30,6 +31,7 @@ function formatWhen(iso) {
 }
 
 export default function AdminBookingsPage() {
+  const { t, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -42,10 +44,10 @@ export default function AdminBookingsPage() {
   const bookings = data?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          Bookings
+          {t('Bookings')}
           <span className="vw-map-count">{data?.count ?? bookings.length}</span>
         </h1>
         <div className="vw-page-filters">
@@ -53,29 +55,29 @@ export default function AdminBookingsPage() {
             value={statusFilter}
             onChange={setStatusFilter}
             options={STATUS_FILTERS}
-            placeholder="All statuses"
+            placeholder={t('All statuses')}
             searchable={false}
           />
         </div>
       </div>
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : bookings.length === 0 ? (
-        <EmptyState title="No bookings found" description="No bookings match your filters." />
+        <EmptyState title={t('No bookings found')} description={t('No bookings match your filters.')} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Driver</th>
-                <th>Station</th>
-                <th>Connector</th>
-                <th>Start</th>
-                <th>Status</th>
-                <th>Energy</th>
-                <th>Cost</th>
+                <th>{t('ID')}</th>
+                <th>{t('Driver')}</th>
+                <th>{t('Station')}</th>
+                <th>{t('Connector')}</th>
+                <th>{t('Start')}</th>
+                <th>{t('Status')}</th>
+                <th>{t('Energy')}</th>
+                <th>{t('Cost')}</th>
               </tr>
             </thead>
             <tbody>
@@ -83,11 +85,11 @@ export default function AdminBookingsPage() {
                 const typeKey = String(b.connector_type || '').toLowerCase().replace(/\s+/g, '');
                 return (
                   <tr key={b.id}>
-                    <td data-label="ID" className="vw-text-muted">#{b.id}</td>
-                    <td data-label="Driver">
+                    <td data-label={t('ID')} className="vw-text-muted">#{b.id}</td>
+                    <td data-label={t('Driver')}>
                       <span className="vw-owner-cell" title={b.driver_email}>{b.driver_email}</span>
                     </td>
-                    <td data-label="Station">
+                    <td data-label={t('Station')}>
                       <div className="vw-user-cell">
                         <span className="vw-station-tile">{(b.station_name || '?').charAt(0).toUpperCase()}</span>
                         <div className="vw-user-cell-text">
@@ -95,24 +97,24 @@ export default function AdminBookingsPage() {
                         </div>
                       </div>
                     </td>
-                    <td data-label="Connector">
+                    <td data-label={t('Connector')}>
                       <span className={`vw-conn-chip t-${typeKey}`}>
                         {TYPE_LABELS[b.connector_type] || b.connector_type}
                       </span>
                     </td>
-                    <td data-label="Start">{formatWhen(b.start_time)}</td>
-                    <td data-label="Status">
+                    <td data-label={t('Start')}>{formatWhen(b.start_time)}</td>
+                    <td data-label={t('Status')}>
                       <span className={`vw-st-pill bk-${b.status}`}>
                         <i />
                         {(STATUS_FILTERS.find((s) => s.value === b.status)?.label) || b.status}
                       </span>
                     </td>
-                    <td data-label="Energy">
+                    <td data-label={t('Energy')}>
                       {b.energy_delivered_kwh
                         ? <span className="vw-power-value"><strong>{parseFloat(b.energy_delivered_kwh).toFixed(1)}</strong> kWh</span>
                         : <span className="vw-text-muted">—</span>}
                     </td>
-                    <td data-label="Cost">
+                    <td data-label={t('Cost')}>
                       {Number(b.total_cost) > 0
                         ? <span className="vw-price-value">${Number(b.total_cost).toFixed(2)}</span>
                         : <span className="vw-text-muted">—</span>}

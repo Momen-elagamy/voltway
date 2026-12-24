@@ -19,6 +19,7 @@ import {
 } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import { useToast } from '../../components/Toast';
+import { useUi } from '../../lib/ui/UiContext';
 
 const NOTIFICATION_TYPES = [
   { key: 'booking_created', label: 'Booking Created', category: 'Booking' },
@@ -86,18 +87,19 @@ const PREVIEW_CONTEXT = {
 };
 
 export default function AdminSettingsPage() {
+  const { t, tf, dir, lang } = useUi();
   const [tab, setTab] = useState('templates');
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <PageHeader
-        title="System Settings"
-        subtitle="Manage notification templates and view platform configuration."
+        title={t('System Settings')}
+        subtitle={t('Manage notification templates and view platform configuration.')}
       />
       <Tabs
         tabs={[
-          { key: 'templates', label: 'Notification Templates' },
-          { key: 'overview', label: 'System Overview' },
+          { key: 'templates', label: t('Notification Templates') },
+          { key: 'overview', label: t('System Overview') },
         ]}
         active={tab}
         onChange={setTab}
@@ -116,30 +118,30 @@ function SystemOverview() {
     queryFn: () => getAdminOperations().then((r) => r.data),
   });
 
-  if (isError) return <ErrorState message="Could not load system overview." onRetry={() => refetch()} />;
+  if (isError) return <ErrorState message={t('Could not load system overview.')} onRetry={() => refetch()} />;
   if (isLoading) return <LoadingState />;
 
   return (
     <div className="vw-stack">
       <div className="vw-card">
         <div className="vw-card-body">
-          <h3 className="vw-panel-title">Platform Health</h3>
+          <h3 className="vw-panel-title">{t('Platform Health')}</h3>
           <div className="vw-stat-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}>
-            <StatBlock label="Network Health" value={`${data?.network_health ?? 0}%`} />
-            <StatBlock label="Active Sessions" value={data?.active_sessions ?? 0} />
-            <StatBlock label="Total Stations" value={data?.total_stations ?? 0} />
-            <StatBlock label="Total Chargers" value={data?.total_connectors ?? 0} />
-            <StatBlock label="Bookings Today" value={data?.bookings_today ?? 0} />
-            <StatBlock label="Payments 24h" value={data?.payments_24h ?? 0} />
-            <StatBlock label="Pending Approvals" value={data?.pending_approvals ?? 0} />
-            <StatBlock label="Open Disputes" value={data?.open_disputes ?? 0} />
+            <StatBlock label={t('Network Health')} value={`${data?.network_health ?? 0}%`} />
+            <StatBlock label={t('Active Sessions')} value={data?.active_sessions ?? 0} />
+            <StatBlock label={t('Total Stations')} value={data?.total_stations ?? 0} />
+            <StatBlock label={t('Total Chargers')} value={data?.total_connectors ?? 0} />
+            <StatBlock label={t('Bookings Today')} value={data?.bookings_today ?? 0} />
+            <StatBlock label={t('Payments 24h')} value={data?.payments_24h ?? 0} />
+            <StatBlock label={t('Pending Approvals')} value={data?.pending_approvals ?? 0} />
+            <StatBlock label={t('Open Disputes')} value={data?.open_disputes ?? 0} />
           </div>
         </div>
       </div>
 
       <div className="vw-card">
         <div className="vw-card-body">
-          <h3 className="vw-panel-title">Notification Types</h3>
+          <h3 className="vw-panel-title">{t('Notification Types')}</h3>
           <p className="vw-form-hint" style={{ marginBottom: 'var(--vw-space-4)' }}>
             These are all notification types supported by the platform. Create templates below to customize the messages for each type.
           </p>
@@ -217,16 +219,16 @@ function TemplatesManager() {
           <input
             type="search"
             className="vw-input"
-            placeholder="Search templates..."
+            placeholder={t('Search templates...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            aria-label="Search templates"
+            aria-label={t('Search templates')}
           />
         </div>
-        <div className="vw-segmented" role="group" aria-label="Filter by status">
-          <button type="button" aria-pressed={filterStatus === 'all'} className={filterStatus === 'all' ? 'active' : ''} onClick={() => setFilterStatus('all')}>All</button>
-          <button type="button" aria-pressed={filterStatus === 'active'} className={filterStatus === 'active' ? 'active' : ''} onClick={() => setFilterStatus('active')}>Active</button>
-          <button type="button" aria-pressed={filterStatus === 'inactive'} className={filterStatus === 'inactive' ? 'active' : ''} onClick={() => setFilterStatus('inactive')}>Inactive</button>
+        <div className="vw-segmented" role="group" aria-label={t('Filter by status')}>
+          <button type="button" aria-pressed={filterStatus === 'all'} className={filterStatus === 'all' ? 'active' : ''} onClick={() => setFilterStatus('all')}>{t('All')}</button>
+          <button type="button" aria-pressed={filterStatus === 'active'} className={filterStatus === 'active' ? 'active' : ''} onClick={() => setFilterStatus('active')}>{t('Active')}</button>
+          <button type="button" aria-pressed={filterStatus === 'inactive'} className={filterStatus === 'inactive' ? 'active' : ''} onClick={() => setFilterStatus('inactive')}>{t('Inactive')}</button>
         </div>
         <button type="button" className="vw-btn vw-btn-primary" onClick={() => setEditing('new')}>
           New template
@@ -240,7 +242,7 @@ function TemplatesManager() {
       )}
 
       {isError ? (
-        <ErrorState message="Could not load templates." onRetry={() => refetch()} />
+        <ErrorState message={t('Could not load templates.')} onRetry={() => refetch()} />
       ) : isLoading ? (
         <LoadingState />
       ) : filtered.length === 0 ? (
@@ -253,12 +255,12 @@ function TemplatesManager() {
           <table className="vw-table">
             <thead>
               <tr>
-                <th scope="col">Key</th>
-                <th scope="col">Title</th>
-                <th scope="col">Message</th>
-                <th scope="col">Status</th>
-                <th scope="col">Updated</th>
-                <th scope="col"><span className="vw-visually-hidden">Actions</span></th>
+                <th scope="col">{t('Key')}</th>
+                <th scope="col">{t('Title')}</th>
+                <th scope="col">{t('Message')}</th>
+                <th scope="col">{t('Status')}</th>
+                <th scope="col">{t('Updated')}</th>
+                <th scope="col"><span className="vw-visually-hidden">{t('Actions')}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -281,19 +283,19 @@ function TemplatesManager() {
                         {template.is_active ? 'Active' : 'Inactive'}
                       </Badge>
                     </td>
-                    <td>{formatDateTime(template.updated_at)}</td>
+                    <td>{formatDateTime(template.updated_at, lang)}</td>
                     <td>
                       <div className="vw-btn-row-nowrap">
                         <button type="button" className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setEditing(template)}>
-                          Edit
+                          {t('Edit')}
                         </button>
                         <button
                           type="button"
                           className="vw-btn vw-btn-ghost vw-btn-sm"
                           onClick={() => setDeleting(template)}
-                          aria-label={`Delete ${template.key}`}
+                          aria-label={tf('Delete {name}', { name: template.key })}
                         >
-                          Delete
+                          {t('Delete')}
                         </button>
                       </div>
                     </td>
@@ -318,9 +320,9 @@ function TemplatesManager() {
 
       <ConfirmDialog
         open={Boolean(deleting)}
-        title={`Delete template "${deleting?.key}"?`}
-        message="Notifications of this type will fall back to the built-in copy."
-        confirmLabel="Delete"
+        title={tf('Delete template "{name}"?', { name: deleting?.key })}
+        message={t('Notifications of this type will fall back to the built-in copy.')}
+        confirmLabel={t('Delete')}
         onConfirm={() => deleteMutation.mutate(deleting.id)}
         onCancel={() => setDeleting(null)}
       />
@@ -419,14 +421,14 @@ function TemplateEditorModal({ template, open, onClose, coveredKeys, onSaved }) 
   return (
     <Modal open={open} onClose={onClose} labelledBy="template-editor-title" size="lg">
       <h3 id="template-editor-title" className="vw-modal-title">
-        {isNew ? 'New notification template' : `Edit ${template.key}`}
+        {isNew ? t('New notification template') : tf('Edit {name}', { name: template.key })}
       </h3>
       <form onSubmit={save} noValidate className="vw-stack-sm">
         {error && <div className="vw-alert vw-alert-danger" role="alert">{error}</div>}
 
         {isNew ? (
           <div className="vw-form-group">
-            <label htmlFor="tpl-key" className="vw-label">Notification type</label>
+            <label htmlFor="tpl-key" className="vw-label">{t('Notification type')}</label>
             <select
               id="tpl-key"
               className="vw-select"
@@ -434,36 +436,36 @@ function TemplateEditorModal({ template, open, onClose, coveredKeys, onSaved }) 
               onChange={(e) => setKey(e.target.value)}
               required
             >
-              <option value="">Select a type...</option>
+              <option value="">{t('Select a type...')}</option>
               {NOTIFICATION_TYPES.map((nt) => (
                 <option key={nt.key} value={nt.key} disabled={coveredKeys.has(nt.key)}>
                   {nt.label} ({nt.key})
                 </option>
               ))}
             </select>
-            <p className="vw-form-hint">Choose which notification event this template controls.</p>
+            <p className="vw-form-hint">{t('Choose which notification event this template controls.')}</p>
           </div>
         ) : (
           <div className="vw-form-group">
-            <label className="vw-label">Type key (fixed)</label>
+            <label className="vw-label">{t('Type key (fixed)')}</label>
             <div className="vw-cell-strong" style={{ padding: 'var(--vw-space-2) 0' }}>{template.key}</div>
           </div>
         )}
 
         <div className="vw-form-group">
-          <label htmlFor="tpl-title" className="vw-label">Title</label>
+          <label htmlFor="tpl-title" className="vw-label">{t('Title')}</label>
           <input
             id="tpl-title"
             className="vw-input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Booking confirmed at {station}"
+            placeholder={t('Booking confirmed at {station}')}
             required
           />
         </div>
 
         <div className="vw-form-group">
-          <label htmlFor="tpl-message" className="vw-label">Message</label>
+          <label htmlFor="tpl-message" className="vw-label">{t('Message')}</label>
           <textarea
             id="tpl-message"
             ref={messageRef}
@@ -471,14 +473,14 @@ function TemplateEditorModal({ template, open, onClose, coveredKeys, onSaved }) 
             rows={4}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Your booking for {station} was confirmed for {date} at {time}."
+            placeholder={t('Your booking for {station} was confirmed for {date} at {time}.')}
             required
           />
-          <p className="vw-form-hint">Use {'{'}placeholder{'}'} syntax. Unknown placeholders fall back safely.</p>
+          <p className="vw-form-hint">{t('Use {placeholder} syntax. Unknown placeholders fall back safely.')}</p>
         </div>
 
         <div className="vw-form-group">
-          <label className="vw-label">Available placeholders</label>
+          <label className="vw-label">{t('Available placeholders')}</label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--vw-space-1)' }}>
             {COMMON_PLACEHOLDERS.map((p) => (
               <button
@@ -486,7 +488,7 @@ function TemplateEditorModal({ template, open, onClose, coveredKeys, onSaved }) 
                 type="button"
                 className={`vw-btn vw-btn-xs ${placeholdersInMessage.includes(p.key) ? 'vw-btn-primary' : 'vw-btn-ghost'}`}
                 onClick={() => insertPlaceholder(p.key)}
-                title={`Insert ${p.key}`}
+                title={tf('Insert {name}', { name: p.key })}
               >
                 {p.key}
               </button>
@@ -496,8 +498,8 @@ function TemplateEditorModal({ template, open, onClose, coveredKeys, onSaved }) 
 
         <div className="vw-user-active-row">
           <div>
-            <strong>Active</strong>
-            <small>Inactive templates are ignored; notifications use built-in copy.</small>
+            <strong>{t('Active')}</strong>
+            <small>{t('Inactive templates are ignored; notifications use built-in copy.')}</small>
           </div>
           <button
             type="button"
@@ -513,7 +515,7 @@ function TemplateEditorModal({ template, open, onClose, coveredKeys, onSaved }) 
         {(title || message) && (
           <div className="vw-card" style={{ background: 'var(--vw-surface-alt, #f8f9fa)' }}>
             <div className="vw-card-body">
-              <h4 className="vw-panel-title" style={{ marginBottom: 'var(--vw-space-2)' }}>Preview</h4>
+              <h4 className="vw-panel-title" style={{ marginBottom: 'var(--vw-space-2)' }}>{t('Preview')}</h4>
               <div style={{ padding: 'var(--vw-space-3)', background: '#fff', borderRadius: 'var(--vw-radius)', border: '1px solid var(--vw-line, #e2e8f0)' }}>
                 <div style={{ fontWeight: 600, marginBottom: 'var(--vw-space-1)' }}>{previewTitle || 'Notification title'}</div>
                 <div style={{ fontSize: '0.9rem', color: 'var(--vw-text-secondary, var(--vw-muted))' }}>{previewMessage || 'Notification message will appear here.'}</div>
@@ -523,7 +525,7 @@ function TemplateEditorModal({ template, open, onClose, coveredKeys, onSaved }) 
         )}
 
         <div className="vw-modal-actions">
-          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>{t('Cancel')}</button>
           <button type="submit" className="vw-btn vw-btn-primary" disabled={busy || (isNew && !key)}>
             {busy ? 'Saving...' : 'Save template'}
           </button>

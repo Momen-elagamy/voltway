@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { IconZap } from '../icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const VISUAL_PHOTO =
   'https://images.pexels.com/photos/9800029/pexels-photo-9800029.jpeg?auto=compress&cs=tinysrgb&w=1200';
@@ -15,8 +16,9 @@ const PERKS = [
  * focused form area on the right. The photo panel collapses on mobile.
  */
 export default function AuthLayout({ children }) {
+  const { t, dir } = useUi();
   return (
-    <div className="vw-auth-shell">
+    <div className="vw-auth-shell" dir={dir}>
       <aside className="vw-auth-aside">
         <img
           className="vw-auth-aside-img"
@@ -33,19 +35,19 @@ export default function AuthLayout({ children }) {
           </Link>
 
           <p className="vw-auth-tagline">
-            Charge smarter.
+            {t('Charge smarter.')}
             <br />
-            Everywhere you go.
+            {t('Everywhere you go.')}
           </p>
 
           <ul className="vw-auth-perks">
             {PERKS.map((perk) => (
-              <li key={perk}>{perk}</li>
+              <li key={perk}>{t(perk)}</li>
             ))}
           </ul>
 
           <p className="vw-auth-quote">
-            The easiest way to keep every journey powered - for drivers and station owners alike.
+            {t('The easiest way to keep every journey powered - for drivers and station owners alike.')}
           </p>
         </div>
       </aside>

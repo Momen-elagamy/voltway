@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import client from '../../api/client';
 import SelectMenu from '../../components/SelectMenu';
 import { EmptyState, ErrorState, LoadingState, Modal } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
@@ -11,12 +12,13 @@ const STATUS_FILTERS = [
   { value: 'rejected', label: 'Rejected', color: 'var(--vw-danger)' },
 ];
 
-function formatDate(iso) {
+function formatDate(iso, lang) {
   if (!iso) return '-';
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export default function AdminOwnerApplicationsPage() {
+  const { t, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
@@ -46,7 +48,7 @@ export default function AdminOwnerApplicationsPage() {
   const applications = data?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
           Station Owner Applications
@@ -58,7 +60,7 @@ export default function AdminOwnerApplicationsPage() {
               value={statusFilter}
               onChange={setStatusFilter}
               options={STATUS_FILTERS}
-              placeholder="All statuses"
+              placeholder={t('All statuses')}
               searchable={false}
             />
           </div>
@@ -66,9 +68,9 @@ export default function AdminOwnerApplicationsPage() {
       </div>
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : applications.length === 0 ? (
-        <EmptyState title="No applications" description="No applications match your filters." />
+        <EmptyState title={t('No applications')} description={t('No applications match your filters.')} />
       ) : (
         <div className="vw-app-list">
           {applications.map((app) => (
@@ -81,7 +83,7 @@ export default function AdminOwnerApplicationsPage() {
                 <div className="vw-app-meta">
                   {app.business_type && <span>{String(app.business_type).replace('_', ' ')}</span>}
                   {app.business_city && <span>{app.business_city}</span>}
-                  <em>{formatDate(app.created_at)}</em>
+                  <em>{formatDate(app.created_at, lang)}</em>
                 </div>
               </div>
 
@@ -94,13 +96,13 @@ export default function AdminOwnerApplicationsPage() {
                     onClick={() => approveMutation.mutate(app.id)}
                     disabled={approveMutation.isPending}
                   >
-                    Approve
+                    {t('Approve')}
                   </button>
                   <button
                     className="vw-btn vw-btn-ghost is-danger vw-btn-sm"
                     onClick={() => setRejectTarget(app)}
                   >
-                    Reject
+                    {t('Reject')}
                   </button>
                 </div>
               )}
@@ -110,23 +112,23 @@ export default function AdminOwnerApplicationsPage() {
       )}
 
       {rejectTarget && (
-        <Modal open={Boolean(rejectTarget)} onClose={() => { setRejectTarget(null); setRejectReason(''); }} title="Reject Application">
+        <Modal open={Boolean(rejectTarget)} onClose={() => { setRejectTarget(null); setRejectReason(''); }} title={t('Reject Application')}>
             <p className="vw-cell-subtitle" style={{ marginTop: 4 }}>
               {rejectTarget.business_name} — {rejectTarget.user_email || ''}
             </p>
             <div className="vw-form-group" style={{ marginTop: '1rem' }}>
-              <label className="vw-label">Rejection Reason</label>
+              <label className="vw-label">{t('Rejection Reason')}</label>
               <textarea
                 className="vw-textarea"
                 rows={3}
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Provide a reason for rejection..."
+                placeholder={t('Provide a reason for rejection...')}
               />
             </div>
             <div className="vw-modal-actions">
               <button type="button" className="vw-btn vw-btn-ghost" onClick={() => { setRejectTarget(null); setRejectReason(''); }}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="button"

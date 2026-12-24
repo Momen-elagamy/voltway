@@ -8,7 +8,7 @@ import { useUi } from '../lib/ui/UiContext';
 
 export default function WorkspaceLayout({ role }) {
   const { user, logout } = useAuth();
-  const { tl } = useUi();
+  const { t, tl, dir } = useUi();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const location = useLocation();
@@ -45,21 +45,21 @@ export default function WorkspaceLayout({ role }) {
   const layoutClass = role === 'admin' ? 'vw-admin-layout' : 'vw-admin-layout vw-owner-layout';
 
   return (
-    <div className={layoutClass}>
-      {mobileNavOpen && <button className="vw-mobile-backdrop vw-workspace-backdrop" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
+    <div className={layoutClass} dir={dir}>
+      {mobileNavOpen && <button className="vw-mobile-backdrop vw-workspace-backdrop" aria-label={t('Close navigation')} onClick={() => setMobileNavOpen(false)} />}
 
       <aside
         className={`vw-sidebar ${collapsed ? 'collapsed' : ''} ${mobileNavOpen ? 'mobile-open' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={`${roleLabel} navigation`}
+        aria-label={t('Workspace navigation')}
       >
         <div className="vw-sidebar-header">
           <span className="vw-sidebar-brand">VoltWay</span>
-          <button className="vw-sidebar-mobile-close" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation">
+          <button className="vw-sidebar-mobile-close" onClick={() => setMobileNavOpen(false)} aria-label={t('Close navigation')}>
             <IconClose size={18} />
           </button>
-          <button className="vw-sidebar-toggle" onClick={() => setCollapsed(!collapsed)} aria-label="Toggle sidebar">
+          <button className="vw-sidebar-toggle" onClick={() => setCollapsed(!collapsed)} aria-label={t('Toggle sidebar')}>
             {collapsed ? <IconChevronRight size={16} /> : <IconChevronLeft size={16} />}
           </button>
         </div>
@@ -86,7 +86,7 @@ export default function WorkspaceLayout({ role }) {
         </div>
 
         <div className="vw-sidebar-footer">
-          <Link to={profilePath} className="vw-sidebar-user" title="Open profile">
+          <Link to={profilePath} className="vw-sidebar-user" title={t('Open profile')}>
             <div className="vw-sidebar-user-avatar">
               {(user?.first_name?.[0] || user?.email?.[0] || roleLabel[0] || 'U').toUpperCase()}
             </div>
@@ -95,9 +95,9 @@ export default function WorkspaceLayout({ role }) {
               <div className="vw-sidebar-user-email">{user?.email}</div>
             </div>
           </Link>
-          <button className="vw-sidebar-link" onClick={() => { setMobileNavOpen(false); logout(); }} title="Sign out">
+          <button className="vw-sidebar-link" onClick={() => { setMobileNavOpen(false); logout(); }} title={t('Sign out')}>
             <IconLogout size={18} />
-            <span>Sign out</span>
+            <span>{t('Sign out')}</span>
           </button>
         </div>
       </aside>
@@ -105,7 +105,7 @@ export default function WorkspaceLayout({ role }) {
       <div className="vw-admin-main">
         <header className="vw-topbar">
           <div className="vw-topbar-left">
-            <button className="vw-btn-icon vw-workspace-menu" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation">
+            <button className="vw-btn-icon vw-workspace-menu" onClick={() => setMobileNavOpen(true)} aria-label={t('Open navigation')}>
               <IconMenu size={18} />
             </button>
             <h2 className="vw-topbar-title">{currentLabel}</h2>

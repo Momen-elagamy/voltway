@@ -5,6 +5,7 @@ import { getAdminPayouts, adminPayoutAction } from '../../api/admin';
 import SelectMenu from '../../components/SelectMenu';
 import { IconCheck, IconX } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
@@ -16,6 +17,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminPayoutsPage() {
+  const { t, tf, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [actionError, setActionError] = useState('');
   const queryClient = useQueryClient();
@@ -62,10 +64,10 @@ export default function AdminPayoutsPage() {
   const payouts = data?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          Payouts
+          {t('Payouts')}
           <span className="vw-map-count">{data?.count ?? payouts.length}</span>
         </h1>
         <div className="vw-page-filters">
@@ -73,7 +75,7 @@ export default function AdminPayoutsPage() {
             value={statusFilter}
             onChange={setStatusFilter}
             options={STATUS_FILTERS}
-            placeholder="All statuses"
+            placeholder={t('All statuses')}
             searchable={false}
           />
         </div>
@@ -84,49 +86,49 @@ export default function AdminPayoutsPage() {
       )}
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : payouts.length === 0 ? (
-        <EmptyState title="No payouts found" description="No payouts match your filters." />
+        <EmptyState title={t('No payouts found')} description={t('No payouts match your filters.')} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Owner</th>
-                <th>Amount</th>
-                <th>Method</th>
-                <th>Reference</th>
-                <th>Status</th>
-                <th>Requested</th>
-                <th>Processed</th>
-                <th>Actions</th>
+                <th>{t('ID')}</th>
+                <th>{t('Owner')}</th>
+                <th>{t('Amount')}</th>
+                <th>{t('Method')}</th>
+                <th>{t('Reference')}</th>
+                <th>{t('Status')}</th>
+                <th>{t('Requested')}</th>
+                <th>{t('Processed')}</th>
+                <th>{t('Actions')}</th>
               </tr>
             </thead>
             <tbody>
               {payouts.map((p) => (
                 <tr key={p.id}>
-                  <td data-label="ID" className="vw-text-muted">#{p.id}</td>
-                  <td data-label="Owner">
-                    <span className="vw-owner-cell" title={ownerEmails[p.owner] || `Owner #${p.owner}`}>
-                      {ownerEmails[p.owner] || `Owner #${p.owner}`}
+                  <td data-label={t('ID')} className="vw-text-muted">#{p.id}</td>
+                  <td data-label={t('Owner')}>
+                    <span className="vw-owner-cell" title={ownerEmails[p.owner] || tf('Owner #{n}', { n: p.owner })}>
+                      {ownerEmails[p.owner] || tf('Owner #{n}', { n: p.owner })}
                     </span>
                   </td>
-                  <td data-label="Amount">
+                  <td data-label={t('Amount')}>
                     <span className="vw-price-value">${Number(p.amount).toFixed(2)}</span>
                   </td>
-                  <td data-label="Method">
+                  <td data-label={t('Method')}>
                     <span className="vw-city-chip">{String(p.payment_method || '').replace('_', ' ')}</span>
                   </td>
-                  <td data-label="Reference" className="vw-text-muted">{p.transaction_ref || '—'}</td>
-                  <td data-label="Status">
+                  <td data-label={t('Reference')} className="vw-text-muted">{p.transaction_ref || '—'}</td>
+                  <td data-label={t('Status')}>
                     <span className={`vw-st-pill po-${p.status}`}>
                       <i />
                       {(STATUS_FILTERS.find((f) => f.value === p.status)?.label) || p.status}
                     </span>
                   </td>
-                  <td data-label="Requested">{new Date(p.created_at).toLocaleDateString()}</td>
-                  <td data-label="Processed">
+                  <td data-label={t('Requested')}>{new Date(p.created_at).toLocaleDateString()}</td>
+                  <td data-label={t('Processed')}>
                     {p.processed_at
                       ? new Date(p.processed_at).toLocaleDateString()
                       : <span className="vw-text-muted">—</span>}
@@ -137,7 +139,7 @@ export default function AdminPayoutsPage() {
                         <button
                           className="vw-btn-icon vw-text-success"
                           onClick={() => approveMutation.mutate(p.id)}
-                          title="Approve"
+                          title={t('Approve')}
                           disabled={approveMutation.isPending}
                         >
                           <IconCheck size={16} />
@@ -145,7 +147,7 @@ export default function AdminPayoutsPage() {
                         <button
                           className="vw-btn-icon vw-text-danger"
                           onClick={() => rejectMutation.mutate(p.id)}
-                          title="Reject"
+                          title={t('Reject')}
                           disabled={rejectMutation.isPending}
                         >
                           <IconX size={16} />

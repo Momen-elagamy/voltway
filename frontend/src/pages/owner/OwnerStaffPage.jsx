@@ -3,8 +3,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getOwnerStaff, addStaff, removeStaff, getOwnerStations } from '../../api/owner';
 import { LoadingState, EmptyState } from '../../components/ui';
 import { IconStaff, IconPlus, IconTrash } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
-const ROLE_OPTIONS = ['Operator', 'Technician', 'Manager'];
+const ROLE_OPTIONS = [t('Operator'), 'Technician', 'Manager'];
 
 const AVATAR_COLORS = ['var(--vw-primary)', '#2563eb', 'var(--vw-warning)', '#7c3aed', '#be185d', '#0e7490'];
 
@@ -21,6 +22,7 @@ function staffInitials(s) {
 }
 
 export default function OwnerStaffPage() {
+  const { t, tf, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ station: '', user_email: '', role: 'Operator' });
@@ -53,7 +55,7 @@ export default function OwnerStaffPage() {
   });
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <div className="vw-page-header-row">
           <h1 className="vw-page-title">
@@ -65,7 +67,7 @@ export default function OwnerStaffPage() {
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
         <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => setShowForm(!showForm)}>
-          {showForm ? 'Cancel' : <><IconPlus size={14} /> Add Staff</>}
+          {showForm ? 'Cancel' : <><IconPlus size={14} /> {t('Add Staff')}</>}
         </button>
       </div>
 
@@ -73,13 +75,13 @@ export default function OwnerStaffPage() {
         <div className="vw-card vw-staff-form-card">
           <div className="vw-card-body vw-staff-form-grid">
             <div className="vw-form-group">
-              <label className="vw-label">Station *</label>
+              <label className="vw-label">{t('Station *')}</label>
               <select
                 className="vw-input"
                 value={form.station}
                 onChange={(e) => setForm({ ...form, station: e.target.value })}
               >
-                <option value="">Select station</option>
+                <option value="">{t('Select station')}</option>
                 {stations.map((s) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
@@ -87,7 +89,7 @@ export default function OwnerStaffPage() {
             </div>
 
             <div className="vw-form-group vw-staff-user-field">
-              <label className="vw-label">Staff member email *</label>
+              <label className="vw-label">{t('Staff member email *')}</label>
               <input
                 type="email"
                 className="vw-input"
@@ -98,12 +100,12 @@ export default function OwnerStaffPage() {
             </div>
 
             <div className="vw-form-group">
-              <label className="vw-label">Role</label>
+              <label className="vw-label">{t('Role')}</label>
               <input
                 className="vw-input"
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
-                placeholder="e.g. Operator"
+                placeholder={t('e.g. Operator')}
               />
             </div>
             <div className="vw-form-group">
@@ -120,13 +122,13 @@ export default function OwnerStaffPage() {
           </div>
 
           <div className="vw-staff-role-hints">
-            Quick pick:
+            {t('Quick pick:')}
             {ROLE_OPTIONS.map((r) => (
               <button key={r} type="button" className={`vw-issue-chip${form.role === r ? ' is-active' : ''}`} onClick={() => setForm({ ...form, role: r })}>
-                {r}
+                {t(r)}
               </button>
             ))}
-            — or type any custom role above.
+            {t('— or type any custom role above.')}
           </div>
 
           {addMutation.isError && (
@@ -139,24 +141,24 @@ export default function OwnerStaffPage() {
 
       {isLoading ? <LoadingState /> : staff.length === 0 ? (
         <div className="vw-card">
-          <EmptyState title="No staff members yet" description="Add your first team member to get started." />
+          <EmptyState title={t('No staff members yet')} description={t('Add your first team member to get started.')} />
         </div>
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>Member</th>
-                <th>Station</th>
-                <th>Role</th>
-                <th>Joined</th>
+                <th>{t('Member')}</th>
+                <th>{t('Station')}</th>
+                <th>{t('Role')}</th>
+                <th>{t('Joined')}</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {staff.map((s) => (
                 <tr key={s.id}>
-                  <td data-label="Member">
+                  <td data-label={t('Member')}>
                     <div className="vw-user-cell">
                       <span className="vw-user-avatar" style={{ background: avatarColor(s.user_email) }}>
                         {staffInitials(s)}
@@ -167,11 +169,11 @@ export default function OwnerStaffPage() {
                       </div>
                     </div>
                   </td>
-                  <td data-label="Station">{s.station_name}</td>
-                  <td data-label="Role">
+                  <td data-label={t('Station')}>{s.station_name}</td>
+                  <td data-label={t('Role')}>
                     <span className="vw-role-chip is-customer">{s.role}</span>
                   </td>
-                  <td data-label="Joined" className="vw-text-muted">
+                  <td data-label={t('Joined')} className="vw-text-muted">
                     {new Date(s.joined_at).toLocaleDateString()}
                   </td>
                   <td data-label="">
@@ -179,7 +181,7 @@ export default function OwnerStaffPage() {
                       className="vw-action-circle is-danger"
                       onClick={() => removeMutation.mutate(s.id)}
                       disabled={removeMutation.isPending}
-                      title={`Remove ${s.user_name || s.user_email}`}
+                      title={tf('Remove {name}', { name: s.user_name || s.user_email })}
                     >
                       <IconTrash size={15} />
                     </button>

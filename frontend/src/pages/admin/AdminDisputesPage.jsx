@@ -9,6 +9,7 @@ import {
 } from '../../api/admin';
 import SelectMenu from '../../components/SelectMenu';
 import { EmptyState, ErrorState, LoadingState, Modal } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const TYPE_OPTIONS = [
   ['payment', 'Payment'],
@@ -29,7 +30,7 @@ const STATUS_FILTERS = [
 
 const TYPE_LABELS = Object.fromEntries(TYPE_OPTIONS);
 
-function formatDate(iso) {
+function formatDate(iso, lang) {
   if (!iso) return '-';
   return new Date(iso).toLocaleString(undefined, {
     month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -89,7 +90,7 @@ function DisputeDetailModal({ dispute, onClose }) {
           <div>
             <h3 id="dispute-detail-title" className="vw-modal-title">{dispute.subject}</h3>
             <p className="vw-cell-subtitle">
-              #{dispute.id} &middot; Filed by {dispute.user_email} &middot; {formatDate(dispute.created_at)}
+              #{dispute.id} &middot; Filed by {dispute.user_email} &middot; {formatDate(dispute.created_at, lang)}
             </p>
           </div>
           <span className={`vw-st-pill dp-${dispute.status}`}>
@@ -100,47 +101,47 @@ function DisputeDetailModal({ dispute, onClose }) {
 
         <div className="vw-detail-grid">
           <div className="vw-detail-item">
-            <span className="vw-detail-label">Type</span>
+            <span className="vw-detail-label">{t('Type')}</span>
             <span>{TYPE_LABELS[dispute.dispute_type] || dispute.dispute_type}</span>
           </div>
           <div className="vw-detail-item">
-            <span className="vw-detail-label">Assigned To</span>
+            <span className="vw-detail-label">{t('Assigned To')}</span>
             <span>{dispute.assigned_to_email || 'Unassigned'}</span>
           </div>
           <div className="vw-detail-item">
-            <span className="vw-detail-label">Related Booking</span>
+            <span className="vw-detail-label">{t('Related Booking')}</span>
             <span>{dispute.booking ? `#${dispute.booking}` : '-'}</span>
           </div>
           <div className="vw-detail-item">
-            <span className="vw-detail-label">Charging Session</span>
+            <span className="vw-detail-label">{t('Charging Session')}</span>
             <span>{dispute.charging_session ? `#${dispute.charging_session}` : '-'}</span>
           </div>
           <div className="vw-detail-item">
-            <span className="vw-detail-label">Payment</span>
+            <span className="vw-detail-label">{t('Payment')}</span>
             <span>{dispute.payment ? `#${dispute.payment}` : '-'}</span>
           </div>
           <div className="vw-detail-item">
-            <span className="vw-detail-label">Last Updated</span>
-            <span>{formatDate(dispute.updated_at)}</span>
+            <span className="vw-detail-label">{t('Last Updated')}</span>
+            <span>{formatDate(dispute.updated_at, lang)}</span>
           </div>
         </div>
 
         <div className="vw-form-group">
-          <span className="vw-detail-label">Description</span>
+          <span className="vw-detail-label">{t('Description')}</span>
           <p className="vw-dispute-description">{dispute.description}</p>
         </div>
 
         {actionable && (
           <>
             <div className="vw-form-group">
-              <label className="vw-label">Assign to staff member</label>
+              <label className="vw-label">{t('Assign to staff member')}</label>
               <div className="vw-inline-actions">
                 <select
                   className="vw-select"
                   value={assignee}
                   onChange={(e) => setAssignee(e.target.value)}
                 >
-                  <option value="">Select user...</option>
+                  <option value="">{t('Select user...')}</option>
                   {(usersData?.results || []).map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.email} ({u.role})
@@ -158,18 +159,18 @@ function DisputeDetailModal({ dispute, onClose }) {
             </div>
 
             <div className="vw-form-group">
-              <label className="vw-label">Resolution notes</label>
+              <label className="vw-label">{t('Resolution notes')}</label>
               <textarea
                 className="vw-textarea"
                 rows={2}
                 value={resolution}
                 onChange={(e) => setResolution(e.target.value)}
-                placeholder="Describe how the dispute was resolved..."
+                placeholder={t('Describe how the dispute was resolved...')}
               />
             </div>
 
             <div className="vw-form-group">
-              <label className="vw-label">Refund amount ($)</label>
+              <label className="vw-label">{t('Refund amount ($)')}</label>
               <input
                 type="number"
                 step="0.01"
@@ -181,12 +182,12 @@ function DisputeDetailModal({ dispute, onClose }) {
             </div>
 
             <div className="vw-form-group">
-              <label className="vw-label">Rejection reason (only used when rejecting)</label>
+              <label className="vw-label">{t('Rejection reason (only used when rejecting)')}</label>
               <input
                 className="vw-input"
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Why is this dispute being rejected?"
+                placeholder={t('Why is this dispute being rejected?')}
               />
             </div>
           </>
@@ -194,7 +195,7 @@ function DisputeDetailModal({ dispute, onClose }) {
 
         {!actionable && dispute.resolution && (
           <div className="vw-form-group">
-            <span className="vw-detail-label">Resolution</span>
+            <span className="vw-detail-label">{t('Resolution')}</span>
             <p className="vw-dispute-description">{dispute.resolution}</p>
           </div>
         )}
@@ -202,7 +203,7 @@ function DisputeDetailModal({ dispute, onClose }) {
         {actionError && <div className="vw-alert vw-alert-danger" role="alert">{actionError}</div>}
 
         <div className="vw-modal-actions">
-          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Close</button>
+          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>{t('Close')}</button>
           {actionable && (
             <>
               <button
@@ -211,7 +212,7 @@ function DisputeDetailModal({ dispute, onClose }) {
                 disabled={busy || !rejectReason.trim()}
                 onClick={() => rejectMutation.mutate()}
               >
-                Reject
+                {t('Reject')}
               </button>
               <button
                 type="button"
@@ -219,7 +220,7 @@ function DisputeDetailModal({ dispute, onClose }) {
                 disabled={busy || !resolution.trim()}
                 onClick={() => resolveMutation.mutate()}
               >
-                Resolve
+                {t('Resolve')}
               </button>
             </>
           )}
@@ -229,6 +230,7 @@ function DisputeDetailModal({ dispute, onClose }) {
 }
 
 export default function AdminDisputesPage() {
+  const { t, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [selectedId, setSelectedId] = useState(null);
@@ -245,53 +247,53 @@ export default function AdminDisputesPage() {
   const selected = disputes.find((d) => d.id === selectedId) || null;
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          Disputes
+          {t('Disputes')}
           <span className="vw-map-count">{data?.count ?? disputes.length}</span>
         </h1>
         <div className="vw-page-filters">
           <SelectMenu
             value={typeFilter}
             onChange={setTypeFilter}
-            options={[{ value: '', label: 'All types' }, ...TYPE_OPTIONS.map(([value, label]) => ({ value, label }))]}
-            placeholder="All types"
+            options={[{ value: '', label: t('All types') }, ...TYPE_OPTIONS.map(([value, label]) => ({ value, label }))]}
+            placeholder={t('All types')}
             searchable={false}
           />
           <SelectMenu
             value={statusFilter}
             onChange={setStatusFilter}
             options={STATUS_FILTERS}
-            placeholder="All statuses"
+            placeholder={t('All statuses')}
             searchable={false}
           />
         </div>
       </div>
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : disputes.length === 0 ? (
-        <EmptyState title="No disputes found" description="No disputes match your filters." />
+        <EmptyState title={t('No disputes found')} description={t('No disputes match your filters.')} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Subject</th>
-                <th>Customer</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Assigned To</th>
-                <th>Created</th>
+                <th>{t('ID')}</th>
+                <th>{t('Subject')}</th>
+                <th>{t('Customer')}</th>
+                <th>{t('Type')}</th>
+                <th>{t('Status')}</th>
+                <th>{t('Assigned To')}</th>
+                <th>{t('Created')}</th>
               </tr>
             </thead>
             <tbody>
               {disputes.map((d) => (
                 <tr key={d.id} style={{ cursor: 'pointer' }} onClick={() => setSelectedId(d.id)}>
-                  <td data-label="ID" className="vw-text-muted">#{d.id}</td>
-                  <td data-label="Subject">
+                  <td data-label={t('ID')} className="vw-text-muted">#{d.id}</td>
+                  <td data-label={t('Subject')}>
                     <div className="vw-user-cell-text">
                       <strong>{d.subject}</strong>
                       {d.description && (
@@ -299,24 +301,24 @@ export default function AdminDisputesPage() {
                       )}
                     </div>
                   </td>
-                  <td data-label="Customer">
+                  <td data-label={t('Customer')}>
                     <span className="vw-owner-cell" title={d.user_email}>{d.user_email}</span>
                   </td>
-                  <td data-label="Type">
+                  <td data-label={t('Type')}>
                     <span className={`vw-type-chip dt-${d.dispute_type}`}>
                       {TYPE_LABELS[d.dispute_type] || d.dispute_type}
                     </span>
                   </td>
-                  <td data-label="Status">
+                  <td data-label={t('Status')}>
                     <span className={`vw-st-pill dp-${d.status}`}>
                       <i />
                       {(STATUS_FILTERS.find((f) => f.value === d.status)?.label) || d.status}
                     </span>
                   </td>
-                  <td data-label="Assigned To" className="vw-text-muted">
-                    {d.assigned_to_email || <em>Unassigned</em>}
+                  <td data-label={t('Assigned To')} className="vw-text-muted">
+                    {d.assigned_to_email || <em>{t('Unassigned')}</em>}
                   </td>
-                  <td data-label="Created">{formatDate(d.created_at)}</td>
+                  <td data-label={t('Created')}>{formatDate(d.created_at, lang)}</td>
                 </tr>
               ))}
             </tbody>

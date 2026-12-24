@@ -4,6 +4,7 @@ import { getAdminPayments, adminPaymentAction } from '../../api/admin';
 import SelectMenu from '../../components/SelectMenu';
 import { IconCheck, IconX, IconInfo } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState, Modal } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
@@ -31,17 +32,17 @@ function PaymentDetailModal({ payment, onClose }) {
   if (!payment) return null;
 
   const rows = [
-    ['Payment ID', `#${payment.id}`],
-    ['User', payment.user_email || '-'],
-    ['Amount', `$${Number(payment.amount).toFixed(2)}`],
-    ['Platform Fee', `$${Number(payment.platform_fee).toFixed(2)}`],
-    ['Owner Payout', `$${Number(payment.owner_payout).toFixed(2)}`],
-    ['Method', payment.method],
-    ['Transaction ID', payment.transaction_id || '-'],
-    ['Related Booking', payment.booking ? `#${payment.booking}` : '-'],
-    ['Charging Session', payment.charging_session ? `#${payment.charging_session}` : '-'],
-    ['Created', formatDate(payment.created_at)],
-    ['Last Updated', formatDate(payment.updated_at)],
+    [t('Payment ID'), `#${payment.id}`],
+    [t('User'), payment.user_email || '-'],
+    [t('Amount'), `$${Number(payment.amount).toFixed(2)}`],
+    [t('Platform Fee'), `$${Number(payment.platform_fee).toFixed(2)}`],
+    [t('Owner Payout'), `$${Number(payment.owner_payout).toFixed(2)}`],
+    [t('Method'), payment.method],
+    [t('Transaction ID'), payment.transaction_id || '-'],
+    [t('Related Booking'), payment.booking ? `#${payment.booking}` : '-'],
+    [t('Charging Session'), payment.charging_session ? `#${payment.charging_session}` : '-'],
+    [t('Created'), formatDate(payment.created_at, lang)],
+    [t('Last Updated'), formatDate(payment.updated_at, lang)],
   ];
 
   const transactions = payment.transactions || [];
@@ -65,24 +66,24 @@ function PaymentDetailModal({ payment, onClose }) {
         </div>
         {transactions.length > 0 && (
           <div className="vw-form-group" style={{ marginTop: '1.15rem' }}>
-            <span className="vw-detail-label">Transaction History</span>
+            <span className="vw-detail-label">{t('Transaction History')}</span>
             <div className="vw-table-wrap" style={{ marginTop: '0.5rem' }}>
               <table className="vw-table">
                 <thead>
                   <tr>
-                    <th>Type</th>
-                    <th>Amount</th>
-                    <th>Description</th>
-                    <th>Date</th>
+                    <th>{t('Type')}</th>
+                    <th>{t('Amount')}</th>
+                    <th>{t('Description')}</th>
+                    <th>{t('Date')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {transactions.map((t) => (
                     <tr key={t.id}>
-                  <td data-label="Type">{t.type}</td>
-                  <td data-label="Amount">${Number(t.amount).toFixed(2)}</td>
-                  <td data-label="Description" className="vw-text-muted">{t.description || '-'}</td>
-                  <td data-label="Date">{formatDate(t.created_at)}</td>
+                  <td data-label={t('Type')}>{t.type}</td>
+                  <td data-label={t('Amount')}>${Number(t.amount).toFixed(2)}</td>
+                  <td data-label={t('Description')} className="vw-text-muted">{t.description || '-'}</td>
+                  <td data-label={t('Date')}>{formatDate(t.created_at, lang)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -91,13 +92,14 @@ function PaymentDetailModal({ payment, onClose }) {
           </div>
         )}
         <div className="vw-modal-actions">
-          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>Close</button>
+          <button type="button" className="vw-btn vw-btn-ghost" onClick={onClose}>{t('Close')}</button>
         </div>
     </Modal>
   );
 }
 
 export default function AdminPaymentsPage() {
+  const { t, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [detailId, setDetailId] = useState(null);
   const [actionError, setActionError] = useState('');
@@ -131,10 +133,10 @@ export default function AdminPaymentsPage() {
   const payments = data?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          Payments
+          {t('Payments')}
           <span className="vw-map-count">{data?.count ?? payments.length}</span>
         </h1>
         <div className="vw-page-filters">
@@ -142,7 +144,7 @@ export default function AdminPaymentsPage() {
             value={statusFilter}
             onChange={setStatusFilter}
             options={STATUS_FILTERS}
-            placeholder="All statuses"
+            placeholder={t('All statuses')}
             searchable={false}
           />
         </div>
@@ -153,54 +155,54 @@ export default function AdminPaymentsPage() {
       )}
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : payments.length === 0 ? (
-        <EmptyState title="No payments found" description="No payments match your filters." />
+        <EmptyState title={t('No payments found')} description={t('No payments match your filters.')} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>User</th>
-                <th>Amount</th>
-                <th>Platform Fee</th>
-                <th>Method</th>
-                <th>Status</th>
-                <th>Date</th>
-                <th>Actions</th>
+                <th>{t('ID')}</th>
+                <th>{t('User')}</th>
+                <th>{t('Amount')}</th>
+                <th>{t('Platform Fee')}</th>
+                <th>{t('Method')}</th>
+                <th>{t('Status')}</th>
+                <th>{t('Date')}</th>
+                <th>{t('Actions')}</th>
               </tr>
             </thead>
             <tbody>
               {payments.map((p) => (
                 <tr key={p.id}>
-                  <td data-label="ID" className="vw-text-muted">#{p.id}</td>
-                  <td data-label="User">
+                  <td data-label={t('ID')} className="vw-text-muted">#{p.id}</td>
+                  <td data-label={t('User')}>
                     <span className="vw-owner-cell" title={p.user_email}>{p.user_email}</span>
                   </td>
-                  <td data-label="Amount">
+                  <td data-label={t('Amount')}>
                     <span className="vw-price-value">${Number(p.amount).toFixed(2)}</span>
                   </td>
-                  <td data-label="Platform Fee" className="vw-text-muted">
+                  <td data-label={t('Platform Fee')} className="vw-text-muted">
                     ${Number(p.platform_fee).toFixed(2)}
                   </td>
-                  <td data-label="Method">
+                  <td data-label={t('Method')}>
                     <span className="vw-city-chip">{METHOD_LABELS[p.method] || p.method}</span>
                   </td>
-                  <td data-label="Status">
+                  <td data-label={t('Status')}>
                     <span className={`vw-st-pill pm-${p.status}`}>
                       <i />
                       {(STATUS_FILTERS.find((f) => f.value === p.status)?.label) || p.status}
                     </span>
                   </td>
-                  <td data-label="Date">{new Date(p.created_at).toLocaleDateString()}</td>
+                  <td data-label={t('Date')}>{new Date(p.created_at).toLocaleDateString()}</td>
                   <td data-label="">
                     <div className="vw-flex vw-gap-sm">
                       {p.status === 'pending' && (
                         <button
                           className="vw-btn-icon vw-text-success"
                           onClick={() => completeMutation.mutate(p.id)}
-                          title="Complete"
+                          title={t('Complete')}
                           disabled={completeMutation.isPending}
                         >
                           <IconCheck size={16} />
@@ -210,7 +212,7 @@ export default function AdminPaymentsPage() {
                         <button
                           className="vw-btn-icon vw-text-danger"
                           onClick={() => refundMutation.mutate(p.id)}
-                          title="Refund"
+                          title={t('Refund')}
                           disabled={refundMutation.isPending}
                         >
                           <IconX size={16} />
@@ -219,7 +221,7 @@ export default function AdminPaymentsPage() {
                       <button
                         className="vw-btn-icon"
                         onClick={() => setDetailId(p.id)}
-                        title="Details"
+                        title={t('Details')}
                       >
                         <IconInfo size={16} />
                       </button>

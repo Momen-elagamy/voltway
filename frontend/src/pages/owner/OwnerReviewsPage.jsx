@@ -5,6 +5,7 @@ import SelectMenu from '../../components/SelectMenu';
 import { StarRating } from '../../components/StarRating';
 import { IconReview } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const RATING_FILTERS = [
   { value: '', label: 'All ratings' },
@@ -24,6 +25,7 @@ function avatarColor(email) {
 }
 
 export default function OwnerReviewsPage() {
+  const { t, tf, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [ratingFilter, setRatingFilter] = useState('');
   const [respondingTo, setRespondingTo] = useState(null);
@@ -51,11 +53,11 @@ export default function OwnerReviewsPage() {
   const reviews = data?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <div className="vw-page-header-row">
           <h1 className="vw-page-title">
-            <IconReview size={20} /> Reviews
+            <IconReview size={20} /> {t('Reviews')}
             <span className="vw-map-count">{data?.count ?? reviews.length}</span>
           </h1>
           <div style={{ minWidth: 180 }}>
@@ -63,7 +65,7 @@ export default function OwnerReviewsPage() {
               value={ratingFilter}
               onChange={setRatingFilter}
               options={RATING_FILTERS}
-              placeholder="All ratings"
+              placeholder={t('All ratings')}
               searchable={false}
             />
           </div>
@@ -74,7 +76,7 @@ export default function OwnerReviewsPage() {
         <div className="vw-stats-grid" style={{ marginBottom: 16 }}>
           <div className="vw-stat-card">
             <div className="vw-stat-card-header">
-              <span className="vw-stat-label">Average Rating</span>
+              <span className="vw-stat-label">{t('Average Rating')}</span>
               <span className="vw-stat-icon"><IconReview size={18} /></span>
             </div>
             <div className="vw-stat-value" style={{ color: 'var(--vw-primary)' }}>
@@ -83,7 +85,7 @@ export default function OwnerReviewsPage() {
           </div>
           <div className="vw-stat-card" style={{ gridColumn: 'span 3' }}>
             <div className="vw-stat-card-header">
-              <span className="vw-stat-label">{stats.total_reviews || 0} total reviews</span>
+              <span className="vw-stat-label">{tf('{n} total reviews', { n: stats.total_reviews || 0 })}</span>
             </div>
             <div style={{ marginTop: 8 }}>
               {[5, 4, 3, 2, 1].map((star) => {
@@ -106,10 +108,10 @@ export default function OwnerReviewsPage() {
       )}
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : reviews.length === 0 ? (
         <div className="vw-card">
-          <EmptyState title="No reviews yet" description="Driver feedback will appear here." />
+          <EmptyState title={t('No reviews yet')} description={t('Driver feedback will appear here.')} />
         </div>
       ) : (
         <div className="vw-app-list">
@@ -121,7 +123,7 @@ export default function OwnerReviewsPage() {
 
               <div className="vw-app-main">
                 <div className="vw-owner-row-titlerow">
-                  <strong>{r.title || `${r.rating}/5 review`}</strong>
+                  <strong>{r.title || tf('{n}/5 review', { n: r.rating })}</strong>
                   <StarRating value={r.rating} size={13} />
                   <small>{new Date(r.created_at).toLocaleDateString()}</small>
                 </div>
@@ -133,7 +135,7 @@ export default function OwnerReviewsPage() {
 
                 {r.owner_response ? (
                   <div className="vw-owner-response-box">
-                    <strong>Your response:</strong> {r.owner_response}
+                    <strong>{t('Your response:')}</strong> {r.owner_response}
                   </div>
                 ) : respondingTo === r.id ? (
                   <div className="vw-response-inline">
@@ -142,10 +144,10 @@ export default function OwnerReviewsPage() {
                       rows={2}
                       value={responseText}
                       onChange={(e) => setResponseText(e.target.value)}
-                      placeholder="Write a professional response..."
+                      placeholder={t('Write a professional response...')}
                     />
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                      <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => { setRespondingTo(null); setResponseText(''); }}>Cancel</button>
+                      <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => { setRespondingTo(null); setResponseText(''); }}>{t('Cancel')}</button>
                       <button
                         className="vw-btn vw-btn-primary vw-btn-sm"
                         onClick={() => respondMutation.mutate({ id: r.id, response: responseText })}

@@ -6,6 +6,7 @@ import { getOwnerChargers, createStationCharger, updateOwnerCharger, deleteOwner
 import SelectMenu from '../../components/SelectMenu';
 import { IconPlus, IconTrash } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
@@ -16,6 +17,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function OwnerChargersPage() {
+  const { t, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
@@ -80,11 +82,11 @@ export default function OwnerChargersPage() {
   };
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <div className="vw-page-header-row">
           <h1 className="vw-page-title">
-            Chargers
+            {t('Chargers')}
             <span className="vw-map-count">{data?.count ?? chargers.length}</span>
           </h1>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -93,12 +95,12 @@ export default function OwnerChargersPage() {
                 value={statusFilter}
                 onChange={setStatusFilter}
                 options={STATUS_FILTERS}
-                placeholder="All statuses"
+                placeholder={t('All statuses')}
                 searchable={false}
               />
             </div>
             <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => { setShowForm(!showForm); setEditTarget(null); reset(); }}>
-              {showForm ? 'Cancel' : <><IconPlus size={14} /> Add Charger</>}
+              {showForm ? 'Cancel' : <><IconPlus size={14} /> {t('Add Charger')}</>}
             </button>
           </div>
         </div>
@@ -112,9 +114,9 @@ export default function OwnerChargersPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, alignItems: 'end' }}>
                 {!editTarget && (
                   <div>
-                    <label className="vw-label">Station *</label>
+                    <label className="vw-label">{t('Station *')}</label>
                     <select className={`vw-input ${errors.station ? 'vw-input-error' : ''}`} {...register('station', { required: true })}>
-                      <option value="">Select station</option>
+                      <option value="">{t('Select station')}</option>
                       {stations.map((s) => (
                         <option key={s.id} value={s.id}>{s.name}</option>
                       ))}
@@ -122,7 +124,7 @@ export default function OwnerChargersPage() {
                   </div>
                 )}
                 <div>
-                  <label className="vw-label">Connector Type *</label>
+                  <label className="vw-label">{t('Connector Type *')}</label>
                   <select className={`vw-input ${errors.connector_type ? 'vw-input-error' : ''}`} {...register('connector_type', { required: true })}>
                     <option value="CCS">CCS</option>
                     <option value="CHAdeMO">CHAdeMO</option>
@@ -132,11 +134,11 @@ export default function OwnerChargersPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="vw-label">Power (kW) *</label>
+                  <label className="vw-label">{t('Power (kW) *')}</label>
                   <input type="number" step="0.01" className={`vw-input ${errors.power_kw ? 'vw-input-error' : ''}`} {...register('power_kw', { required: true })} />
                 </div>
                 <div>
-                  <label className="vw-label">Price ($/kWh) *</label>
+                  <label className="vw-label">{t('Price ($/kWh) *')}</label>
                   <input type="number" step="0.0001" className={`vw-input ${errors.price_per_kwh ? 'vw-input-error' : ''}`} {...register('price_per_kwh', { required: true })} />
                 </div>
                 <div>
@@ -151,12 +153,12 @@ export default function OwnerChargersPage() {
       )}
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : chargers.length === 0 ? (
         <div className="vw-card">
           <EmptyState
-            title="No chargers found"
-            action={<Link to="/owner/stations" className="vw-btn vw-btn-primary vw-btn-sm">Go to Stations</Link>}
+            title={t('No chargers found')}
+            action={<Link to="/owner/stations" className="vw-btn vw-btn-primary vw-btn-sm">{t('Go to Stations')}</Link>}
           />
         </div>
       ) : (
@@ -174,11 +176,11 @@ export default function OwnerChargersPage() {
                   <span>${Number(c.price_per_kwh).toFixed(4)}/kWh</span>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="vw-btn vw-btn-outline vw-btn-sm" style={{ flex: 1 }} onClick={() => startEdit(c)}>Edit</button>
+                  <button className="vw-btn vw-btn-outline vw-btn-sm" style={{ flex: 1 }} onClick={() => startEdit(c)}>{t('Edit')}</button>
                   {confirmDelete === c.id ? (
                     <div style={{ display: 'flex', gap: 4, flex: 1 }}>
-                      <button className="vw-btn vw-btn-danger vw-btn-sm" style={{ flex: 1 }} onClick={() => deleteMutation.mutate(c.id)} disabled={deleteMutation.isPending}>Confirm</button>
-                      <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(null)}>Cancel</button>
+                      <button className="vw-btn vw-btn-danger vw-btn-sm" style={{ flex: 1 }} onClick={() => deleteMutation.mutate(c.id)} disabled={deleteMutation.isPending}>{t('Confirm')}</button>
+                      <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(null)}>{t('Cancel')}</button>
                     </div>
                   ) : (
                     <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(c.id)}>

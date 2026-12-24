@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { IconCheck, IconClose, IconAlertTriangle } from './icons';
+import { useUi } from '../lib/ui/UiContext';
 
 const ToastContext = createContext(null);
 
@@ -12,6 +13,7 @@ const VARIANTS = {
 };
 
 function ToastItem({ toast }) {
+  const { t } = useUi();
   const reduceMotion = useReducedMotion();
   const { icon: Icon, className } = VARIANTS[toast.variant] || VARIANTS.info;
 
@@ -26,7 +28,7 @@ function ToastItem({ toast }) {
     >
       <Icon size={15} />
       <span className="vw-toast-message">{toast.message}</span>
-      <button type="button" className="vw-toast-close" aria-label="Dismiss notification" onClick={toast.dismiss}>
+      <button type="button" className="vw-toast-close" aria-label={t('Dismiss notification')} onClick={toast.dismiss}>
         <IconClose size={13} />
       </button>
     </motion.div>

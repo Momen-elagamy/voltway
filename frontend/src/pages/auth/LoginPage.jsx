@@ -11,6 +11,7 @@ import { AuthField, PasswordField, SubmitButton } from '../../components/auth/Au
 import { describeAuthError } from '../../components/auth/authErrors';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { IconZap } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const loginSchema = z.object({
   email: z
@@ -23,7 +24,8 @@ const loginSchema = z.object({
 });
 
 export default function LoginPage() {
-  usePageTitle('Sign in');
+  const { t, dir, lang } = useUi();
+  usePageTitle(t('Sign in'));
   const { login } = useAuth();
   const location = useLocation();
   // Route guards stash the page the user actually wanted in state.from
@@ -73,18 +75,18 @@ export default function LoginPage() {
         <div className="vw-auth-logo">
           <span className="vw-auth-logo-icon"><IconZap size={22} /></span>
         </div>
-        <h2 className="vw-auth-title">Welcome back</h2>
-        <p className="vw-auth-subtitle">Sign in to your VoltWay account</p>
+        <h2 className="vw-auth-title">{t('Welcome back')}</h2>
+        <p className="vw-auth-subtitle">{t('Sign in to your VoltWay account')}</p>
 
         {error && (
-          <div className="vw-alert vw-alert-danger" role="alert">{error}</div>
+          <div className="vw-alert vw-alert-danger" role="alert">{t(error)}</div>
         )}
 
         <form className="vw-auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
           <AuthField
             id="email"
             type="email"
-            label="Email"
+            label={t('Email')}
             placeholder="you@example.com"
             autoComplete="email"
             registration={register('email')}
@@ -93,8 +95,8 @@ export default function LoginPage() {
 
           <PasswordField
             id="password"
-            label="Password"
-            placeholder="Your password"
+            label={t('Password')}
+            placeholder={t('Your password')}
             autoComplete="current-password"
             registration={register('password')}
             error={errors.password?.message}
@@ -104,7 +106,7 @@ export default function LoginPage() {
             <AuthField
               id="otp"
               type="text"
-              label="Authentication code"
+              label={t('Authentication code')}
               placeholder="123456"
               autoComplete="one-time-code"
               inputMode="numeric"
@@ -114,33 +116,32 @@ export default function LoginPage() {
             />
           )}
 
-          <SubmitButton busy={busy} busyText="Signing in...">
-            Sign in
+          <SubmitButton busy={busy} busyText={t('Signing in...')}>
+            {t('Sign in')}
           </SubmitButton>
         </form>
 
         {DEMO_MODE && (
           <div className="vw-demo-login">
-            <p className="vw-demo-login-title">Demo build — no live network behind this</p>
+            <p className="vw-demo-login-title">{t('Demo build — no live network behind this')}</p>
             <p className="vw-demo-login-body">
-              Sign in with <strong>{DEMO_LOGIN.email}</strong> and <strong>{DEMO_LOGIN.password}</strong>,
-              or use the button below. Stations and bookings in this build are demo data.
+              {t('Sign in with')} <strong dir="ltr">{DEMO_LOGIN.email}</strong> {t('and')} <strong dir="ltr">{DEMO_LOGIN.password}</strong>. {t('Or use the button below. Stations and bookings in this build are demo data.')}
             </p>
             <button
               type="button"
               className="vw-btn vw-btn-ghost vw-btn-block"
               onClick={() => { setValue('email', DEMO_LOGIN.email); setValue('password', DEMO_LOGIN.password); handleSubmit(onSubmit)(); }}
             >
-              Sign in with the demo account
+              {t('Sign in with the demo account')}
             </button>
           </div>
         )}
 
         <p className="vw-auth-footer">
-          <Link to="/forgot-password">Forgot your password?</Link>
+          <Link to="/forgot-password">{t('Forgot your password?')}</Link>
         </p>
         <p className="vw-auth-footer">
-          Don&apos;t have an account? <Link to="/register">Create one</Link>
+          {t('Don')}{t('&apos;t have an account?')} <Link to="/register">{t('Create one')}</Link>
         </p>
       </AuthCard>
     </AuthLayout>

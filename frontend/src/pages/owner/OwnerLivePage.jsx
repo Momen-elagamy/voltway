@@ -4,6 +4,7 @@ import { getOwnerChargers } from '../../api/owner';
 import { getBackendOrigin } from '../../api/client';
 import { IconLive } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_META = {
   available: { label: 'Available', color: 'var(--vw-success)', cls: 'cs-available' },
@@ -13,6 +14,7 @@ const STATUS_META = {
 };
 
 export default function OwnerLivePage() {
+  const { t, tf, dir, lang } = useUi();
   const [liveData, setLiveData] = useState({});
   const [isConnected, setIsConnected] = useState(false);
   const wsRef = useRef(null);
@@ -84,7 +86,7 @@ export default function OwnerLivePage() {
   };
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <div className="vw-page-header-row">
           <h1 className="vw-page-title">
@@ -99,21 +101,21 @@ export default function OwnerLivePage() {
       </div>
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : chargers.length === 0 ? (
         <div className="vw-card">
-          <EmptyState title="No chargers to monitor" />
+          <EmptyState title={t('No chargers to monitor')} />
         </div>
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>Charger</th>
-                <th>Type</th>
-                <th>Power</th>
-                <th>Station</th>
-                <th>Status</th>
+                <th>{t('Charger')}</th>
+                <th>{t('Type')}</th>
+                <th>{t('Power')}</th>
+                <th>{t('Station')}</th>
+                <th>{t('Status')}</th>
               </tr>
             </thead>
             <tbody>
@@ -122,17 +124,17 @@ export default function OwnerLivePage() {
                 const meta = STATUS_META[key] || STATUS_META.offline;
                 return (
                   <tr key={c.id}>
-                    <td data-label="Charger" className="vw-text-muted">#{c.id}</td>
-                    <td data-label="Type">
+                    <td data-label={t('Charger')} className="vw-text-muted">#{c.id}</td>
+                    <td data-label={t('Type')}>
                       <span className={`vw-conn-chip t-${String(c.connector_type || '').toLowerCase().replace(/\s+/g, '')}`}>
                         {c.connector_type?.toUpperCase()}
                       </span>
                     </td>
-                    <td data-label="Power">
+                    <td data-label={t('Power')}>
                       <span className="vw-power-value"><strong>{c.power_kw}</strong> kW</span>
                     </td>
-                    <td data-label="Station">{c.station_name || `Station #${c.station}`}</td>
-                    <td data-label="Status">
+                    <td data-label={t('Station')}>{c.station_name || tf('Station #{n}', { n: c.station })}</td>
+                    <td data-label={t('Status')}>
                       <span className={`vw-st-pill ${meta.cls}`}>
                         <i style={key === 'occupied' ? { animation: 'vw-pulse-dot 1.4s infinite' } : undefined} />
                         {meta.label}

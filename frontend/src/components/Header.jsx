@@ -6,7 +6,7 @@ import { DEMO_MODE } from '../api/demoBackend';
 /* The switch is shown where every screen in the role's navigation is written in
    both languages. Driver screens are done; the owner and admin workspaces are
    still English, so those roles keep the switch hidden until their copy lands. */
-const LANG_SWITCH_ROLES = new Set(['customer']);
+const LANG_SWITCH_ROLES = new Set(['customer', 'station_owner', 'admin']);
 import { getNavItemsForRole, getNavSectionsForRole, getRoleLabel } from '../navigation/roleNavigation';
 import { IconUser, IconLogout, IconMenu, IconClose, IconZap } from './icons';
 import { useEffect, useRef, useState } from 'react';

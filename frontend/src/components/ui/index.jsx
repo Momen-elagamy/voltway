@@ -79,12 +79,13 @@ export function Modal({ open, onClose, title, children, footer, size = 'sm', lab
 }
 
 export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', onConfirm, onCancel, variant = 'danger' }) {
+  const { t } = useUi();
   return (
     <Modal open={open} onClose={onCancel} title={title}>
       <p className="vw-modal-message">{message}</p>
       <div className="vw-modal-actions">
-        <button type="button" className="vw-btn vw-btn-ghost" onClick={onCancel}>Cancel</button>
-        <button type="button" autoFocus className={`vw-btn vw-btn-${variant}`} onClick={onConfirm}>{confirmLabel}</button>
+        <button type="button" className="vw-btn vw-btn-ghost" onClick={onCancel}>{t('Cancel')}</button>
+        <button type="button" autoFocus className={`vw-btn vw-btn-${variant}`} onClick={onConfirm}>{t(confirmLabel)}</button>
       </div>
     </Modal>
   );
@@ -218,6 +219,7 @@ export function EmptyState({ icon, title, description, action }) {
 }
 
 export function LoadingState({ text = 'Loading...' }) {
+  const { t } = useUi();
   return (
     <div className="vw-loading-state">
       <div className="vw-spinner" />
@@ -229,7 +231,7 @@ export function LoadingState({ text = 'Loading...' }) {
 /** Shimmering placeholder blocks for initial page loads (no spinners). */
 export function SkeletonList({ rows = 3, card = false }) {
   return (
-    <div className="vw-skeleton-list" role="status" aria-label="Loading content" aria-live="polite">
+    <div className="vw-skeleton-list" role="status" aria-label={t('Loading content')} aria-live="polite">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className={`vw-skeleton ${card ? 'is-card' : 'is-row'}`} style={{ animationDelay: `${i * 0.12}s` }} />
       ))}
@@ -238,6 +240,7 @@ export function SkeletonList({ rows = 3, card = false }) {
 }
 
 export function ErrorState({ message = 'Something went wrong', onRetry }) {
+  const { t } = useUi();
   return (
     <div className="vw-error-state">
       <div className="vw-empty-state-icon">
@@ -247,10 +250,10 @@ export function ErrorState({ message = 'Something went wrong', onRetry }) {
           <line x1="9" y1="9" x2="15" y2="15" />
         </svg>
       </div>
-      <h3 className="vw-empty-state-title">{message}</h3>
+      <h3 className="vw-empty-state-title">{t(message)}</h3>
       {onRetry && (
         <button className="vw-btn vw-btn-primary" onClick={onRetry} style={{ marginTop: 12 }}>
-          Try again
+          {t('Try again')}
         </button>
       )}
     </div>

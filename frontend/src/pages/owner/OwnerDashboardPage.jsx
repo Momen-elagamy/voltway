@@ -8,6 +8,7 @@ import { EASE } from '../../lib/motionPresets';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { IconRevenue, IconZap, IconReview } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_ROWS = [
   { key: 'available', label: 'Available', color: 'var(--vw-primary)' },
@@ -17,6 +18,7 @@ const STATUS_ROWS = [
 ];
 
 export default function OwnerDashboardPage() {
+  const { t, dir, lang } = useUi();
   const { user } = useAuth();
   const firstName = user?.first_name || user?.email?.split('@')[0] || 'Owner';
 
@@ -42,8 +44,8 @@ export default function OwnerDashboardPage() {
 
   if (statsError) {
     return (
-      <div className="vw-page-container">
-        <ErrorState message="Couldn't load your dashboard." onRetry={() => refetchStats()} />
+      <div className="vw-page-container" dir={dir}>
+        <ErrorState message={t('Couldn\'t load your dashboard.')} onRetry={() => refetchStats()} />
       </div>
     );
   }
@@ -64,7 +66,7 @@ export default function OwnerDashboardPage() {
       <Reveal>
         <section className="vw-dashboard-hero">
           <div className="vw-dashboard-hero-copy">
-            <p className="vw-dashboard-eyebrow">Owner workspace</p>
+            <p className="vw-dashboard-eyebrow">{t('Owner workspace')}</p>
             <h1>Welcome back, {firstName}</h1>
             <p>
               Lifetime revenue of{' '}
@@ -74,32 +76,32 @@ export default function OwnerDashboardPage() {
           </div>
 
           <div className="vw-dashboard-actions">
-            <Link to="/owner/stations" className="vw-btn vw-btn-primary">My Stations</Link>
-            <Link to="/owner/reports" className="vw-btn vw-btn-ghost">Reports</Link>
-            <Link to="/owner/pricing" className="vw-btn vw-btn-ghost">Pricing</Link>
+            <Link to="/owner/stations" className="vw-btn vw-btn-primary">{t('My Stations')}</Link>
+            <Link to="/owner/reports" className="vw-btn vw-btn-ghost">{t('Reports')}</Link>
+            <Link to="/owner/pricing" className="vw-btn vw-btn-ghost">{t('Pricing')}</Link>
           </div>
         </section>
       </Reveal>
 
       <div className="vw-stats-grid">
         <StatCard
-          label="Revenue"
+          label={t('Revenue')}
           countUp
           value={`$${Number(stats?.total_revenue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
           icon={<IconRevenue size={18} />}
         />
-        <StatCard label="Sessions" countUp value={stats?.total_sessions || 0} icon={<IconZap size={18} />} />
+        <StatCard label={t('Sessions')} countUp value={stats?.total_sessions || 0} icon={<IconZap size={18} />} />
         <StatCard
-          label="Active Chargers"
+          label={t('Active Chargers')}
           value={`${stats?.active_connectors || 0} / ${stats?.total_connectors || 0}`}
           icon={<IconZap size={18} />}
         />
         <StatCard
-          label="Occupancy"
+          label={t('Occupancy')}
           value={<CountUp suffix="%" value={stats?.occupancy || 0} />}
         />
         <StatCard
-          label="Average Rating"
+          label={t('Average Rating')}
           countUp
           decimals={2}
           value={stats?.average_rating > 0 ? String(stats.average_rating) : '-'}
@@ -110,7 +112,7 @@ export default function OwnerDashboardPage() {
       <div className="vw-two-column-grid">
         <Reveal className="vw-card">
           <div className="vw-card-header">
-            <h3 className="vw-card-title">Revenue (7 days)</h3>
+            <h3 className="vw-card-title">{t('Revenue (7 days)')}</h3>
           </div>
           <div className="vw-card-body">
             {chartLoading ? (
@@ -135,14 +137,14 @@ export default function OwnerDashboardPage() {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="vw-empty-state">No revenue data yet</div>
+              <div className="vw-empty-state">{t('No revenue data yet')}</div>
             )}
           </div>
         </Reveal>
 
         <Reveal className="vw-card" delay={0.08}>
           <div className="vw-card-header">
-            <h3 className="vw-card-title">Charger Status</h3>
+            <h3 className="vw-card-title">{t('Charger Status')}</h3>
           </div>
           <div className="vw-card-body">
             {chargerStatus ? (
@@ -184,7 +186,7 @@ export default function OwnerDashboardPage() {
                 </div>
               </>
             ) : (
-              <div className="vw-empty-state">No chargers</div>
+              <div className="vw-empty-state">{t('No chargers')}</div>
             )}
           </div>
         </Reveal>

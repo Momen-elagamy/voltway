@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getOwnerPayouts, getPayoutBalance, requestPayout, cancelPayout } from '../../api/owner';
 import { LoadingState, EmptyState } from '../../components/ui';
 import { IconPayout, IconTrash } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_LABELS = {
   requested: 'Requested',
@@ -13,6 +14,7 @@ const STATUS_LABELS = {
 };
 
 export default function OwnerPayoutsPage() {
+  const { t, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState('');
 
@@ -49,10 +51,10 @@ export default function OwnerPayoutsPage() {
   const overBalance = amountNum > available;
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          <IconPayout size={20} /> Payouts
+          <IconPayout size={20} /> {t('Payouts')}
           <span className="vw-map-count">{items.length}</span>
         </h1>
       </div>
@@ -60,7 +62,7 @@ export default function OwnerPayoutsPage() {
       <div className="vw-stats-grid" style={{ marginBottom: 16 }}>
         <div className="vw-stat-card">
           <div className="vw-stat-card-header">
-            <span className="vw-stat-label">Available Balance</span>
+            <span className="vw-stat-label">{t('Available Balance')}</span>
           </div>
           <div className="vw-stat-value" style={{ color: 'var(--vw-primary)' }}>
             ${Number(balance?.available_balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
@@ -68,7 +70,7 @@ export default function OwnerPayoutsPage() {
         </div>
         <div className="vw-stat-card">
           <div className="vw-stat-card-header">
-            <span className="vw-stat-label">Pending</span>
+            <span className="vw-stat-label">{t('Pending')}</span>
           </div>
           <div className="vw-stat-value" style={{ color: 'var(--vw-warning)' }}>
             ${Number(balance?.pending || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
@@ -76,7 +78,7 @@ export default function OwnerPayoutsPage() {
         </div>
         <div className="vw-stat-card">
           <div className="vw-stat-card-header">
-            <span className="vw-stat-label">Paid Out</span>
+            <span className="vw-stat-label">{t('Paid Out')}</span>
           </div>
           <div className="vw-stat-value">
             ${Number(balance?.paid || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
@@ -85,7 +87,7 @@ export default function OwnerPayoutsPage() {
 
         <div className="vw-stat-card">
           <div className="vw-stat-card-header">
-            <span className="vw-stat-label">Request a payout</span>
+            <span className="vw-stat-label">{t('Request a payout')}</span>
           </div>
           <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
             <input
@@ -111,7 +113,7 @@ export default function OwnerPayoutsPage() {
             </small>
           )}
           {requestMutation.isSuccess && !requestMutation.isPending && amount === '' && (
-            <small style={{ color: 'var(--vw-primary)', fontSize: '0.72rem', display: 'block', marginTop: 4 }}>Requested ✓</small>
+            <small style={{ color: 'var(--vw-primary)', fontSize: '0.72rem', display: 'block', marginTop: 4 }}>{t('Requested ✓')}</small>
           )}
           {requestMutation.isError && (
             <small style={{ color: 'var(--vw-danger)', fontSize: '0.72rem', marginTop: 4, display: 'block' }}>
@@ -123,40 +125,40 @@ export default function OwnerPayoutsPage() {
 
       {isLoading ? <LoadingState /> : items.length === 0 ? (
         <div className="vw-card">
-          <EmptyState title="No payouts yet" description="Request a payout above once you have an available balance." />
+          <EmptyState title={t('No payouts yet')} description={t('Request a payout above once you have an available balance.')} />
         </div>
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Amount</th>
-                <th>Method</th>
-                <th>Reference</th>
-                <th>Status</th>
-                <th>Requested</th>
-                <th>Processed</th>
+                <th>{t('ID')}</th>
+                <th>{t('Amount')}</th>
+                <th>{t('Method')}</th>
+                <th>{t('Reference')}</th>
+                <th>{t('Status')}</th>
+                <th>{t('Requested')}</th>
+                <th>{t('Processed')}</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {items.map((p) => (
                 <tr key={p.id}>
-                  <td data-label="ID" className="vw-text-muted">#{p.id}</td>
-                  <td data-label="Amount"><span className="vw-price-value">${Number(p.amount).toFixed(2)}</span></td>
-                  <td data-label="Method">
+                  <td data-label={t('ID')} className="vw-text-muted">#{p.id}</td>
+                  <td data-label={t('Amount')}><span className="vw-price-value">${Number(p.amount).toFixed(2)}</span></td>
+                  <td data-label={t('Method')}>
                     <span className="vw-city-chip">{String(p.payment_method || '').replace('_', ' ')}</span>
                   </td>
-                  <td data-label="Reference" className="vw-text-muted">{p.transaction_ref || '—'}</td>
-                  <td data-label="Status">
+                  <td data-label={t('Reference')} className="vw-text-muted">{p.transaction_ref || '—'}</td>
+                  <td data-label={t('Status')}>
                     <span className={`vw-st-pill po-${p.status}`}>
                       <i />
                       {(STATUS_LABELS[p.status]) || p.status}
                     </span>
                   </td>
-                  <td data-label="Requested">{new Date(p.created_at).toLocaleDateString()}</td>
-                  <td data-label="Processed">
+                  <td data-label={t('Requested')}>{new Date(p.created_at).toLocaleDateString()}</td>
+                  <td data-label={t('Processed')}>
                     {p.processed_at
                       ? new Date(p.processed_at).toLocaleDateString()
                       : <span className="vw-text-muted">—</span>}
@@ -167,7 +169,7 @@ export default function OwnerPayoutsPage() {
                         className="vw-action-circle is-danger"
                         onClick={() => cancelMutation.mutate(p.id)}
                         disabled={cancelMutation.isPending}
-                        title="Cancel this payout request"
+                        title={t('Cancel this payout request')}
                       >
                         <IconTrash size={15} />
                       </button>

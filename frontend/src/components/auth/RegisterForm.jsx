@@ -10,6 +10,7 @@ import AuthLayout from './AuthLayout';
 import { AuthField, PasswordField, SubmitButton } from './AuthFields';
 import { collectFieldErrors, describeAuthError } from './authErrors';
 import { buildRegisterSchema } from './authValidation';
+import { useUi } from '../../lib/ui/UiContext';
 
 const COPY = {
   driver: {
@@ -34,6 +35,7 @@ const COPY = {
  * routing adapt automatically.
  */
 export default function RegisterForm({ userType }) {
+  const { t } = useUi();
   const copy = COPY[userType];
   if (!copy) throw new Error(`RegisterForm: unknown userType "${userType}"`);
 
@@ -120,25 +122,25 @@ export default function RegisterForm({ userType }) {
         <div className="vw-auth-logo">
           <span className="vw-auth-logo-icon">{copy.icon}</span>
         </div>
-        <h2 className="vw-auth-title">{copy.title}</h2>
-        <p className="vw-auth-subtitle">{copy.subtitle}</p>
+        <h2 className="vw-auth-title">{t(copy.title)}</h2>
+        <p className="vw-auth-subtitle">{t(copy.subtitle)}</p>
 
         {bannerError && (
-          <div className="vw-alert vw-alert-danger" role="alert">{bannerError}</div>
+          <div className="vw-alert vw-alert-danger" role="alert">{t(bannerError)}</div>
         )}
 
         <form className="vw-auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="vw-form-row">
             <AuthField
               id="first_name"
-              label="First name"
+              label={t('First name')}
               autoComplete="given-name"
               registration={registerField('first_name')}
               error={errorFor('first_name')}
             />
             <AuthField
               id="last_name"
-              label="Last name"
+              label={t('Last name')}
               autoComplete="family-name"
               registration={registerField('last_name')}
               error={errorFor('last_name')}
@@ -148,7 +150,7 @@ export default function RegisterForm({ userType }) {
           <AuthField
             id="email"
             type="email"
-            label="Email"
+            label={t('Email')}
             placeholder="you@example.com"
             autoComplete="email"
             registration={registerField('email')}
@@ -158,7 +160,7 @@ export default function RegisterForm({ userType }) {
           <AuthField
             id="phone_number"
             type="tel"
-            label="Phone (optional)"
+            label={t('Phone (optional)')}
             placeholder="555-0100"
             autoComplete="tel"
             registration={registerField('phone_number')}
@@ -175,19 +177,19 @@ export default function RegisterForm({ userType }) {
 
           <PasswordField
             id="password_confirm"
-            label="Confirm password"
-            placeholder="Repeat your password"
+            label={t('Confirm password')}
+            placeholder={t('Repeat your password')}
             registration={registerField('password_confirm')}
             error={errorFor('password_confirm')}
           />
 
           <SubmitButton busy={busy} busyText={copy.busyLabel}>
-            {copy.submitLabel}
+            {t(copy.submitLabel)}
           </SubmitButton>
         </form>
 
         <p className="vw-auth-footer">
-          Already have an account? <Link to="/login">Sign in</Link>
+          {t('Already have an account?')} <Link to="/login">{t('Sign in')}</Link>
         </p>
       </AuthCard>
     </AuthLayout>

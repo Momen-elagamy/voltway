@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useUi } from '../lib/ui/UiContext';
 
 const CARET_SVG = (
   <svg className="vw-select-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
@@ -25,6 +26,7 @@ export default function SelectMenu({
   disabled = false,
   id,
 }) {
+  const { t } = useUi();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [highlight, setHighlight] = useState(0);
@@ -128,13 +130,13 @@ export default function SelectMenu({
       </button>
 
       {open && (
-        <div className="vw-select-pop" role="listbox" aria-label={placeholder}>
+        <div className="vw-select-pop" role="listbox" aria-label={t(placeholder)}>
           {searchable && options.length > 7 && (
             <input
               ref={searchRef}
               className="vw-select-search"
               type="text"
-              placeholder="Search..."
+              placeholder={t('Search...')}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -144,7 +146,7 @@ export default function SelectMenu({
           )}
           <div className="vw-select-list" ref={listRef}>
             {filtered.length === 0 && (
-              <div className="vw-select-empty">No matches</div>
+              <div className="vw-select-empty">{t('No matches')}</div>
             )}
             {filtered.map((option, index) => {
               const isSelected = String(option.value) === String(value);

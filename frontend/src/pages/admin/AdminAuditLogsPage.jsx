@@ -3,8 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { getAdminAuditLogs } from '../../api/admin';
 import SelectMenu from '../../components/SelectMenu';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 export default function AdminAuditLogsPage() {
+  const { t, dir, lang } = useUi();
   const [actionFilter, setActionFilter] = useState('');
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'audit-logs'],
@@ -15,7 +17,7 @@ export default function AdminAuditLogsPage() {
 
   const actionOptions = useMemo(() => {
     const actions = [...new Set(logs.map((l) => l.action))];
-    return [{ value: '', label: 'All actions' }, ...actions.map((a) => ({ value: a, label: a.replace(/[._]/g, ' ') }))];
+    return [{ value: '', label: t('All actions') }, ...actions.map((a) => ({ value: a, label: a.replace(/[._]/g, ' ') }))];
   }, [logs]);
 
   const filtered = actionFilter
@@ -23,7 +25,7 @@ export default function AdminAuditLogsPage() {
     : logs;
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
           Audit Logs
@@ -34,42 +36,42 @@ export default function AdminAuditLogsPage() {
             value={actionFilter}
             onChange={setActionFilter}
             options={actionOptions}
-            placeholder="All actions"
+            placeholder={t('All actions')}
             searchable={false}
           />
         </div>
       </div>
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : filtered.length === 0 ? (
-        <EmptyState title="No audit logs" description="No audit logs recorded yet." />
+        <EmptyState title={t('No audit logs')} description={t('No audit logs recorded yet.')} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>Actor</th>
-                <th>Action</th>
-                <th>Target</th>
-                <th>Details</th>
-                <th>IP Address</th>
-                <th>Date</th>
+                <th>{t('Actor')}</th>
+                <th>{t('Action')}</th>
+                <th>{t('Target')}</th>
+                <th>{t('Details')}</th>
+                <th>{t('IP Address')}</th>
+                <th>{t('Date')}</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((log) => (
                 <tr key={log.id}>
-                  <td data-label="Actor" className="vw-text-primary">{log.actor_email}</td>
-                  <td data-label="Action">
+                  <td data-label={t('Actor')} className="vw-text-primary">{log.actor_email}</td>
+                  <td data-label={t('Action')}>
                     <span className="vw-conn-chip t-type2">{log.action.replace(/[._]/g, ' ')}</span>
                   </td>
-                  <td data-label="Target" className="vw-text-muted">{log.target_type}#{log.target_id}</td>
-                  <td data-label="Details" className="vw-text-muted vw-truncate-cell">
+                  <td data-label={t('Target')} className="vw-text-muted">{log.target_type}#{log.target_id}</td>
+                  <td data-label={t('Details')} className="vw-text-muted vw-truncate-cell">
                     {log.details && log.details.note ? log.details.note : (log.details ? JSON.stringify(log.details) : '—')}
                   </td>
-                  <td data-label="IP Address" className="vw-text-muted">{log.ip_address || '?'}</td>
-                  <td data-label="Date">{new Date(log.created_at).toLocaleString()}</td>
+                  <td data-label={t('IP Address')} className="vw-text-muted">{log.ip_address || '?'}</td>
+                  <td data-label={t('Date')}>{new Date(log.created_at).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getAdminConnectors } from '../../api/admin';
 import SelectMenu from '../../components/SelectMenu';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const TYPE_FILTERS = [
   { value: '', label: 'All types' },
@@ -30,6 +31,7 @@ const TYPE_LABELS = {
 };
 
 export default function AdminChargersPage() {
+  const { t, tf, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
 
@@ -44,10 +46,10 @@ export default function AdminChargersPage() {
   const connectors = data?.results || data || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          Chargers
+          {t('Chargers')}
           <span className="vw-map-count">{connectors.length}</span>
         </h1>
         <div className="vw-page-filters">
@@ -55,33 +57,33 @@ export default function AdminChargersPage() {
             value={typeFilter}
             onChange={setTypeFilter}
             options={TYPE_FILTERS}
-            placeholder="All types"
+            placeholder={t('All types')}
             searchable={false}
           />
           <SelectMenu
             value={statusFilter}
             onChange={setStatusFilter}
             options={STATUS_FILTERS}
-            placeholder="All statuses"
+            placeholder={t('All statuses')}
             searchable={false}
           />
         </div>
       </div>
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : connectors.length === 0 ? (
-        <EmptyState title="No chargers found" description="No chargers match your filters." />
+        <EmptyState title={t('No chargers found')} description={t('No chargers match your filters.')} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>Station</th>
-                <th>Type</th>
-                <th>Power</th>
-                <th>Price ($/kWh)</th>
-                <th>Status</th>
+                <th>{t('Station')}</th>
+                <th>{t('Type')}</th>
+                <th>{t('Power')}</th>
+                <th>{t('Price ($/kWh)')}</th>
+                <th>{t('Status')}</th>
               </tr>
             </thead>
             <tbody>
@@ -89,27 +91,27 @@ export default function AdminChargersPage() {
                 const typeKey = String(c.connector_type || '').toLowerCase().replace(/\s+/g, '');
                 return (
                   <tr key={c.id}>
-                    <td data-label="Station">
+                    <td data-label={t('Station')}>
                       <div className="vw-user-cell">
                         <span className="vw-station-tile">{(c.station_name || '?').charAt(0).toUpperCase()}</span>
                         <div className="vw-user-cell-text">
-                          <strong>{c.station_name || `Station #${c.station}`}</strong>
-                          <small>Connector #{c.id}</small>
+                          <strong>{c.station_name || tf('Station #{n}', { n: c.station })}</strong>
+                          <small>{tf('Connector #{n}', { n: c.id })}</small>
                         </div>
                       </div>
                     </td>
-                    <td data-label="Type">
+                    <td data-label={t('Type')}>
                       <span className={`vw-conn-chip t-${typeKey}`}>{TYPE_LABELS[c.connector_type] || c.connector_type}</span>
                     </td>
-                    <td data-label="Power">
+                    <td data-label={t('Power')}>
                       <span className="vw-power-value">
                         <strong>{c.power_kw}</strong> kW
                       </span>
                     </td>
-                    <td data-label="Price ($/kWh)">
+                    <td data-label={t('Price ($/kWh)')}>
                       <span className="vw-price-value">${Number(c.price_per_kwh).toFixed(2)}</span>
                     </td>
-                    <td data-label="Status">
+                    <td data-label={t('Status')}>
                       <span className={`vw-st-pill cs-${c.status}`}>
                         <i />
                         {String(c.status || '').replace('_', ' ')}

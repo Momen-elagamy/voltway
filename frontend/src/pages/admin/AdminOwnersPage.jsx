@@ -4,6 +4,7 @@ import client from '../../api/client';
 import SelectMenu from '../../components/SelectMenu';
 import { IconStaff, IconShield, IconStation, IconCharger } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState, StatCard } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const AVATAR_COLORS = ['var(--vw-primary)', '#2563eb', 'var(--vw-warning)', '#7c3aed', '#be185d', '#0e7490'];
 
@@ -34,6 +35,7 @@ function ownerInitials(u) {
 }
 
 export default function AdminOwnersPage() {
+  const { t, dir, lang } = useUi();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [sortBy, setSortBy] = useState('newest');
@@ -77,7 +79,7 @@ export default function AdminOwnersPage() {
   }, [data]);
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
           Station Owners
@@ -86,7 +88,7 @@ export default function AdminOwnersPage() {
         <div className="vw-page-filters">
           <input
             className="vw-input"
-            placeholder="Search owners..."
+            placeholder={t('Search owners...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{ maxWidth: 240 }}
@@ -95,24 +97,24 @@ export default function AdminOwnersPage() {
       </div>
 
       <div className="vw-stats-grid">
-        <StatCard label="Total Owners" value={stats.total} icon={<IconStaff size={20} />} subtitle="All station owners" />
-        <StatCard label="Approved" value={stats.approved} icon={<IconShield size={20} />} subtitle="Active partners" />
-        <StatCard label="Pending Review" value={stats.pending} icon={<IconShield size={20} />} subtitle="Awaiting decision" />
-        <StatCard label="Stations Managed" value={stats.stations} icon={<IconStation size={20} />} subtitle="Across the network" />
+        <StatCard label={t('Total Owners')} value={stats.total} icon={<IconStaff size={20} />} subtitle={t('All station owners')} />
+        <StatCard label={t('Approved')} value={stats.approved} icon={<IconShield size={20} />} subtitle={t('Active partners')} />
+        <StatCard label={t('Pending Review')} value={stats.pending} icon={<IconShield size={20} />} subtitle={t('Awaiting decision')} />
+        <StatCard label={t('Stations Managed')} value={stats.stations} icon={<IconStation size={20} />} subtitle={t('Across the network')} />
       </div>
 
       <div className="vw-card vw-owners-toolbar">
         <div className="vw-card-body vw-owners-toolbar-body">
           <div className="vw-form-group vw-owners-field">
-            <span className="vw-label">Application status</span>
-            <SelectMenu value={statusFilter} onChange={setStatusFilter} options={STATUS_FILTERS} placeholder="All statuses" searchable={false} />
+            <span className="vw-label">{t('Application status')}</span>
+            <SelectMenu value={statusFilter} onChange={setStatusFilter} options={STATUS_FILTERS} placeholder={t('All statuses')} searchable={false} />
           </div>
 
           <span className="vw-owners-divider" aria-hidden="true" />
 
           <div className="vw-form-group vw-owners-field">
-            <span className="vw-label">Sort by</span>
-            <SelectMenu value={sortBy} onChange={setSortBy} options={SORT_OPTIONS} placeholder="Newest first" searchable={false} />
+            <span className="vw-label">{t('Sort by')}</span>
+            <SelectMenu value={sortBy} onChange={setSortBy} options={SORT_OPTIONS} placeholder={t('Newest first')} searchable={false} />
           </div>
 
           {(search || statusFilter || sortBy !== 'newest') && (
@@ -128,26 +130,26 @@ export default function AdminOwnersPage() {
       </div>
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : owners.length === 0 ? (
-        <EmptyState title="No station owners found" description="Try adjusting your filters." icon={<IconCharger size={30} />} />
+        <EmptyState title={t('No station owners found')} description={t('Try adjusting your filters.')} icon={<IconCharger size={30} />} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>Owner</th>
-                <th>Phone</th>
-                <th>Stations</th>
-                <th>Application</th>
-                <th>Account</th>
-                <th>Joined</th>
+                <th>{t('Owner')}</th>
+                <th>{t('Phone')}</th>
+                <th>{t('Stations')}</th>
+                <th>{t('Application')}</th>
+                <th>{t('Account')}</th>
+                <th>{t('Joined')}</th>
               </tr>
             </thead>
             <tbody>
               {owners.map((u) => (
                 <tr key={u.id}>
-                  <td data-label="Owner">
+                  <td data-label={t('Owner')}>
                     <div className="vw-user-cell">
                       <span className="vw-user-avatar" style={{ background: avatarColor(u.email) }}>
                         {ownerInitials(u)}
@@ -158,24 +160,24 @@ export default function AdminOwnersPage() {
                       </div>
                     </div>
                   </td>
-                  <td data-label="Phone" className="vw-text-muted">
+                  <td data-label={t('Phone')} className="vw-text-muted">
                     {u.phone_number || '—'}
                   </td>
-                  <td data-label="Stations">
+                  <td data-label={t('Stations')}>
                     <span className="vw-station-count-chip">{u.station_count ?? 0}</span>
                   </td>
-                  <td data-label="Application">
+                  <td data-label={t('Application')}>
                     <span className={`vw-app-chip is-${u.onboarding_status || 'pending'}`}>
                       {u.onboarding_status || 'pending'}
                     </span>
                   </td>
-                  <td data-label="Account">
+                  <td data-label={t('Account')}>
                     <span className={`vw-status-pill ${u.is_active ? 'is-on' : 'is-off'}`}>
                       <i />
                       {u.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td data-label="Joined" className="vw-text-muted">
+                  <td data-label={t('Joined')} className="vw-text-muted">
                     {new Date(u.date_joined).toLocaleDateString()}
                   </td>
                 </tr>

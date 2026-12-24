@@ -5,6 +5,7 @@ import { getAdminStations, adminStationAction } from '../../api/admin';
 import SelectMenu from '../../components/SelectMenu';
 import { IconEye, IconCheck, IconX } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
@@ -15,6 +16,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminStationsPage() {
+  const { t, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
   const [actionError, setActionError] = useState('');
@@ -49,16 +51,16 @@ export default function AdminStationsPage() {
   const stations = data?.results || [];
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          Stations
+          {t('Stations')}
           <span className="vw-map-count">{data?.count ?? 0}</span>
         </h1>
         <div className="vw-page-filters">
           <input
             className="vw-input"
-            placeholder="Search stations..." aria-label="Search stations"
+            placeholder={t('Search stations...')} aria-label={t('Search stations')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{ maxWidth: 240 }}
@@ -67,7 +69,7 @@ export default function AdminStationsPage() {
             value={statusFilter}
             onChange={setStatusFilter}
             options={STATUS_FILTERS}
-            placeholder="All statuses"
+            placeholder={t('All statuses')}
             searchable={false}
           />
         </div>
@@ -78,26 +80,26 @@ export default function AdminStationsPage() {
       )}
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : stations.length === 0 ? (
-        <EmptyState title="No stations found" description="No stations match your filters." />
+        <EmptyState title={t('No stations found')} description={t('No stations match your filters.')} />
       ) : (
         <div className="vw-table-wrap">
           <table className="vw-table">
             <thead>
               <tr>
-                <th>Station</th>
-                <th>City</th>
-                <th>Status</th>
-                <th>Chargers</th>
-                <th>Owner</th>
-                <th>Actions</th>
+                <th>{t('Station')}</th>
+                <th>{t('City')}</th>
+                <th>{t('Status')}</th>
+                <th>{t('Chargers')}</th>
+                <th>{t('Owner')}</th>
+                <th>{t('Actions')}</th>
               </tr>
             </thead>
             <tbody>
               {stations.map((s) => (
                 <tr key={s.id}>
-                  <td data-label="Station">
+                  <td data-label={t('Station')}>
                     <div className="vw-user-cell">
                       <span className="vw-station-tile">{(s.name || '?').charAt(0).toUpperCase()}</span>
                       <div className="vw-user-cell-text">
@@ -106,19 +108,19 @@ export default function AdminStationsPage() {
                       </div>
                     </div>
                   </td>
-                  <td data-label="City">
+                  <td data-label={t('City')}>
                     <span className="vw-city-chip">{s.city}</span>
                   </td>
-                  <td data-label="Status">
+                  <td data-label={t('Status')}>
                     <span className={`vw-st-pill st-${s.status}`}>
                       <i />
                       {s.status.replace('_', ' ')}
                     </span>
                   </td>
-                  <td data-label="Chargers">
+                  <td data-label={t('Chargers')}>
                     <span className="vw-station-count-chip">{s.connector_count || 0}</span>
                   </td>
-                  <td data-label="Owner" className="vw-text-muted vw-owner-cell">
+                  <td data-label={t('Owner')} className="vw-text-muted vw-owner-cell">
                     {s.owner_email || '?'}
                   </td>
                   <td data-label="">
@@ -128,7 +130,7 @@ export default function AdminStationsPage() {
                           <button
                             className="vw-btn-icon vw-text-success"
                             onClick={() => approveMutation.mutate(s.id)}
-                            title="Approve" aria-label="Approve station"
+                            title={t('Approve')} aria-label={t('Approve station')}
                             disabled={approveMutation.isPending}
                           >
                             <IconCheck size={16} />
@@ -136,7 +138,7 @@ export default function AdminStationsPage() {
                           <button
                             className="vw-btn-icon vw-text-danger"
                             onClick={() => rejectMutation.mutate(s.id)}
-                            title="Reject" aria-label="Reject station"
+                            title={t('Reject')} aria-label={t('Reject station')}
                             disabled={rejectMutation.isPending}
                           >
                             <IconX size={16} />
@@ -148,7 +150,7 @@ export default function AdminStationsPage() {
                         target="_blank"
                         rel="noreferrer"
                         className="vw-btn-icon"
-                        title="View public page" aria-label="View public page"
+                        title={t('View public page')} aria-label={t('View public page')}
                       >
                         <IconEye size={16} />
                       </Link>

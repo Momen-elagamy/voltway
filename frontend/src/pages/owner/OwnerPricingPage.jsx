@@ -4,6 +4,7 @@ import { getOwnerPricing, createOwnerPricing, updateOwnerPricing, deleteOwnerPri
 import SelectMenu from '../../components/SelectMenu';
 import { IconPlus, IconTrash, IconEdit } from '../../components/icons';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
+import { useUi } from '../../lib/ui/UiContext';
 
 const TYPE_META = {
   base: { label: 'Base', cls: 'pt-base' },
@@ -23,6 +24,7 @@ const EMPTY_FORM = {
 };
 
 export default function OwnerPricingPage() {
+  const { t, tf, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -58,7 +60,7 @@ export default function OwnerPricingPage() {
   }, [allRules, stationFilter]);
 
   const stationOptions = useMemo(() => (
-    [{ value: '', label: 'All stations' },
+    [{ value: '', label: t('All stations') },
       ...stations.map((s) => ({
         value: String(s.id),
         label: s.name,
@@ -127,13 +129,13 @@ export default function OwnerPricingPage() {
   const canSave = form.station && form.name.trim() && form.price_per_kwh !== '';
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <div className="vw-page-header-row">
           <h1 className="vw-page-title">
-            Pricing
+            {t('Pricing')}
             <span className="vw-map-count">
-              {stationFilter ? `${visibleRules.length} of ${allRules.length}` : `${allRules.length} rules`}
+              {stationFilter ? tf('{shown} of {total} rules', { shown: visibleRules.length, total: allRules.length }) : tf('{n} rules', { n: allRules.length })}
             </span>
           </h1>
         </div>
@@ -145,7 +147,7 @@ export default function OwnerPricingPage() {
           onClick={() => (showForm && !editingId ? closeForm() : openCreate())}
           disabled={!stations.length}
         >
-          {showForm && !editingId ? 'Cancel' : <><IconPlus size={14} /> Add Rule</>}
+          {showForm && !editingId ? 'Cancel' : <><IconPlus size={14} /> {t('Add Rule')}</>}
         </button>
       </div>
 
@@ -156,12 +158,12 @@ export default function OwnerPricingPage() {
       <div className="vw-card vw-owners-toolbar">
         <div className="vw-card-body vw-owners-toolbar-body">
           <div className="vw-form-group vw-owners-field" style={{ minWidth: 260 }}>
-            <span className="vw-label">Filter by station</span>
+            <span className="vw-label">{t('Filter by station')}</span>
             <SelectMenu
               value={stationFilter}
               onChange={(v) => { setStationFilter(v); if (showForm && !editingId) setForm((f) => ({ ...f, station: v })); }}
               options={stationOptions}
-              placeholder="All stations"
+              placeholder={t('All stations')}
               searchable={stations.length > 7}
             />
           </div>
@@ -180,32 +182,32 @@ export default function OwnerPricingPage() {
       {showForm && (
         <div className="vw-card vw-staff-form-card" style={{ marginBottom: 16 }}>
           <div className="vw-card-body">
-            <h4 style={{ marginTop: 0 }}>{editingId ? `Edit "${form.name}"` : 'New Pricing Rule'}</h4>
+            <h4 style={{ marginTop: 0 }}>{editingId ? tf('Edit "{name}"', { name: form.name }) : t('New Pricing Rule')}</h4>
             <div className="vw-staff-form-grid">
               <div className="vw-form-group">
-                <label className="vw-label">Station *</label>
+                <label className="vw-label">{t('Station *')}</label>
                 <select
                   className={`vw-input ${!form.station ? 'vw-input-error' : ''}`}
                   value={form.station}
                   onChange={(e) => setForm({ ...form, station: e.target.value })}
                 >
-                  <option value="">Select station</option>
+                  <option value="">{t('Select station')}</option>
                   {stations.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </select>
               </div>
               <div className="vw-form-group">
-                <label className="vw-label">Name *</label>
+                <label className="vw-label">{t('Name *')}</label>
                 <input
                   className={`vw-input ${!form.name.trim() ? 'vw-input-error' : ''}`}
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. Peak Hours"
+                  placeholder={t('e.g. Peak Hours')}
                 />
               </div>
               <div className="vw-form-group">
-                <label className="vw-label">Type</label>
+                <label className="vw-label">{t('Type')}</label>
                 <select
                   className="vw-input"
                   value={form.pricing_type}
@@ -217,7 +219,7 @@ export default function OwnerPricingPage() {
                 </select>
               </div>
               <div className="vw-form-group">
-                <label className="vw-label">Price ($/kWh) *</label>
+                <label className="vw-label">{t('Price ($/kWh) *')}</label>
                 <input
                   type="number"
                   step="0.0001"
@@ -228,7 +230,7 @@ export default function OwnerPricingPage() {
                 />
               </div>
               <div className="vw-form-group">
-                <label className="vw-label">Idle fee ($/min)</label>
+                <label className="vw-label">{t('Idle fee ($/min)')}</label>
                 <input
                   type="number"
                   step="0.0001"
@@ -239,7 +241,7 @@ export default function OwnerPricingPage() {
                 />
               </div>
               <div className="vw-form-group">
-                <label className="vw-label">Session fee ($)</label>
+                <label className="vw-label">{t('Session fee ($)')}</label>
                 <input
                   type="number"
                   step="0.01"
@@ -251,7 +253,7 @@ export default function OwnerPricingPage() {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
-              <button type="button" className="vw-btn vw-btn-ghost vw-btn-sm" onClick={closeForm}>Cancel</button>
+              <button type="button" className="vw-btn vw-btn-ghost vw-btn-sm" onClick={closeForm}>{t('Cancel')}</button>
               <button
                 type="button"
                 className="vw-btn vw-btn-primary vw-btn-sm"
@@ -266,7 +268,7 @@ export default function OwnerPricingPage() {
       )}
 
       {isError ? (
-        <div className="vw-card"><ErrorState message="Couldn't load data." onRetry={() => refetch()} /></div>
+        <div className="vw-card"><ErrorState message={t('Couldn\'t load data.')} onRetry={() => refetch()} /></div>
       ) : isLoading ? <LoadingState /> : visibleRules.length === 0 ? (
         <div className="vw-card">
           <EmptyState
@@ -288,13 +290,13 @@ export default function OwnerPricingPage() {
           <table className="vw-table">
             <thead>
               <tr>
-                <th>Rule</th>
-                <th>Station</th>
-                <th>Type</th>
-                <th>Price ($/kWh)</th>
-                <th>Idle ($/min)</th>
-                <th>Session Fee</th>
-                <th>Priority</th>
+                <th>{t('Rule')}</th>
+                <th>{t('Station')}</th>
+                <th>{t('Type')}</th>
+                <th>{t('Price ($/kWh)')}</th>
+                <th>{t('Idle ($/min)')}</th>
+                <th>{t('Session Fee')}</th>
+                <th>{t('Priority')}</th>
                 <th></th>
               </tr>
             </thead>
@@ -304,25 +306,25 @@ export default function OwnerPricingPage() {
                 const editingThis = editingId === rule.id;
                 return (
                   <tr key={rule.id} style={editingThis ? { background: 'rgba(15,123,75,0.05)' } : undefined}>
-                    <td data-label="Rule"><strong>{rule.name}</strong></td>
-                    <td data-label="Station">
+                    <td data-label={t('Rule')}><strong>{rule.name}</strong></td>
+                    <td data-label={t('Station')}>
                       <span className="vw-owner-cell" title={stationNameById[rule.station]}>
                         {stationNameById[rule.station] || `#${rule.station}`}
                       </span>
                     </td>
-                    <td data-label="Type">
+                    <td data-label={t('Type')}>
                       <span className={`vw-type-chip ${meta.cls}`}>{meta.label}</span>
                     </td>
-                    <td data-label="Price ($/kWh)">
+                    <td data-label={t('Price ($/kWh)')}>
                       <span className="vw-price-value">${Number(rule.price_per_kwh).toFixed(4)}</span>
                     </td>
-                    <td data-label="Idle ($/min)" className="vw-text-muted">
+                    <td data-label={t('Idle ($/min)')} className="vw-text-muted">
                       ${Number(rule.idle_fee_per_minute).toFixed(4)}
                     </td>
-                    <td data-label="Session Fee" className="vw-text-muted">
+                    <td data-label={t('Session Fee')} className="vw-text-muted">
                       ${Number(rule.session_fee).toFixed(2)}
                     </td>
-                    <td data-label="Priority">
+                    <td data-label={t('Priority')}>
                       <span className="vw-station-count-chip">P{rule.priority}</span>
                     </td>
                     <td data-label="">
@@ -330,7 +332,7 @@ export default function OwnerPricingPage() {
                         <button
                           className="vw-action-circle is-muted"
                           onClick={() => openEdit(rule)}
-                          title="Edit rule"
+                          title={t('Edit rule')}
                         >
                           <IconEdit size={15} />
                         </button>
@@ -339,7 +341,7 @@ export default function OwnerPricingPage() {
                             className="vw-action-circle is-danger"
                             onClick={() => deleteMutation.mutate(rule.id)}
                             disabled={deleteMutation.isPending}
-                            title="Confirm delete"
+                            title={t('Confirm delete')}
                           >
                             <IconTrash size={15} />
                           </button>
@@ -347,7 +349,7 @@ export default function OwnerPricingPage() {
                           <button
                             className="vw-action-circle is-danger"
                             onClick={() => setConfirmDelete(rule.id)}
-                            title="Remove rule"
+                            title={t('Remove rule')}
                           >
                             <IconTrash size={15} />
                           </button>

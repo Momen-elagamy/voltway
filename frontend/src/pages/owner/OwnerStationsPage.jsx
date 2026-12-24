@@ -8,6 +8,7 @@ import {
   IconPlus, IconTrash, IconChevronRight,
   IconStation, IconZap, IconCharger, IconReview,
 } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
@@ -18,6 +19,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function OwnerStationsPage() {
+  const { t, tf, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [search, setSearch] = useState('');
@@ -48,10 +50,10 @@ export default function OwnerStationsPage() {
   const chargerTotal = allStations.reduce((sum, s) => sum + (s.connector_count || 0), 0);
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <h1 className="vw-page-title">
-          My Stations
+          {t('My Stations')}
           <span className="vw-map-count">{data?.count ?? allStations.length}</span>
         </h1>
         <Link to="/owner/stations/new" className="vw-btn vw-btn-primary vw-btn-sm">
@@ -60,14 +62,14 @@ export default function OwnerStationsPage() {
       </div>
 
       <div className="vw-stats-grid" style={{ marginBottom: 16 }}>
-        <StatCard label="My Stations" value={allStations.length} icon={<IconStation size={20} />} subtitle="Owned locations" />
-        <StatCard label="Active" value={activeCount} icon={<IconZap size={20} />} subtitle="Serving drivers now" />
-        <StatCard label="Chargers" value={chargerTotal} icon={<IconCharger size={20} />} subtitle="Across all stations" />
+        <StatCard label={t('My Stations')} value={allStations.length} icon={<IconStation size={20} />} subtitle={t('Owned locations')} />
+        <StatCard label={t('Active')} value={activeCount} icon={<IconZap size={20} />} subtitle={t('Serving drivers now')} />
+        <StatCard label={t('Chargers')} value={chargerTotal} icon={<IconCharger size={20} />} subtitle={t('Across all stations')} />
         <StatCard
-          label="Avg Rating"
+          label={t('Avg Rating')}
           value={allStations.length ? (allStations.reduce((sum, s) => sum + Number(s.avg_rating || 0), 0) / allStations.filter((s) => s.avg_rating).length || 0).toFixed(1) : '—'}
           icon={<IconReview size={20} />}
-          subtitle="From driver reviews"
+          subtitle={t('From driver reviews')}
         />
       </div>
 
@@ -75,8 +77,8 @@ export default function OwnerStationsPage() {
         <div className="vw-card-body vw-owners-toolbar-body">
           <input
             className="vw-input"
-            placeholder="Search by name, city, or address..."
-            aria-label="Search stations"
+            placeholder={t('Search by name, city, or address...')}
+            aria-label={t('Search stations')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{ minWidth: 240 }}
@@ -86,7 +88,7 @@ export default function OwnerStationsPage() {
               value={statusFilter}
               onChange={setStatusFilter}
               options={STATUS_FILTERS}
-              placeholder="All statuses"
+              placeholder={t('All statuses')}
               searchable={false}
             />
           </div>
@@ -113,7 +115,7 @@ export default function OwnerStationsPage() {
           <EmptyState
             title={allStations.length ? 'No stations match your filters.' : 'No stations yet'}
             description={allStations.length ? undefined : "You haven't added any stations yet."}
-            action={!allStations.length ? <Link to="/owner/stations/new" className="vw-btn vw-btn-primary vw-btn-sm">Add Your First Station</Link> : undefined}
+            action={!allStations.length ? <Link to="/owner/stations/new" className="vw-btn vw-btn-primary vw-btn-sm">{t('Add Your First Station')}</Link> : undefined}
           />
         </div>
       ) : (
@@ -135,7 +137,7 @@ export default function OwnerStationsPage() {
                 </div>
                 <p>{s.address}, {s.city}</p>
                 <div className="vw-owner-row-chips">
-                  <span className="vw-station-count-chip">{s.connector_count || 0} chargers</span>
+                  <span className="vw-station-count-chip">{tf('{n} chargers', { n: s.connector_count || 0 })}</span>
                   {Number(s.avg_rating) > 0 && (
                     <span className="vw-city-chip">★ {Number(s.avg_rating).toFixed(1)}</span>
                   )}
@@ -144,18 +146,18 @@ export default function OwnerStationsPage() {
 
               <div className="vw-owner-row-actions">
                 <Link to={`/owner/stations/${s.id}`} className="vw-btn vw-btn-outline vw-btn-sm">
-                  Details <IconChevronRight size={14} />
+                  {t('Details')} <IconChevronRight size={14} />
                 </Link>
                 <Link to={`/owner/stations/${s.id}/chargers`} className="vw-btn vw-btn-ghost vw-btn-sm">
-                  Chargers
+                  {t('Chargers')}
                 </Link>
                 {confirmDelete === s.id ? (
                   <div style={{ display: 'flex', gap: 4 }}>
-                    <button className="vw-btn vw-btn-danger vw-btn-sm" onClick={() => deleteMutation.mutate(s.id)} disabled={deleteMutation.isPending}>Confirm</button>
-                    <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(null)}>Cancel</button>
+                    <button className="vw-btn vw-btn-danger vw-btn-sm" onClick={() => deleteMutation.mutate(s.id)} disabled={deleteMutation.isPending}>{t('Confirm')}</button>
+                    <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(null)}>{t('Cancel')}</button>
                   </div>
                 ) : (
-                  <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(s.id)} aria-label={`Delete ${s.name}`}>
+                  <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(s.id)} aria-label={tf('Delete {name}', { name: s.name })}>
                     <IconTrash size={14} />
                   </button>
                 )}

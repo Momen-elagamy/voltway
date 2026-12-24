@@ -9,6 +9,7 @@ import AuthLayout from '../../components/auth/AuthLayout';
 import { AuthField, SubmitButton } from '../../components/auth/AuthFields';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { IconZap } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const schema = z.object({
   email: z
@@ -19,7 +20,8 @@ const schema = z.object({
 });
 
 export default function ForgotPasswordPage() {
-  usePageTitle('Reset password');
+  const { t, dir, lang } = useUi();
+  usePageTitle(t('Reset password'));
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -53,42 +55,41 @@ export default function ForgotPasswordPage() {
         <div className="vw-auth-logo">
           <span className="vw-auth-logo-icon"><IconZap size={22} /></span>
         </div>
-        <h2 className="vw-auth-title">Forgot your password?</h2>
+        <h2 className="vw-auth-title">{t('Forgot your password?')}</h2>
 
         {sent ? (
           <>
             <p className="vw-auth-subtitle">
-              If an account exists for that address, we&apos;ve sent a reset link.
-              Check your inbox — the link expires in one hour.
+              {t('If an account exists for that address, we have sent a reset link. Check your inbox; the link expires in one hour.')}
             </p>
             <p className="vw-auth-footer">
-              <Link to="/login">Back to sign in</Link>
+              <Link to="/login">{t('Back to sign in')}</Link>
             </p>
           </>
         ) : (
           <>
             <p className="vw-auth-subtitle">
-              Enter your account email and we&apos;ll send you a secure reset link.
+              {t('Enter your account email and we will send you a secure reset link.')}
             </p>
             {error && (
-              <div className="vw-alert vw-alert-danger" role="alert">{error}</div>
+              <div className="vw-alert vw-alert-danger" role="alert">{t(error)}</div>
             )}
             <form className="vw-auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
               <AuthField
                 id="email"
                 type="email"
-                label="Email"
+                label={t('Email')}
                 placeholder="you@example.com"
                 autoComplete="email"
                 registration={register('email')}
                 error={errors.email?.message}
               />
-              <SubmitButton busy={busy} busyText="Sending...">
-                Send reset link
+              <SubmitButton busy={busy} busyText={t('Sending...')}>
+                {t('Send reset link')}
               </SubmitButton>
             </form>
             <p className="vw-auth-footer">
-              Remembered it? <Link to="/login">Back to sign in</Link>
+              {t('Remembered it?')} <Link to="/login">{t('Back to sign in')}</Link>
             </p>
           </>
         )}

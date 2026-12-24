@@ -9,6 +9,7 @@ import AuthLayout from '../../components/auth/AuthLayout';
 import { PasswordField, SubmitButton } from '../../components/auth/AuthFields';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { IconZap } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const schema = z
   .object({
@@ -21,7 +22,8 @@ const schema = z
   });
 
 export default function ResetPasswordPage() {
-  usePageTitle('Set a new password');
+  const { t, dir, lang } = useUi();
+  usePageTitle(t('Set a new password'));
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [error, setError] = useState(null);
@@ -75,27 +77,27 @@ export default function ResetPasswordPage() {
         <div className="vw-auth-logo">
           <span className="vw-auth-logo-icon"><IconZap size={22} /></span>
         </div>
-        <h2 className="vw-auth-title">Set a new password</h2>
+        <h2 className="vw-auth-title">{t('Set a new password')}</h2>
 
         {missingLink ? (
           <>
             <p className="vw-auth-subtitle">
-              This page needs a valid reset link. Request one to continue.
+              {t('This page needs a valid reset link. Request one to continue.')}
             </p>
             <p className="vw-auth-footer">
-              <Link to="/forgot-password">Request a reset link</Link>
+              <Link to="/forgot-password">{t('Request a reset link')}</Link>
             </p>
           </>
         ) : (
           <>
             {error && (
-              <div className="vw-alert vw-alert-danger" role="alert">{error}</div>
+              <div className="vw-alert vw-alert-danger" role="alert">{t(error)}</div>
             )}
             <form className="vw-auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
               <PasswordField
                 id="password"
-                label="New password"
-                placeholder="At least 8 characters"
+                label={t('New password')}
+                placeholder={t('At least 8 characters')}
                 autoComplete="new-password"
                 showStrength
                 value={watch('password')}
@@ -104,18 +106,18 @@ export default function ResetPasswordPage() {
               />
               <PasswordField
                 id="password_confirm"
-                label="Confirm new password"
-                placeholder="Repeat your new password"
+                label={t('Confirm new password')}
+                placeholder={t('Repeat your new password')}
                 autoComplete="new-password"
                 registration={register('password_confirm')}
                 error={errors.password_confirm?.message}
               />
-              <SubmitButton busy={busy} busyText="Updating...">
-                Update password
+              <SubmitButton busy={busy} busyText={t('Updating...')}>
+                {t('Update password')}
               </SubmitButton>
             </form>
             <p className="vw-auth-footer">
-              <Link to="/login">Back to sign in</Link>
+              <Link to="/login">{t('Back to sign in')}</Link>
             </p>
           </>
         )}

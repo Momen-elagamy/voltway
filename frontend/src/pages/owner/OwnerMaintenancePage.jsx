@@ -4,6 +4,7 @@ import { getOwnerMaintenance, createMaintenanceTicket, resolveTicket, getOwnerSt
 import { LoadingState, EmptyState } from '../../components/ui';
 import SelectMenu from '../../components/SelectMenu';
 import { IconMaintenance, IconCheck, IconPlus } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const STATUS_FILTERS = [
   { value: '', label: 'All statuses' },
@@ -21,7 +22,7 @@ const PRIORITY_FILTERS = [
   { value: 'critical', label: 'Critical', color: 'var(--vw-danger)' },
 ];
 
-const ISSUE_TYPES = ['Hardware', 'Software', 'Connectivity', 'Electrical', 'Other'];
+const ISSUE_TYPES = [t('Hardware'), 'Software', 'Connectivity', 'Electrical', 'Other'];
 
 const EMPTY_FORM = {
   station: '',
@@ -42,6 +43,7 @@ const CHARGER_TYPES = [
 ];
 
 export default function OwnerMaintenancePage() {
+  const { t, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
@@ -82,11 +84,11 @@ export default function OwnerMaintenancePage() {
   const canSubmit = form.station && form.title.trim();
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <div className="vw-page-header-row">
           <h1 className="vw-page-title">
-            <IconMaintenance size={20} /> Maintenance
+            <IconMaintenance size={20} /> {t('Maintenance')}
             <span className="vw-map-count">{data?.count ?? tickets.length}</span>
           </h1>
         </div>
@@ -94,7 +96,7 @@ export default function OwnerMaintenancePage() {
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
         <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => setShowForm(!showForm)}>
-          {showForm ? 'Cancel' : <><IconPlus size={14} /> New Ticket</>}
+          {showForm ? 'Cancel' : <><IconPlus size={14} /> {t('New Ticket')}</>}
         </button>
       </div>
 
@@ -104,7 +106,7 @@ export default function OwnerMaintenancePage() {
             value={statusFilter}
             onChange={setStatusFilter}
             options={STATUS_FILTERS}
-            placeholder="All statuses"
+            placeholder={t('All statuses')}
             searchable={false}
           />
         </div>
@@ -113,7 +115,7 @@ export default function OwnerMaintenancePage() {
             value={priorityFilter}
             onChange={setPriorityFilter}
             options={PRIORITY_FILTERS}
-            placeholder="All priorities"
+            placeholder={t('All priorities')}
             searchable={false}
           />
         </div>
@@ -122,23 +124,23 @@ export default function OwnerMaintenancePage() {
       {showForm && (
         <div className="vw-card vw-staff-form-card" style={{ marginBottom: 20 }}>
           <div className="vw-card-body">
-            <h4 style={{ marginTop: 0 }}>Report an issue</h4>
+            <h4 style={{ marginTop: 0 }}>{t('Report an issue')}</h4>
             <div className="vw-staff-form-grid">
               <div className="vw-form-group">
-                <label className="vw-label">Station *</label>
+                <label className="vw-label">{t('Station *')}</label>
                 <select
                   className={`vw-input ${!form.station ? 'vw-input-error' : ''}`}
                   value={form.station}
                   onChange={(e) => setForm({ ...form, station: e.target.value, connector: '' })}
                 >
-                  <option value="">Select station</option>
+                  <option value="">{t('Select station')}</option>
                   {stations.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </select>
               </div>
               <div className="vw-form-group">
-                <label className="vw-label">Charger type *</label>
+                <label className="vw-label">{t('Charger type *')}</label>
                 <select
                   className="vw-input"
                   value={form.charger_type}
@@ -150,17 +152,17 @@ export default function OwnerMaintenancePage() {
                 </select>
               </div>
               <div className="vw-form-group">
-                <label className="vw-label">Issue type</label>
+                <label className="vw-label">{t('Issue type')}</label>
                 <select
                   className="vw-input"
                   value={form.issue_type}
                   onChange={(e) => setForm({ ...form, issue_type: e.target.value })}
                 >
-                  {ISSUE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                  {ISSUE_TYPES.map((type) => <option key={type} value={type}>{t(type)}</option>)}
                 </select>
               </div>
               <div className="vw-form-group">
-                <label className="vw-label">Priority</label>
+                <label className="vw-label">{t('Priority')}</label>
                 <select
                   className="vw-input"
                   value={form.priority}
@@ -174,26 +176,26 @@ export default function OwnerMaintenancePage() {
             </div>
 
             <div className="vw-form-group" style={{ marginTop: 12 }}>
-              <label className="vw-label">Title *</label>
+              <label className="vw-label">{t('Title *')}</label>
               <input
                 className={`vw-input ${!form.title.trim() ? 'vw-input-error' : ''}`}
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="Brief summary of the problem"
+                placeholder={t('Brief summary of the problem')}
               />
             </div>
             <div className="vw-form-group">
-              <label className="vw-label">Description</label>
+              <label className="vw-label">{t('Description')}</label>
               <textarea
                 className="vw-textarea"
                 rows={3}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                placeholder="What exactly is happening?"
+                placeholder={t('What exactly is happening?')}
               />
             </div>
             <div className="vw-form-group" style={{ maxWidth: 220 }}>
-              <label className="vw-label">Estimated cost ($)</label>
+              <label className="vw-label">{t('Estimated cost ($)')}</label>
               <input
                 type="number"
                 step="0.01"
@@ -212,7 +214,7 @@ export default function OwnerMaintenancePage() {
             )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 14 }}>
-              <button type="button" className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setShowForm(false)}>Cancel</button>
+              <button type="button" className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setShowForm(false)}>{t('Cancel')}</button>
               <button
                 className="vw-btn vw-btn-primary vw-btn-sm"
                 onClick={() => createMutation.mutate({
@@ -232,7 +234,7 @@ export default function OwnerMaintenancePage() {
 
       {isLoading ? <LoadingState /> : tickets.length === 0 ? (
         <div className="vw-card">
-          <EmptyState title="No maintenance tickets" description="Tickets you report will appear here." />
+          <EmptyState title={t('No maintenance tickets')} description={t('Tickets you report will appear here.')} />
         </div>
       ) : (
         <div className="vw-stations-grid">
@@ -260,7 +262,7 @@ export default function OwnerMaintenancePage() {
                       className="vw-action-circle is-success"
                       onClick={() => resolveMutation.mutate(t.id)}
                       disabled={resolveMutation.isPending}
-                      title="Mark as resolved"
+                      title={t('Mark as resolved')}
                     >
                       <IconCheck size={15} />
                     </button>

@@ -4,6 +4,7 @@ import { EASE } from '../../lib/motionPresets';
 import { IconVehicle, IconZap } from '../../components/icons';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import AuthLayout from '../../components/auth/AuthLayout';
+import { useUi } from '../../lib/ui/UiContext';
 
 const CHOICES = [
   {
@@ -25,7 +26,8 @@ const CHOICES = [
 ];
 
 export default function RegisterChoicePage() {
-  usePageTitle('Create your account');
+  const { t, dir, lang } = useUi();
+  usePageTitle(t('Create your account'));
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
 
@@ -40,10 +42,10 @@ export default function RegisterChoicePage() {
         <div className="vw-auth-logo">
           <span className="vw-auth-logo-icon"><IconZap size={26} /></span>
         </div>
-        <h2 className="vw-auth-title">Join VoltWay</h2>
-        <p className="vw-auth-subtitle">Choose the account type that fits you.</p>
+        <h2 className="vw-auth-title">{t('Join VoltWay')}</h2>
+        <p className="vw-auth-subtitle">{t('Choose the account type that fits you.')}</p>
 
-        <div className="vw-auth-choice-grid" role="radiogroup" aria-label="Account type">
+        <div className="vw-auth-choice-grid" role="radiogroup" aria-label={t('Account type')}>
           {CHOICES.map((choice, index) => (
             <motion.button
               key={choice.type}
@@ -57,20 +59,20 @@ export default function RegisterChoicePage() {
               transition={{ duration: 0.3, ease: EASE, delay: reduceMotion ? 0 : 0.08 * (index + 1) }}
             >
               <span className="vw-choice-icon">{choice.icon}</span>
-              <span className="vw-choice-title">{choice.title}</span>
-              <span className="vw-choice-description">{choice.description}</span>
+              <span className="vw-choice-title">{t(choice.title)}</span>
+              <span className="vw-choice-description">{t(choice.description)}</span>
               <span className="vw-choice-points">
                 {choice.points.map((point) => (
-                  <span key={point} className="vw-choice-point">{point}</span>
+                  <span key={point} className="vw-choice-point">{t(point)}</span>
                 ))}
               </span>
-              <span className="vw-choice-cta">Continue</span>
+              <span className="vw-choice-cta">{t('Continue')}</span>
             </motion.button>
           ))}
         </div>
 
         <p className="vw-auth-footer">
-          Already have an account? <Link to="/login">Sign in</Link>
+          {t('Already have an account?')} <Link to="/login">{t('Sign in')}</Link>
         </p>
       </motion.div>
     </AuthLayout>

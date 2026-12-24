@@ -9,6 +9,7 @@ import {
 import { timeAgo } from '../../lib/format';
 import { IconCheck, IconInfo, IconRefresh, IconTrash, IconEye } from '../../components/icons';
 import { useToast } from '../../components/Toast';
+import { useUi } from '../../lib/ui/UiContext';
 
 const TYPE_META = {
   booking_created: { label: 'Booking', color: 'primary', icon: 'calendar' },
@@ -50,6 +51,7 @@ function getRelatedPath(item) {
 }
 
 export default function AdminNotificationCenterPage() {
+  const { t, tf, dir, lang } = useUi();
   const toast = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -120,13 +122,13 @@ export default function AdminNotificationCenterPage() {
   const unreadCount = allNotifications.filter((n) => !n.is_read).length;
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <PageHeader
-        title="Notification Center"
-        subtitle={`${unreadCount} unread notification${unreadCount !== 1 ? 's' : ''}`}
+        title={t('Notification Center')}
+        subtitle={tf('{n} unread notifications', { n: unreadCount })}
         actions={
           <div style={{ display: 'flex', gap: 'var(--vw-space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button className="vw-btn vw-btn-ghost" onClick={() => refetch()} title="Refresh">
+            <button className="vw-btn vw-btn-ghost" onClick={() => refetch()} title={t('Refresh')}>
               <IconRefresh size={16} />
             </button>
             <button
@@ -145,13 +147,13 @@ export default function AdminNotificationCenterPage() {
           <input
             type="search"
             className="vw-input"
-            placeholder="Search notifications..."
+            placeholder={t('Search notifications...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            aria-label="Search notifications"
+            aria-label={t('Search notifications')}
           />
         </div>
-        <div className="vw-segmented" role="group" aria-label="Filter notifications" style={{ flexWrap: 'wrap' }}>
+        <div className="vw-segmented" role="group" aria-label={t('Filter notifications')} style={{ flexWrap: 'wrap' }}>
           {TYPE_FILTERS.map((f) => (
             <button
               key={f.key}
@@ -167,23 +169,23 @@ export default function AdminNotificationCenterPage() {
       </div>
 
       {(readMutation.isError || readAllMutation.isError) && (
-        <div className="vw-alert vw-alert-danger" role="alert">Could not update notifications. Please try again.</div>
+        <div className="vw-alert vw-alert-danger" role="alert">{t('Could not update notifications. Please try again.')}</div>
       )}
 
       {isError ? (
-        <ErrorState message="Could not load notifications." onRetry={() => refetch()} />
+        <ErrorState message={t('Could not load notifications.')} onRetry={() => refetch()} />
       ) : isLoading ? (
         <LoadingState />
       ) : visibleNotifications.length === 0 ? (
         <EmptyState
-          title="No notifications found."
+          title={t('No notifications found.')}
           description={search || typeFilter !== 'all' ? 'Try adjusting your filters.' : 'System notifications will appear here as events occur.'}
           icon={<IconInfo size={34} />}
         />
       ) : (
         <div className="vw-customer-list">
           {visibleNotifications.map((item) => {
-            const meta = TYPE_META[item.notification_type] || { label: 'System', color: 'muted' };
+            const meta = TYPE_META[item.notification_type] || { label: t('System'), color: 'muted' };
             const relatedPath = getRelatedPath(item);
             return (
               <article key={item.id} className={`vw-feed-item ${item.is_read ? '' : 'unread'}`}>
@@ -198,7 +200,7 @@ export default function AdminNotificationCenterPage() {
                   <p>{item.message}</p>
                   <div className="vw-feed-meta">
                     <code style={{ fontSize: '0.78rem' }}>{item.notification_type}</code>
-                    <span>{timeAgo(item.created_at)}</span>
+                    <span>{timeAgo(item.created_at, lang)}</span>
                     {item.recipient_email && <span>to: {item.recipient_email}</span>}
                   </div>
                 </div>
@@ -208,7 +210,7 @@ export default function AdminNotificationCenterPage() {
                       className="vw-btn vw-btn-ghost vw-btn-sm"
                       onClick={() => readMutation.mutate(item.id)}
                       disabled={readMutation.isPending}
-                      title="Mark as read"
+                      title={t('Mark as read')}
                     >
                       <IconCheck size={14} />
                     </button>
@@ -217,7 +219,7 @@ export default function AdminNotificationCenterPage() {
                     <button
                       className="vw-btn vw-btn-ghost vw-btn-sm"
                       onClick={() => navigate(relatedPath)}
-                      title="View related resource"
+                      title={t('View related resource')}
                     >
                       <IconEye size={14} />
                     </button>
@@ -225,8 +227,8 @@ export default function AdminNotificationCenterPage() {
                   <button
                     className="vw-btn vw-btn-ghost vw-btn-sm"
                     onClick={() => setDeleting(item)}
-                    title="Delete notification"
-                    aria-label={`Delete notification ${item.title}`}
+                    title={t('Delete notification')}
+                    aria-label={tf('Delete notification {name}', { name: item.title })}
                   >
                     <IconTrash size={14} />
                   </button>
@@ -239,9 +241,9 @@ export default function AdminNotificationCenterPage() {
 
       <ConfirmDialog
         open={Boolean(deleting)}
-        title="Delete this notification?"
-        message="This action cannot be undone."
-        confirmLabel="Delete"
+        title={t('Delete this notification?')}
+        message={t('This action cannot be undone.')}
+        confirmLabel={t('Delete')}
         onConfirm={() => deleteMutation.mutate(deleting.id)}
         onCancel={() => setDeleting(null)}
       />

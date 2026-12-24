@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getRevenueSummary, getRevenueDetail, getRevenueByStation } from '../../api/owner';
 import { LoadingState, EmptyState } from '../../components/ui';
 import { IconRevenue } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 function RevenueTrendChart({ detail }) {
   const maxRev = Math.max(...detail.map((d) => Number(d.revenue)), 0);
@@ -10,7 +11,7 @@ function RevenueTrendChart({ detail }) {
   return (
     <div>
       <div className="vw-rev-chart-scroll">
-        <div className="vw-rev-chart" role="img" aria-label="Revenue trend chart">
+        <div className="vw-rev-chart" role="img" aria-label={t('Revenue trend chart')}>
           {detail.map((point, i) => {
             const revenue = Number(point.revenue);
             const height = maxRev > 0 ? (revenue / maxRev) * 180 : 0;
@@ -29,12 +30,13 @@ function RevenueTrendChart({ detail }) {
           })}
         </div>
       </div>
-      <p className="vw-rev-chart-hint">Swipe to view all days</p>
+      <p className="vw-rev-chart-hint">{t('Swipe to view all days')}</p>
     </div>
   );
 }
 
 export default function OwnerRevenuePage() {
+  const { t, tf, dir, lang } = useUi();
   const [period, setPeriod] = useState('daily');
 
   const { data: summary, isLoading: summaryLoading } = useQuery({
@@ -55,12 +57,12 @@ export default function OwnerRevenuePage() {
   if (summaryLoading) return <LoadingState />;
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <div className="vw-page-header-row">
           <h1 className="vw-page-title">
-            <IconRevenue size={20} /> Revenue
-            <span className="vw-map-count">{byStation?.length || 0} stations</span>
+            <IconRevenue size={20} /> {t('Revenue')}
+            <span className="vw-map-count">{tf('{n} stations', { n: byStation?.length || 0 })}</span>
           </h1>
         </div>
       </div>
@@ -68,19 +70,19 @@ export default function OwnerRevenuePage() {
       <div className="vw-stats-grid" style={{ marginBottom: 24 }}>
         <div className="vw-stat-card">
           <div className="vw-stat-card-header">
-            <span className="vw-stat-label">Total Revenue</span>
+            <span className="vw-stat-label">{t('Total Revenue')}</span>
           </div>
           <div className="vw-stat-value" style={{ color: 'var(--vw-primary)' }}>${Number(summary?.total_revenue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
         </div>
         <div className="vw-stat-card">
           <div className="vw-stat-card-header">
-            <span className="vw-stat-label">Platform Fees</span>
+            <span className="vw-stat-label">{t('Platform Fees')}</span>
           </div>
           <div className="vw-stat-value" style={{ color: 'var(--vw-text-muted)' }}>${Number(summary?.platform_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
         </div>
         <div className="vw-stat-card">
           <div className="vw-stat-card-header">
-            <span className="vw-stat-label">Net Revenue</span>
+            <span className="vw-stat-label">{t('Net Revenue')}</span>
           </div>
           <div className="vw-stat-value" style={{ color: 'var(--vw-primary)' }}>${Number(summary?.net_revenue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
         </div>
@@ -89,7 +91,7 @@ export default function OwnerRevenuePage() {
       <div className="vw-card" style={{ marginBottom: 24 }}>
         <div className="vw-card-header">
           <div className="vw-page-header-row" style={{ justifyContent: 'space-between' }}>
-            <h3 className="vw-card-title">Revenue Trend</h3>
+            <h3 className="vw-card-title">{t('Revenue Trend')}</h3>
             <div className="vw-segmented">
               {['daily', 'weekly', 'monthly'].map((p) => (
                 <button key={p} type="button" className={period === p ? 'is-active' : ''} onClick={() => setPeriod(p)}>{p}</button>
@@ -100,14 +102,14 @@ export default function OwnerRevenuePage() {
         <div className="vw-card-body">
           {detailLoading ? <LoadingState /> : detail?.length > 0 ? (
             <RevenueTrendChart detail={detail} />
-          ) : <EmptyState title="No data" />}
+          ) : <EmptyState title={t('No data')} />}
         </div>
       </div>
 
       {byStation?.length > 0 && (
         <div className="vw-card">
           <div className="vw-card-header">
-            <h3 className="vw-card-title">By Station</h3>
+            <h3 className="vw-card-title">{t('By Station')}</h3>
           </div>
           <div className="vw-card-body">
             {[...byStation]

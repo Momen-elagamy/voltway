@@ -5,9 +5,11 @@ import AuthCard from '../../components/auth/AuthCard';
 import AuthLayout from '../../components/auth/AuthLayout';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { IconZap } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 export default function VerifyEmailPage() {
-  usePageTitle('Verify email');
+  const { t, tf, dir, lang } = useUi();
+  usePageTitle(t('Verify email'));
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const [state, setState] = useState(token ? 'verifying' : 'missing');
@@ -20,7 +22,7 @@ export default function VerifyEmailPage() {
     verifyEmail(token)
       .then(({ data }) => {
         setState('success');
-        setDetail(data.email ? `${data.email} is now verified.` : 'Your email is verified.');
+        setDetail(data.email ? tf('{email} is now verified.', { email: data.email }) : t('Your email is verified.'));
       })
       .catch((err) => {
         setState('error');
@@ -34,37 +36,37 @@ export default function VerifyEmailPage() {
         <div className="vw-auth-logo">
           <span className="vw-auth-logo-icon"><IconZap size={22} /></span>
         </div>
-        <h2 className="vw-auth-title">Email verification</h2>
+        <h2 className="vw-auth-title">{t('Email verification')}</h2>
 
         {state === 'verifying' && (
-          <p className="vw-auth-subtitle" role="status">Verifying your email…</p>
+          <p className="vw-auth-subtitle" role="status">{t('Verifying your email…')}</p>
         )}
         {state === 'success' && (
           <>
-            <div className="vw-alert vw-alert-success" role="status">{detail}</div>
+            <div className="vw-alert vw-alert-success" role="status">{t(detail)}</div>
             <p className="vw-auth-footer">
-              <Link to="/dashboard">Continue to your dashboard</Link>
+              <Link to="/dashboard">{t('Continue to your dashboard')}</Link>
             </p>
           </>
         )}
         {state === 'error' && (
           <>
-            <div className="vw-alert vw-alert-danger" role="alert">{detail}</div>
+            <div className="vw-alert vw-alert-danger" role="alert">{t(detail)}</div>
             <p className="vw-auth-subtitle">
-              You can request a new verification email from your profile page.
+              {t('You can request a new verification email from your profile page.')}
             </p>
             <p className="vw-auth-footer">
-              <Link to="/login">Back to sign in</Link>
+              <Link to="/login">{t('Back to sign in')}</Link>
             </p>
           </>
         )}
         {state === 'missing' && (
           <>
             <p className="vw-auth-subtitle">
-              This page needs a verification token. Use the link from your email.
+              {t('This page needs a verification token. Use the link from your email.')}
             </p>
             <p className="vw-auth-footer">
-              <Link to="/login">Back to sign in</Link>
+              <Link to="/login">{t('Back to sign in')}</Link>
             </p>
           </>
         )}

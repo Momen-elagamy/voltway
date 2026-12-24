@@ -4,6 +4,7 @@ import { getOwnerSchedule, bulkUpdateSchedule, getOwnerStations } from '../../ap
 import { LoadingState } from '../../components/ui';
 import SelectMenu from '../../components/SelectMenu';
 import { IconSchedule, IconCheck } from '../../components/icons';
+import { useUi } from '../../lib/ui/UiContext';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -13,6 +14,7 @@ const defaultSchedule = DAYS.reduce((acc, day) => {
 }, {});
 
 export default function OwnerSchedulePage() {
+  const { t, tf, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [stationId, setStationId] = useState('');
   const [schedule, setSchedule] = useState(defaultSchedule);
@@ -91,19 +93,19 @@ export default function OwnerSchedulePage() {
   };
 
   return (
-    <div className="vw-page-container">
+    <div className="vw-page-container" dir={dir}>
       <div className="vw-page-header">
         <div className="vw-page-header-row">
           <h1 className="vw-page-title">
-            <IconSchedule size={20} /> Schedule
-            <span className="vw-map-count">{stations.length} stations</span>
+            <IconSchedule size={20} /> {t('Schedule')}
+            <span className="vw-map-count">{tf('{n} stations', { n: stations.length })}</span>
           </h1>
           <div style={{ minWidth: 260 }}>
             <SelectMenu
               value={selectedId}
               onChange={setStationId}
               options={stationOptions}
-              placeholder="Select a station"
+              placeholder={t('Select a station')}
               searchable
             />
           </div>
@@ -117,7 +119,7 @@ export default function OwnerSchedulePage() {
       ) : (
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-            <small className="vw-text-muted">Edit the weekly opening hours and peak window for this station.</small>
+            <small className="vw-text-muted">{t('Edit the weekly opening hours and peak window for this station.')}</small>
             <button type="button" className="vw-btn vw-btn-ghost vw-btn-sm" onClick={applyWeekdaysToAll}>
               Copy Monday to all days
             </button>
@@ -129,23 +131,23 @@ export default function OwnerSchedulePage() {
                 <table className="vw-table">
                   <thead>
                     <tr>
-                      <th>Day</th>
-                      <th>Open</th>
-                      <th>Close</th>
-                      <th>Closed</th>
-                      <th>Peak Start</th>
-                      <th>Peak End</th>
+                      <th>{t('Day')}</th>
+                      <th>{t('Open')}</th>
+                      <th>{t('Close')}</th>
+                      <th>{t('Closed')}</th>
+                      <th>{t('Peak Start')}</th>
+                      <th>{t('Peak End')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {DAYS.map((day) => (
                       <tr key={day} style={schedule[day].is_closed ? { opacity: 0.55 } : undefined}>
-                        <td data-label="Day" style={{ fontWeight: 700, textTransform: 'capitalize' }}>{day}</td>
-                        <td data-label="Open"><input type="time" className="vw-input vw-input-sm" value={schedule[day].open_time} onChange={(e) => updateDay(day, 'open_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
-                        <td data-label="Close"><input type="time" className="vw-input vw-input-sm" value={schedule[day].close_time} onChange={(e) => updateDay(day, 'close_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
-                        <td data-label="Closed"><input type="checkbox" checked={schedule[day].is_closed} onChange={(e) => updateDay(day, 'is_closed', e.target.checked)} /></td>
-                        <td data-label="Peak Start"><input type="time" className="vw-input vw-input-sm" value={schedule[day].peak_start} onChange={(e) => updateDay(day, 'peak_start', e.target.value)} disabled={schedule[day].is_closed} /></td>
-                        <td data-label="Peak End"><input type="time" className="vw-input vw-input-sm" value={schedule[day].peak_end} onChange={(e) => updateDay(day, 'peak_end', e.target.value)} disabled={schedule[day].is_closed} /></td>
+                        <td data-label={t('Day')} style={{ fontWeight: 700, textTransform: 'capitalize' }}>{day}</td>
+                        <td data-label={t('Open')}><input type="time" className="vw-input vw-input-sm" value={schedule[day].open_time} onChange={(e) => updateDay(day, 'open_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
+                        <td data-label={t('Close')}><input type="time" className="vw-input vw-input-sm" value={schedule[day].close_time} onChange={(e) => updateDay(day, 'close_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
+                        <td data-label={t('Closed')}><input type="checkbox" checked={schedule[day].is_closed} onChange={(e) => updateDay(day, 'is_closed', e.target.checked)} /></td>
+                        <td data-label={t('Peak Start')}><input type="time" className="vw-input vw-input-sm" value={schedule[day].peak_start} onChange={(e) => updateDay(day, 'peak_start', e.target.value)} disabled={schedule[day].is_closed} /></td>
+                        <td data-label={t('Peak End')}><input type="time" className="vw-input vw-input-sm" value={schedule[day].peak_end} onChange={(e) => updateDay(day, 'peak_end', e.target.value)} disabled={schedule[day].is_closed} /></td>
                       </tr>
                     ))}
                   </tbody>
@@ -154,16 +156,16 @@ export default function OwnerSchedulePage() {
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, flexWrap: 'wrap', gap: 10 }}>
                 {savedFlash ? (
-                  <span className="vw-st-pill ss-in_progress"><i />Saved successfully ✓</span>
+                  <span className="vw-st-pill ss-in_progress"><i />{t('Saved successfully ✓')}</span>
                 ) : (
-                  <span className="vw-form-hint">Changes apply after saving.</span>
+                  <span className="vw-form-hint">{t('Changes apply after saving.')}</span>
                 )}
                 <button
                   className="vw-btn vw-btn-primary"
                   onClick={() => bulkMutation.mutate()}
                   disabled={bulkMutation.isPending}
                 >
-                  {bulkMutation.isPending ? 'Saving...' : <><IconCheck size={14} /> Save Schedule</>}
+                  {bulkMutation.isPending ? 'Saving...' : <><IconCheck size={14} /> {t('Save Schedule')}</>}
                 </button>
               </div>
             </div>
