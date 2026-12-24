@@ -2,6 +2,12 @@
 
 VoltWay is an EV charging marketplace connecting electric vehicle drivers with charging station operators across Egypt — station discovery and live map, bookings, real-time charging sessions, wallets & payments with server-computed invoices, owner revenue analytics, and an admin operations center.
 
+> **Live demo:** <https://voltway-demo.vercel.app>
+>
+> Demo accounts - Driver: `driver@voltway.demo` | Owner: `owner@voltway.demo` | Admin: `admin@voltway.demo` | Password: `demo1234`
+>
+> The hosted build runs in demo mode (`VITE_API_URL` unset), so it uses the in-browser demo backend and seeded demo data.
+
 ## Overview
 
 Three portals share one codebase:
@@ -22,6 +28,15 @@ All money math (fees, wallet ledger, invoice line items) is computed **server-si
 - **Database**: PostgreSQL (psycopg 3)
 - **Frontend**: React 19 + Vite, TanStack Query, react-hook-form + zod, Recharts, Leaflet, Bootstrap-based design system
 - **Static files**: WhiteNoise (compressed manifest storage)
+
+## Arabic and RTL
+
+The interface is bilingual. English and Arabic strings live in one dictionary (`frontend/src/lib/ui/i18n.js`) and screens read them through `useUi()`.
+
+- A language button switches between `ع` and `EN`: on the public landing page, and in the header once signed in. The choice is stored in `localStorage` under `vw.lang`.
+- The header switch is shown for the driver, owner and admin roles. Auth screens follow the stored language.
+- When Arabic is active, each translated screen sets `dir="rtl"` on its own container. `UiProvider` keeps the document shell at `dir="ltr"`, so a screen that has not been translated never flips to RTL with English copy inside it.
+- Left-to-right values inside Arabic text keep their own direction: emails, station addresses and ratings use `dir="ltr"`, and the error page renders codes and values with `direction: ltr; unicode-bidi: isolate`.
 
 ## Project Structure
 
@@ -72,7 +87,7 @@ cd frontend && npm install && npm run dev
 
 Swagger UI: http://127.0.0.1:8000/api/docs/
 
-### Demo data
+### Demo data (local development)
 
 A complete fictional Egyptian dataset (58 users, 51 stations nationwide, 138 chargers, 226 bookings/sessions, reconciled wallets & ledgers):
 
@@ -135,6 +150,10 @@ cd frontend && npm run lint && npm test -- --run && npm run build
 ```
 
 CI runs migration checks, the backend suite (Postgres service), lint, unit tests and the production build on every push/PR.
+
+## CI status
+
+Backend job: green (migration check and pytest against Postgres 16). Frontend job: red since August 2026. It stops at `npm run lint` (89 errors, mostly unused `lang` / `tf` / `t` bindings left by the Arabic work); `npm test` also fails 8 of 23 assertions in `src/pages/auth/__tests__/LoginPage.test.jsx`, where a query matches more than one element.
 
 ## Production Deployment (Render)
 
