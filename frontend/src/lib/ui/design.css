@@ -281,3 +281,109 @@ section[id] { scroll-margin-top: 76px; }
 [data-theme='dark'] .vw-near-distance { color: var(--vw-muted) !important; }
 [data-theme='dark'] .vw-map-fab { background: var(--vw-surface) !important; color: var(--vw-text) !important; border-color: var(--vw-border) !important; }
 [data-theme='dark'] .leaflet-control-attribution { background: rgba(20, 23, 26, 0.8) !important; color: var(--vw-muted) !important; }
+
+/* Fingerprint pass: 44px touch targets and readable state chips. */
+.vw-btn-icon { width: 44px; height: 44px; }
+.vw-password-toggle { min-width: 44px; min-height: 44px; }
+[data-theme='dark'] .vw-upcoming-when {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+/* The 36px rule lives inside a mobile media query with two classes, so it needs
+   matching specificity to be lifted to the 44px target. */
+.vw-customer-actions > .vw-btn-icon,
+.vw-mobile-trigger,
+.vw-customer-header .vw-btn-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Workspace shell in dark: the topbar was a 76%-white band over the dark page,
+   and its breadcrumb and role chip were unreadable on it. */
+[data-theme='dark'] .vw-topbar {
+  background: var(--vw-surface) !important;
+  border-color: var(--vw-border) !important;
+  color: var(--vw-text) !important;
+}
+[data-theme='dark'] .vw-topbar-role {
+  background: var(--vw-surface-muted) !important;
+  border-color: var(--vw-border) !important;
+  color: var(--vw-text) !important;
+}
+[data-theme='dark'] .vw-breadcrumb,
+[data-theme='dark'] .vw-topbar-breadcrumb,
+[data-theme='dark'] .vw-topbar-title {
+  color: var(--vw-text) !important;
+}
+[data-theme='dark'] .vw-sidebar-section-label { color: var(--vw-muted) !important; }
+[data-theme='dark'] .vw-sidebar { border-color: var(--vw-border) !important; }
+
+/* Status and role chips kept their light-theme ink, which failed on dark. Same
+   hue families, lifted to readable tints. */
+[data-theme='dark'] .vw-st-pill.bk-confirmed,
+[data-theme='dark'] .vw-st-pill.po-processing,
+[data-theme='dark'] .vw-st-pill.dp-under_review,
+[data-theme='dark'] .vw-role-chip.is-customer,
+[data-theme='dark'] .vw-type-chip.dt-station { color: #93c5fd !important; }
+[data-theme='dark'] .vw-st-pill.bk-active,
+[data-theme='dark'] .vw-st-pill.bk-completed,
+[data-theme='dark'] .vw-st-pill.ss-in_progress,
+[data-theme='dark'] .vw-st-pill.ss-completed,
+[data-theme='dark'] .vw-st-pill.pm-completed,
+[data-theme='dark'] .vw-st-pill.po-completed,
+[data-theme='dark'] .vw-st-pill.dp-resolved,
+[data-theme='dark'] .vw-st-pill.st-active { color: #86efac !important; }
+[data-theme='dark'] .vw-st-pill.bk-pending,
+[data-theme='dark'] .vw-st-pill.ss-pending,
+[data-theme='dark'] .vw-st-pill.pm-pending,
+[data-theme='dark'] .vw-st-pill.po-requested,
+[data-theme='dark'] .vw-st-pill.st-pending_review,
+[data-theme='dark'] .vw-type-chip.dt-booking { color: #fcd34d !important; }
+[data-theme='dark'] .vw-st-pill.bk-cancelled,
+[data-theme='dark'] .vw-st-pill.bk-no_show,
+[data-theme='dark'] .vw-st-pill.ss-failed,
+[data-theme='dark'] .vw-st-pill.pm-failed,
+[data-theme='dark'] .vw-st-pill.po-failed,
+[data-theme='dark'] .vw-st-pill.dp-open { color: #fca5a5 !important; }
+[data-theme='dark'] .vw-st-pill,
+[data-theme='dark'] .vw-role-chip,
+[data-theme='dark'] .vw-type-chip,
+[data-theme='dark'] .vw-chip { color: #cbd5e1; }
+
+/* Badges and connector chips are inline-styled by the Badge component, so the
+   dark fix has to win on both the element and the chip families. */
+[data-theme='dark'] .vw-badge {
+  background: var(--vw-surface-muted) !important;
+  color: var(--vw-text) !important;
+  border-color: var(--vw-border) !important;
+}
+[data-theme='dark'] .vw-conn-chip.t-ccs { color: #93c5fd !important; }
+[data-theme='dark'] .vw-conn-chip.t-chademo { color: #c4b5fd !important; }
+[data-theme='dark'] .vw-conn-chip.t-type2 { color: #86efac !important; }
+[data-theme='dark'] .vw-conn-chip.t-tesla { color: #fda4af !important; }
+[data-theme='dark'] .vw-conn-chip { color: #cbd5e1; }
+[data-theme='dark'] .vw-status-pill.is-on { color: #86efac !important; }
+[data-theme='dark'] .vw-status-pill.is-off { color: #fca5a5 !important; }
+[data-theme='dark'] .vw-status-pill.is-pending { color: #fcd34d !important; }
+[data-theme='dark'] .vw-status-pill { background: var(--vw-surface-muted) !important; color: #e6edf5 !important; }
+[data-theme='dark'] [class*='vw-status-pill'],
+[data-theme='dark'] [class*='vw-role-chip'] { color: #e6edf5 !important; }
+[data-theme='dark'] .vw-app-chip { background: var(--vw-surface-muted) !important; color: #e6edf5 !important; }
+[data-theme='dark'] .vw-app-chip.is-pending { color: #fcd34d !important; }
+[data-theme='dark'] .vw-app-chip.is-approved { color: #86efac !important; }
+[data-theme='dark'] .vw-app-chip.is-rejected { color: #fca5a5 !important; }
+[data-theme='dark'] .vw-station-count-chip { background: var(--vw-surface-muted) !important; color: var(--vw-text) !important; }
+
+/* Hero copy sits on photography, so its colours are set against the darkest
+   part of the overlay rather than the theme's ink tokens. */
+.vw-dashboard-hero .vw-dashboard-eyebrow {
+  color: #cfe9db !important;
+  opacity: 1 !important;
+}
+.vw-dashboard-hero p:not(.vw-dashboard-eyebrow),
+.vw-dashboard-hero .vw-hero-impact {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+.vw-dashboard-hero h1 { color: #fff !important; }
