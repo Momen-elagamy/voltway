@@ -23,6 +23,7 @@ function StarRating({ rating }) {
 }
 
 function ReplyModal({ review, onClose }) {
+  const { t, tf } = useUi();
   const queryClient = useQueryClient();
   const [text, setText] = useState('');
 

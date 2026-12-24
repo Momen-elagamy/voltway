@@ -18,7 +18,7 @@ function formatDate(iso, lang) {
 }
 
 export default function AdminOwnerApplicationsPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
@@ -136,7 +136,7 @@ export default function AdminOwnerApplicationsPage() {
                 onClick={() => rejectMutation.mutate({ id: rejectTarget.id, reason: rejectReason })}
                 disabled={!rejectReason.trim() || rejectMutation.isPending}
               >
-                {rejectMutation.isPending ? 'Rejecting...' : 'Reject Application'}
+                {rejectMutation.isPending ? 'Rejecting...' : t('Reject Application')}
               </button>
             </div>
         </Modal>

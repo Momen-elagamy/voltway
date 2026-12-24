@@ -8,7 +8,7 @@ import { useUi } from '../lib/ui/UiContext';
 
 export default function WorkspaceLayout({ role }) {
   const { user, logout } = useAuth();
-  const { t, tl, dir } = useUi();
+  const { t, tf, tl, dir } = useUi();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const location = useLocation();
@@ -39,7 +39,7 @@ export default function WorkspaceLayout({ role }) {
       ))
       .sort((a, b) => b.to.length - a.to.length);
 
-    return matchingItems[0]?.label || roleLabel;
+    return tl(matchingItems[0]?.label || roleLabel);
   }, [location.pathname, navSections, roleLabel]);
 
   const layoutClass = role === 'admin' ? 'vw-admin-layout' : 'vw-admin-layout vw-owner-layout';

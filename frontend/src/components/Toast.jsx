@@ -13,7 +13,7 @@ const VARIANTS = {
 };
 
 function ToastItem({ toast }) {
-  const { t } = useUi();
+  const { t, tf } = useUi();
   const reduceMotion = useReducedMotion();
   const { icon: Icon, className } = VARIANTS[toast.variant] || VARIANTS.info;
 

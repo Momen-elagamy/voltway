@@ -14,7 +14,7 @@ export function AuthField({
   registration,
   ...rest
 }) {
-  const { t } = useUi();
+  const { t, tf } = useUi();
   return (
     <div className="vw-form-group">
       <label htmlFor={id} className="vw-label">{t(label)}</label>
@@ -49,7 +49,7 @@ export function PasswordField({
   showStrength = false,
   value = '',
 }) {
-  const { t } = useUi();
+  const { t, tf } = useUi();
   const [visible, setVisible] = useState(false);
   const strength = showStrength ? scorePassword(value) : null;
 
@@ -104,7 +104,7 @@ export function PasswordField({
 }
 
 export function SubmitButton({ busy, children, busyText = 'Please wait...' }) {
-  const { t } = useUi();
+  const { t, tf } = useUi();
   return (
     <button
       type="submit"

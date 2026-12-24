@@ -20,7 +20,7 @@ const schema = z.object({
 });
 
 export default function ForgotPasswordPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   usePageTitle(t('Reset password'));
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);

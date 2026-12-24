@@ -9,7 +9,7 @@ import { PageHeader } from '../../components/ui';
 import { useUi } from '../../lib/ui/UiContext';
 
 export default function AdminReportsPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const { data: stationsData } = useQuery({
     queryKey: ['admin', 'reports', 'stations'],
     queryFn: () => getAdminStations({}).then(r => r.data),

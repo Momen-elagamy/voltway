@@ -18,7 +18,7 @@ const STATUS_TABS = ['', 'pending', 'confirmed', 'active', 'completed', 'cancell
 const STATUS_LABELS = { '': 'All', pending: 'Upcoming', confirmed: 'Confirmed', active: 'Active', completed: 'Completed', cancelled: 'Cancelled', no_show: 'No Show' };
 
 export default function OwnerBookingsPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const [statusTab, setStatusTab] = useState('');
   const [page, setPage] = useState(1);
   const queryClient = useQueryClient();
@@ -120,7 +120,7 @@ export default function OwnerBookingsPage() {
                       <td data-label={t('Status')}>
                         <span className={`vw-st-pill bk-${b.status}`}>
                           <i />
-                          {(STATUS_LABELS[b.status]) || b.status}
+                          {t(STATUS_LABELS[b.status] || b.status)}
                         </span>
                       </td>
                       <td>
@@ -156,7 +156,7 @@ export default function OwnerBookingsPage() {
           {data?.count > 20 && (
             <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 12 }}>
               <button className="vw-btn vw-btn-outline vw-btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('Previous')}</button>
-              <span style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)', alignSelf: 'center' }}>Page {page}</span>
+              <span style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)', alignSelf: 'center' }}>{tf('Page {n}', { n: page })}</span>
               <button className="vw-btn vw-btn-outline vw-btn-sm" disabled={!data.next} onClick={() => setPage(page + 1)}>{t('Next')}</button>
             </div>
           )}

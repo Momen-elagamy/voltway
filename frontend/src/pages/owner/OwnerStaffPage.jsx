@@ -5,7 +5,7 @@ import { LoadingState, EmptyState } from '../../components/ui';
 import { IconStaff, IconPlus, IconTrash } from '../../components/icons';
 import { useUi } from '../../lib/ui/UiContext';
 
-const ROLE_OPTIONS = [t('Operator'), 'Technician', 'Manager'];
+const ROLE_OPTIONS = ['Operator', 'Technician', 'Manager'];
 
 const AVATAR_COLORS = ['var(--vw-primary)', '#2563eb', 'var(--vw-warning)', '#7c3aed', '#be185d', '#0e7490'];
 
@@ -67,7 +67,7 @@ export default function OwnerStaffPage() {
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
         <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => setShowForm(!showForm)}>
-          {showForm ? 'Cancel' : <><IconPlus size={14} /> {t('Add Staff')}</>}
+          {showForm ? t('Cancel') : <><IconPlus size={14} /> {t('Add Staff')}</>}
         </button>
       </div>
 
@@ -116,7 +116,7 @@ export default function OwnerStaffPage() {
                 onClick={() => addMutation.mutate({ ...form, station: parseInt(form.station) })}
                 disabled={!form.station || !form.user_email.trim() || !form.role.trim() || addMutation.isPending}
               >
-                {addMutation.isPending ? 'Adding…' : 'Add'}
+                {addMutation.isPending ? 'Adding…' : t('Add')}
               </button>
             </div>
           </div>

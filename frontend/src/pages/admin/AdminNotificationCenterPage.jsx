@@ -179,7 +179,7 @@ export default function AdminNotificationCenterPage() {
       ) : visibleNotifications.length === 0 ? (
         <EmptyState
           title={t('No notifications found.')}
-          description={search || typeFilter !== 'all' ? 'Try adjusting your filters.' : 'System notifications will appear here as events occur.'}
+          description={search || typeFilter !== 'all' ? t('Try adjusting your filters.') : 'System notifications will appear here as events occur.'}
           icon={<IconInfo size={34} />}
         />
       ) : (

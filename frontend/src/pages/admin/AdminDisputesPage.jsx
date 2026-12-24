@@ -38,6 +38,7 @@ function formatDate(iso, lang) {
 }
 
 function DisputeDetailModal({ dispute, onClose }) {
+  const { t, tf, lang } = useUi();
   const queryClient = useQueryClient();
   const [assignee, setAssignee] = useState('');
   const [resolution, setResolution] = useState(dispute.resolution || '');
@@ -90,12 +91,12 @@ function DisputeDetailModal({ dispute, onClose }) {
           <div>
             <h3 id="dispute-detail-title" className="vw-modal-title">{dispute.subject}</h3>
             <p className="vw-cell-subtitle">
-              #{dispute.id} &middot; Filed by {dispute.user_email} &middot; {formatDate(dispute.created_at, lang)}
+              #{dispute.id} &middot; {tf('Filed by {email}', { email: dispute.user_email })} &middot; {formatDate(dispute.created_at, lang)}
             </p>
           </div>
           <span className={`vw-st-pill dp-${dispute.status}`}>
             <i />
-            {(STATUS_FILTERS.find((f) => f.value === dispute.status)?.label) || dispute.status}
+            {t(STATUS_FILTERS.find((f) => f.value === dispute.status)?.label || dispute.status)}
           </span>
         </div>
 
@@ -230,7 +231,7 @@ function DisputeDetailModal({ dispute, onClose }) {
 }
 
 export default function AdminDisputesPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [selectedId, setSelectedId] = useState(null);
@@ -312,7 +313,7 @@ export default function AdminDisputesPage() {
                   <td data-label={t('Status')}>
                     <span className={`vw-st-pill dp-${d.status}`}>
                       <i />
-                      {(STATUS_FILTERS.find((f) => f.value === d.status)?.label) || d.status}
+                      {t(STATUS_FILTERS.find((f) => f.value === d.status)?.label || d.status)}
                     </span>
                   </td>
                   <td data-label={t('Assigned To')} className="vw-text-muted">

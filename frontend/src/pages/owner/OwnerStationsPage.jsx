@@ -113,7 +113,7 @@ export default function OwnerStationsPage() {
       {isLoading ? <LoadingState /> : stations.length === 0 ? (
         <div className="vw-card">
           <EmptyState
-            title={allStations.length ? 'No stations match your filters.' : 'No stations yet'}
+            title={allStations.length ? t('No stations match your filters.') : 'No stations yet'}
             description={allStations.length ? undefined : "You haven't added any stations yet."}
             action={!allStations.length ? <Link to="/owner/stations/new" className="vw-btn vw-btn-primary vw-btn-sm">{t('Add Your First Station')}</Link> : undefined}
           />

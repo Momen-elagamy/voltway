@@ -26,7 +26,7 @@ const QUICK_LINKS = [
 ];
 
 export default function AdminDashboardPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   usePageTitle('Admin dashboard');
   const { data: applications, isLoading: appsLoading, isError } = useQuery({
     queryKey: ['admin', 'dashboard', 'applications'],

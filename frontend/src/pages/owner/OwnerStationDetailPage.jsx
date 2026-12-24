@@ -9,7 +9,7 @@ import {
 import { useUi } from '../../lib/ui/UiContext';
 
 export default function OwnerStationDetailPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const { id } = useParams();
 
   const { data: station, isLoading, isError, refetch } = useQuery({
@@ -84,7 +84,7 @@ export default function OwnerStationDetailPage() {
 
         <div className="vw-card">
           <div className="vw-card-header">
-            <h3 className="vw-card-title"><IconCharger size={16} /> Chargers ({chargers?.length || 0})</h3>
+            <h3 className="vw-card-title"><IconCharger size={16} /> {tf('Chargers ({n})', { n: chargers?.length || 0 })}</h3>
             <Link to={`/owner/stations/${id}/chargers`} className="vw-btn vw-btn-outline vw-btn-sm">{t('Manage')}</Link>
           </div>
           <div className="vw-card-body">
@@ -101,7 +101,7 @@ export default function OwnerStationDetailPage() {
                         <span className="vw-power-value"><strong>{c.power_kw}</strong> kW</span>
                       </div>
                       <div style={{ fontSize: '0.82rem', color: 'var(--vw-text-muted)' }}>
-                        ${Number(c.price_per_kwh).toFixed(2)}/kWh آ· #{c.id}
+                        ${Number(c.price_per_kwh).toFixed(2)}/kWh · #{c.id}
                       </div>
                     </div>
                   </div>

@@ -35,7 +35,7 @@ function ownerInitials(u) {
 }
 
 export default function AdminOwnersPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [sortBy, setSortBy] = useState('newest');
@@ -174,7 +174,7 @@ export default function AdminOwnersPage() {
                   <td data-label={t('Account')}>
                     <span className={`vw-status-pill ${u.is_active ? 'is-on' : 'is-off'}`}>
                       <i />
-                      {u.is_active ? 'Active' : 'Inactive'}
+                      {u.is_active ? t('Active') : t('Inactive')}
                     </span>
                   </td>
                   <td data-label={t('Joined')} className="vw-text-muted">

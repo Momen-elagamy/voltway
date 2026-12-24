@@ -24,7 +24,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminMaintenancePage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const queryClient = useQueryClient();
@@ -90,39 +90,39 @@ export default function AdminMaintenancePage() {
               </tr>
             </thead>
             <tbody>
-              {tickets.map((t) => (
-                <tr key={t.id}>
-                  <td data-label={t('ID')} className="vw-text-muted">#{t.id}</td>
+              {tickets.map((ticket) => (
+                <tr key={ticket.id}>
+                  <td data-label={t('ID')} className="vw-text-muted">#{ticket.id}</td>
                   <td data-label={t('Title')}>
                     <div className="vw-user-cell-text">
-                      <strong>{t.title}</strong>
+                      <strong>{ticket.title}</strong>
                     </div>
                   </td>
-                  <td data-label={t('Station')} className="vw-text-muted">{t.station_name}</td>
+                  <td data-label={t('Station')} className="vw-text-muted">{ticket.station_name}</td>
                   <td data-label={t('Priority')}>
-                    <span className={`vw-st-pill pr-${t.priority}`}>
+                    <span className={`vw-st-pill pr-${ticket.priority}`}>
                       <i />
-                      {t.priority}
+                      {t('status.' + ticket.priority)}
                     </span>
                   </td>
                   <td data-label={t('Status')}>
-                    <span className={`vw-st-pill mt-${t.status}`}>
+                    <span className={`vw-st-pill mt-${ticket.status}`}>
                       <i />
-                      {(STATUS_FILTERS.find((f) => f.value === t.status)?.label) || t.status}
+                      {t(STATUS_FILTERS.find((f) => f.value === ticket.status)?.label || ticket.status)}
                     </span>
                   </td>
-                  <td data-label={t('Reported By')} className="vw-text-muted">{t.reported_by_email || '—'}</td>
-                  <td data-label={t('Assigned To')} className="vw-text-muted">{t.assigned_to_email || <em>{t('Unassigned')}</em>}</td>
+                  <td data-label={t('Reported By')} className="vw-text-muted">{ticket.reported_by_email || '—'}</td>
+                  <td data-label={t('Assigned To')} className="vw-text-muted">{ticket.assigned_to_email || <em>{t('Unassigned')}</em>}</td>
                   <td data-label={t('Est. Cost')}>
-                    {Number(t.estimated_cost) > 0
-                      ? <span className="vw-price-value">${Number(t.estimated_cost).toFixed(2)}</span>
+                    {Number(ticket.estimated_cost) > 0
+                      ? <span className="vw-price-value">${Number(ticket.estimated_cost).toFixed(2)}</span>
                       : <span className="vw-text-muted">—</span>}
                   </td>
                   <td data-label="">
-                    {t.status !== 'resolved' && t.status !== 'cancelled' && (
+                    {ticket.status !== 'resolved' && ticket.status !== 'cancelled' && (
                       <button
                         className="vw-btn-icon vw-text-success"
-                        onClick={() => resolveMutation.mutate(t.id)}
+                        onClick={() => resolveMutation.mutate(ticket.id)}
                         title={t('Resolve')}
                         disabled={resolveMutation.isPending}
                       >

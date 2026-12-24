@@ -42,6 +42,7 @@ const ROLE_DEFS = [
 ];
 
 function UserEditDrawer({ user, onClose }) {
+  const { t, tf } = useUi();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     first_name: user.first_name || '',
@@ -116,8 +117,8 @@ function UserEditDrawer({ user, onClose }) {
                   className={`vw-user-role${form.role === roleDef.value ? ' is-active' : ''}`}
                   onClick={() => setForm({ ...form, role: roleDef.value })}
                 >
-                  <strong>{roleDef.label}</strong>
-                  <small>{roleDef.desc}</small>
+                  <strong>{t(roleDef.label)}</strong>
+                  <small>{t(roleDef.desc)}</small>
                 </button>
               ))}
             </div>
@@ -162,7 +163,7 @@ function UserEditDrawer({ user, onClose }) {
 }
 
 export default function AdminUsersPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const [roleFilter, setRoleFilter] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput, 350);
@@ -237,7 +238,7 @@ export default function AdminUsersPage() {
                     </div>
                   </td>
                   <td data-label={t('Role')}>
-                    <span className={`vw-role-chip is-${u.role}`}>{ROLE_LABELS[u.role] || u.role}</span>
+                    <span className={`vw-role-chip is-${u.role}`}>{t(ROLE_LABELS[u.role] || u.role)}</span>
                   </td>
                   <td data-label={t('Joined')} className="vw-text-muted">
                     {new Date(u.date_joined).toLocaleDateString()}
@@ -245,7 +246,7 @@ export default function AdminUsersPage() {
                   <td data-label={t('Status')}>
                     <span className={`vw-status-pill ${u.is_active ? 'is-on' : 'is-off'}`}>
                       <i />
-                      {u.is_active ? 'Active' : 'Inactive'}
+                      {u.is_active ? t('Active') : t('Inactive')}
                     </span>
                   </td>
                   <td data-label="">

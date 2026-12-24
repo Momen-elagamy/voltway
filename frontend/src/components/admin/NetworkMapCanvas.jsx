@@ -1,3 +1,4 @@
+import { useUi } from '../../lib/ui/UiContext';
 import { useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -33,6 +34,7 @@ function FitBounds({ stations }) {
 }
 
 export default function NetworkMapCanvas({ stations }) {
+  const { t, tf } = useUi();
   // Keep markers stable across refetches.
   const markers = useMemo(
     () =>
@@ -75,11 +77,11 @@ export default function NetworkMapCanvas({ stations }) {
                 <strong>{s.name}</strong>
                 <div>{s.city}</div>
                 <ul>
-                  <li>Health: <strong style={{ color: healthColor(s.health, s.station_status) }}>{s.health}%</strong></li>
-                  <li>Chargers: {s.available}/{s.total_connectors} available</li>
-                  {s.offline > 0 && <li>Offline: {s.offline}</li>}
-                  {s.maintenance > 0 && <li>Maintenance: {s.maintenance}</li>}
-                  {s.active_sessions > 0 && <li>Live sessions: {s.active_sessions}</li>}
+                  <li>{t('Health')}: <strong style={{ color: healthColor(s.health, s.station_status) }}>{s.health}%</strong></li>
+                  <li>{tf('Chargers: {available}/{total} available', { available: s.available, total: s.total_connectors })}</li>
+                  {s.offline > 0 && <li>{tf('Offline: {n}', { n: s.offline })}</li>}
+                  {s.maintenance > 0 && <li>{tf('Maintenance: {n}', { n: s.maintenance })}</li>}
+                  {s.active_sessions > 0 && <li>{tf('Live sessions: {n}', { n: s.active_sessions })}</li>}
                 </ul>
               </div>
             </Popup>

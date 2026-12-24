@@ -29,6 +29,7 @@ const formatDate = (iso) => {
 };
 
 function PaymentDetailModal({ payment, onClose }) {
+  const { t, tf, lang } = useUi();
   if (!payment) return null;
 
   const rows = [
@@ -50,10 +51,10 @@ function PaymentDetailModal({ payment, onClose }) {
   return (
     <Modal open={Boolean(payment)} onClose={onClose} labelledBy="admin-payment-detail-title" size="lg">
         <div className="vw-modal-header">
-          <h3 id="admin-payment-detail-title" className="vw-modal-title">Payment #{payment.id}</h3>
+          <h3 id="admin-payment-detail-title" className="vw-modal-title">{tf('Payment #{n}', { n: payment.id })}</h3>
           <span className={`vw-st-pill pm-${payment.status}`}>
             <i />
-            {(STATUS_FILTERS.find((f) => f.value === payment.status)?.label) || payment.status}
+            {t(STATUS_FILTERS.find((f) => f.value === payment.status)?.label || payment.status)}
           </span>
         </div>
         <div className="vw-detail-grid">
@@ -78,12 +79,12 @@ function PaymentDetailModal({ payment, onClose }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {transactions.map((t) => (
-                    <tr key={t.id}>
-                  <td data-label={t('Type')}>{t.type}</td>
-                  <td data-label={t('Amount')}>${Number(t.amount).toFixed(2)}</td>
-                  <td data-label={t('Description')} className="vw-text-muted">{t.description || '-'}</td>
-                  <td data-label={t('Date')}>{formatDate(t.created_at, lang)}</td>
+                  {transactions.map((tx) => (
+                    <tr key={tx.id}>
+                  <td data-label={t('Type')}>{tx.type}</td>
+                  <td data-label={t('Amount')}>${Number(tx.amount).toFixed(2)}</td>
+                  <td data-label={t('Description')} className="vw-text-muted">{tx.description || '-'}</td>
+                  <td data-label={t('Date')}>{formatDate(tx.created_at, lang)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -99,7 +100,7 @@ function PaymentDetailModal({ payment, onClose }) {
 }
 
 export default function AdminPaymentsPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [detailId, setDetailId] = useState(null);
   const [actionError, setActionError] = useState('');
@@ -192,7 +193,7 @@ export default function AdminPaymentsPage() {
                   <td data-label={t('Status')}>
                     <span className={`vw-st-pill pm-${p.status}`}>
                       <i />
-                      {(STATUS_FILTERS.find((f) => f.value === p.status)?.label) || p.status}
+                      {t(STATUS_FILTERS.find((f) => f.value === p.status)?.label || p.status)}
                     </span>
                   </td>
                   <td data-label={t('Date')}>{new Date(p.created_at).toLocaleDateString()}</td>

@@ -80,14 +80,14 @@ export default function AdminSessionsPage() {
                     <span className="vw-session-card-icon"><IconSession size={18} /></span>
                     <div>
                       <h2>{s.station_name || 'Charging station'}</h2>
-                      <p>{s.connector_type || 'Connector'} - #{s.id}</p>
+                      <p>{s.connector_type || t('Connector')} - #{s.id}</p>
                     </div>
                   </div>
                   <StatusBadge status={s.status} />
                 </div>
 
                 <div className="vw-session-detail-list">
-                  <span><IconUser size={15} /> {s.driver_email || 'Unknown driver'}</span>
+                  <span><IconUser size={15} /> {s.driver_email || t('Unknown driver')}</span>
                   <span><IconStation size={15} /> {s.station_name || 'No station'}</span>
                   <span><IconClock size={15} /> {formatDate(s.start_time, lang)} to {formatDate(s.end_time, lang)}</span>
                 </div>
@@ -155,7 +155,7 @@ export default function AdminSessionsPage() {
                   <td data-label={t('Status')}>
                     <span className={`vw-st-pill ss-${s.status}`}>
                       <i />
-                      {(STATUS_FILTERS.find((f) => f.value === s.status)?.label) || s.status}
+                      {t(STATUS_FILTERS.find((f) => f.value === s.status)?.label || s.status)}
                     </span>
                   </td>
                   <td data-label={t('Energy (kWh)')}>
@@ -187,6 +187,7 @@ export default function AdminSessionsPage() {
 }
 
 function SessionDetailModal({ session, onClose }) {
+  const { t, tf, lang } = useUi();
   if (!session) return null;
 
   const rows = [
@@ -209,7 +210,7 @@ function SessionDetailModal({ session, onClose }) {
   return (
     <Modal open={Boolean(session)} onClose={onClose} labelledBy="admin-session-detail-title" size="lg">
         <div className="vw-modal-header">
-          <h3 id="admin-session-detail-title" className="vw-modal-title">Charging Session #{session.id}</h3>
+          <h3 id="admin-session-detail-title" className="vw-modal-title">{tf('Charging Session #{n}', { n: session.id })}</h3>
           <StatusBadge status={session.status} />
         </div>
         <div className="vw-detail-grid">

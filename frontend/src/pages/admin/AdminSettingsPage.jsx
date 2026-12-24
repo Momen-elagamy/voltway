@@ -113,6 +113,7 @@ export default function AdminSettingsPage() {
 /* ── System Overview (read-only from operations API) ── */
 
 function SystemOverview() {
+  const { t, tf } = useUi();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'operations-overview'],
     queryFn: () => getAdminOperations().then((r) => r.data),
@@ -172,6 +173,7 @@ function StatBlock({ label, value }) {
 /* ── Templates Manager ── */
 
 function TemplatesManager() {
+  const { t, tf, lang } = useUi();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(null);
@@ -231,7 +233,7 @@ function TemplatesManager() {
           <button type="button" aria-pressed={filterStatus === 'inactive'} className={filterStatus === 'inactive' ? 'active' : ''} onClick={() => setFilterStatus('inactive')}>{t('Inactive')}</button>
         </div>
         <button type="button" className="vw-btn vw-btn-primary" onClick={() => setEditing('new')}>
-          New template
+          {t('New template')}
         </button>
       </div>
 
@@ -280,7 +282,7 @@ function TemplatesManager() {
                     </td>
                     <td>
                       <Badge variant={template.is_active ? 'success' : 'muted'}>
-                        {template.is_active ? 'Active' : 'Inactive'}
+                        {template.is_active ? t('Active') : t('Inactive')}
                       </Badge>
                     </td>
                     <td>{formatDateTime(template.updated_at, lang)}</td>
@@ -333,6 +335,7 @@ function TemplatesManager() {
 /* ── Template Editor Modal ── */
 
 function TemplateEditorModal({ template, open, onClose, coveredKeys, onSaved }) {
+  const { t, tf } = useUi();
   const toast = useToast();
   const isNew = !template;
   const [key, setKey] = useState('');

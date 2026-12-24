@@ -52,7 +52,7 @@ export default function AdminOperationsPage() {
         subtitle={t('Real-time view of the entire charging network.')}
         actions={
           <>
-            <span className="vw-hero-count">Updated {formatDateTime(dataUpdatedAt ? new Date(dataUpdatedAt) : data.generated_at, lang)}</span>
+            <span className="vw-hero-count">{tf('Updated {time}', { time: formatDateTime(dataUpdatedAt ? new Date(dataUpdatedAt) : data.generated_at, lang) })}</span>
             <button type="button" className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => refetch()}>
               {t('Refresh')}
             </button>

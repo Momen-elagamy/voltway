@@ -136,8 +136,8 @@ export default function OwnerOnboardingPage() {
               className="vw-select"
               {...register('business_type')}
             >
-              {BUSINESS_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+              {BUSINESS_TYPES.map((bizType) => (
+                <option key={bizType.value} value={bizType.value}>{bizType.label}</option>
               ))}
             </select>
             {errors.business_type && (

@@ -94,7 +94,7 @@ export default function AdminNetworkPage() {
 
           <div className="vw-card" style={{ marginTop: 'var(--vw-space-4)' }}>
             <div className="vw-card-body">
-              <h3 className="vw-panel-title">Stations ({stations.length})</h3>
+              <h3 className="vw-panel-title">{tf('Stations ({n})', { n: stations.length })}</h3>
               <div className="vw-table-wrap">
                 <table className="vw-table">
                   <thead>

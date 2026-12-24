@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '../contexts/AuthContext';
 import { updateProfile, uploadAvatar } from '../api/auth';
 import { PageHeader } from '../components/ui';
+import { useUi } from '../lib/ui/UiContext';
 
 const profileSchema = z.object({
   first_name: z.string().min(1, 'First name is required'),
@@ -13,6 +14,7 @@ const profileSchema = z.object({
 });
 
 export default function WorkspaceProfilePage() {
+  const { t, dir } = useUi();
   const { user, updateUser } = useAuth();
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);
@@ -78,7 +80,7 @@ export default function WorkspaceProfilePage() {
     <div className="vw-page-container vw-profile-page">
       <PageHeader
         title={`${user?.role === "station_owner" ? "Owner" : "Admin"} Profile`}
-        subtitle="Manage your identity and contact details."
+        subtitle={t('Manage your identity and contact details.')}
         actions={(
           <button
             type="button"
@@ -86,7 +88,7 @@ export default function WorkspaceProfilePage() {
             onClick={() => fileInputRef.current?.click()}
             disabled={avatarBusy}
           >
-            {avatarBusy ? 'Uploading…' : avatarUrl ? 'Change photo' : 'Upload photo'}
+            {avatarBusy ? t('Uploading…') : avatarUrl ? t('Change photo') : t('Upload photo')}
           </button>
         )}
       />
@@ -100,7 +102,7 @@ export default function WorkspaceProfilePage() {
       />
 
       {success && (
-        <div className="vw-alert vw-alert-success" role="status" style={{ marginBottom: 'var(--vw-space-4)' }}>Profile updated successfully.</div>
+        <div className="vw-alert vw-alert-success" role="status" style={{ marginBottom: 'var(--vw-space-4)' }}>{t('Profile updated successfully.')}</div>
       )}
       {error && (
         <div className="vw-alert vw-alert-danger" style={{ marginBottom: 'var(--vw-space-4)' }}>{error}</div>
@@ -135,11 +137,11 @@ export default function WorkspaceProfilePage() {
       <div className="vw-profile-grid">
         <div className="vw-card">
           <div className="vw-card-body">
-            <h3 className="vw-panel-title">Personal information</h3>
+            <h3 className="vw-panel-title">{t('Personal information')}</h3>
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="vw-form-row">
                 <div className="vw-form-group">
-                  <label htmlFor="first_name" className="vw-label">First name</label>
+                  <label htmlFor="first_name" className="vw-label">{t('First name')}</label>
                   <input
                     id="first_name"
                     className={`vw-input ${errors.first_name ? 'vw-input-error' : ''}`}
@@ -148,7 +150,7 @@ export default function WorkspaceProfilePage() {
                   {errors.first_name && <span className="vw-form-error">{errors.first_name.message}</span>}
                 </div>
                 <div className="vw-form-group">
-                  <label htmlFor="last_name" className="vw-label">Last name</label>
+                  <label htmlFor="last_name" className="vw-label">{t('Last name')}</label>
                   <input
                     id="last_name"
                     className={`vw-input ${errors.last_name ? 'vw-input-error' : ''}`}
@@ -159,7 +161,7 @@ export default function WorkspaceProfilePage() {
               </div>
 
               <div className="vw-form-group">
-                <label htmlFor="phone_number" className="vw-label">Phone number (optional)</label>
+                <label htmlFor="phone_number" className="vw-label">{t('Phone number (optional)')}</label>
                 <input
                   id="phone_number"
                   className="vw-input"
@@ -169,7 +171,7 @@ export default function WorkspaceProfilePage() {
               </div>
 
               <button type="submit" className="vw-btn vw-btn-primary" disabled={submitting}>
-                {submitting ? 'Saving...' : 'Save Changes'}
+                {submitting ? t('Saving...') : t('Save Changes')}
               </button>
             </form>
           </div>
@@ -177,17 +179,17 @@ export default function WorkspaceProfilePage() {
 
         <div className="vw-card vw-profile-side">
           <div className="vw-card-body">
-            <h3 className="vw-panel-title">Account</h3>
+            <h3 className="vw-panel-title">{t('Account')}</h3>
             <div className="vw-info-row">
-              <span className="vw-label">Email</span>
+              <span className="vw-label">{t('Email')}</span>
               <span className="vw-info-value">{user?.email}</span>
             </div>
             <div className="vw-info-row">
-              <span className="vw-label">Role</span>
+              <span className="vw-label">{t('Role')}</span>
               <span className="vw-info-value">{roleLabel || '-'}</span>
             </div>
             <div className="vw-info-row">
-              <span className="vw-label">Member since</span>
+              <span className="vw-label">{t('Member since')}</span>
               <span className="vw-info-value">{joined || '-'}</span>
             </div>
             <p className="vw-form-hint" style={{ marginTop: 'var(--vw-space-3)' }}>

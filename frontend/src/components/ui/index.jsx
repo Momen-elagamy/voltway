@@ -79,7 +79,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'sm', lab
 }
 
 export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', onConfirm, onCancel, variant = 'danger' }) {
-  const { t } = useUi();
+  const { t, tf } = useUi();
   return (
     <Modal open={open} onClose={onCancel} title={title}>
       <p className="vw-modal-message">{message}</p>
@@ -162,7 +162,7 @@ export function Badge({ children, variant = 'default', className = '' }) {
 }
 
 export function StatusBadge({ status }) {
-  const { t } = useUi();
+  const { t, tf } = useUi();
   const labels = {
     available: 'Available', active: 'Active', approved: 'Approved',
     completed: 'Completed', charging: 'Charging', pending: 'Pending',
@@ -219,7 +219,7 @@ export function EmptyState({ icon, title, description, action }) {
 }
 
 export function LoadingState({ text = 'Loading...' }) {
-  const { t } = useUi();
+  const { t, tf } = useUi();
   return (
     <div className="vw-loading-state">
       <div className="vw-spinner" />
@@ -230,6 +230,7 @@ export function LoadingState({ text = 'Loading...' }) {
 
 /** Shimmering placeholder blocks for initial page loads (no spinners). */
 export function SkeletonList({ rows = 3, card = false }) {
+  const { t, tf } = useUi();
   return (
     <div className="vw-skeleton-list" role="status" aria-label={t('Loading content')} aria-live="polite">
       {Array.from({ length: rows }, (_, i) => (
@@ -240,7 +241,7 @@ export function SkeletonList({ rows = 3, card = false }) {
 }
 
 export function ErrorState({ message = 'Something went wrong', onRetry }) {
-  const { t } = useUi();
+  const { t, tf } = useUi();
   return (
     <div className="vw-error-state">
       <div className="vw-empty-state-icon">
@@ -333,6 +334,7 @@ export function StatCard({ label, value, change, icon, subtitle, countUp = false
 }
 
 export function Tabs({ tabs, active, onChange }) {
+  const { t } = useUi();
   return (
     <div className="vw-tabs" role="tablist">
       {tabs.map((tab) => (
@@ -344,7 +346,7 @@ export function Tabs({ tabs, active, onChange }) {
           className={`vw-tab ${active === tab.key ? 'active' : ''}`}
           onClick={() => onChange(tab.key)}
         >
-          {tab.label}
+          {t(tab.label)}
           {tab.count !== undefined && <span className="vw-tab-count">{tab.count}</span>}
         </button>
       ))}

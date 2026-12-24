@@ -26,7 +26,7 @@ export default function SelectMenu({
   disabled = false,
   id,
 }) {
-  const { t } = useUi();
+  const { t, tf } = useUi();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [highlight, setHighlight] = useState(0);
@@ -120,7 +120,7 @@ export default function SelectMenu({
           {selected ? (
             <>
               {selected.color && <span className="vw-select-dot" style={{ background: selected.color }} />}
-              {selected.label}
+              {t(selected.label)}
             </>
           ) : (
             placeholder
@@ -163,7 +163,7 @@ export default function SelectMenu({
                 >
                   {option.color && <span className="vw-select-dot" style={{ background: option.color }} />}
                   <span className="vw-select-option-main">
-                    <span className="vw-select-option-label">{option.label}</span>
+                    <span className="vw-select-option-label">{t(option.label)}</span>
                     {option.hint && <span className="vw-select-option-hint">{option.hint}</span>}
                   </span>
                   {isSelected && CHECK_SVG}

@@ -14,7 +14,7 @@ const STATUS_LABELS = {
 };
 
 export default function OwnerPayoutsPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState('');
 

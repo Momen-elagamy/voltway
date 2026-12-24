@@ -6,6 +6,7 @@ import { IconRevenue } from '../../components/icons';
 import { useUi } from '../../lib/ui/UiContext';
 
 function RevenueTrendChart({ detail }) {
+  const { t, tf } = useUi();
   const maxRev = Math.max(...detail.map((d) => Number(d.revenue)), 0);
 
   return (

@@ -95,7 +95,7 @@ export default function OwnerLivePage() {
           </h1>
           <span className={`vw-conn-pill ${isConnected ? 'is-on' : 'is-off'}`}>
             <i />
-            {isConnected ? 'Connected' : 'Disconnected'}
+            {isConnected ? 'Connected' : t('Disconnected')}
           </span>
         </div>
       </div>

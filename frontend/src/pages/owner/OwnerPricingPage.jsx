@@ -147,7 +147,7 @@ export default function OwnerPricingPage() {
           onClick={() => (showForm && !editingId ? closeForm() : openCreate())}
           disabled={!stations.length}
         >
-          {showForm && !editingId ? 'Cancel' : <><IconPlus size={14} /> {t('Add Rule')}</>}
+          {showForm && !editingId ? t('Cancel') : <><IconPlus size={14} /> {t('Add Rule')}</>}
         </button>
       </div>
 
@@ -316,13 +316,13 @@ export default function OwnerPricingPage() {
                       <span className={`vw-type-chip ${meta.cls}`}>{meta.label}</span>
                     </td>
                     <td data-label={t('Price ($/kWh)')}>
-                      <span className="vw-price-value">${Number(rule.price_per_kwh).toFixed(4)}</span>
+                      <span className="vw-price-value">${Number(rule.price_per_kwh || 0).toFixed(4)}</span>
                     </td>
                     <td data-label={t('Idle ($/min)')} className="vw-text-muted">
-                      ${Number(rule.idle_fee_per_minute).toFixed(4)}
+                      ${Number(rule.idle_fee_per_minute || 0).toFixed(4)}
                     </td>
                     <td data-label={t('Session Fee')} className="vw-text-muted">
-                      ${Number(rule.session_fee).toFixed(2)}
+                      ${Number(rule.session_fee || 0).toFixed(2)}
                     </td>
                     <td data-label={t('Priority')}>
                       <span className="vw-station-count-chip">P{rule.priority}</span>

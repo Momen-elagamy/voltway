@@ -85,7 +85,7 @@ export default function OwnerSchedulePage() {
     const monday = schedule.monday;
     setSchedule((prev) => {
       const next = { ...prev };
-      DAYS.filter((d) => d !== 'monday').forEach((day) => {
+      DAYS.filter((d) => d !== t('monday')).forEach((day) => {
         next[day] = { ...monday };
       });
       return next;
@@ -142,7 +142,7 @@ export default function OwnerSchedulePage() {
                   <tbody>
                     {DAYS.map((day) => (
                       <tr key={day} style={schedule[day].is_closed ? { opacity: 0.55 } : undefined}>
-                        <td data-label={t('Day')} style={{ fontWeight: 700, textTransform: 'capitalize' }}>{day}</td>
+                        <td data-label={t('Day')} style={{ fontWeight: 700 }}>{t(day)}</td>
                         <td data-label={t('Open')}><input type="time" className="vw-input vw-input-sm" value={schedule[day].open_time} onChange={(e) => updateDay(day, 'open_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
                         <td data-label={t('Close')}><input type="time" className="vw-input vw-input-sm" value={schedule[day].close_time} onChange={(e) => updateDay(day, 'close_time', e.target.value)} disabled={schedule[day].is_closed} /></td>
                         <td data-label={t('Closed')}><input type="checkbox" checked={schedule[day].is_closed} onChange={(e) => updateDay(day, 'is_closed', e.target.checked)} /></td>

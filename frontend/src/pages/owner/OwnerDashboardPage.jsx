@@ -18,9 +18,9 @@ const STATUS_ROWS = [
 ];
 
 export default function OwnerDashboardPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const { user } = useAuth();
-  const firstName = user?.first_name || user?.email?.split('@')[0] || 'Owner';
+  const firstName = user?.first_name || user?.email?.split('@')[0] || t('Owner');
 
   const {
     data: stats,
@@ -67,11 +67,12 @@ export default function OwnerDashboardPage() {
         <section className="vw-dashboard-hero">
           <div className="vw-dashboard-hero-copy">
             <p className="vw-dashboard-eyebrow">{t('Owner workspace')}</p>
-            <h1>Welcome back, {firstName}</h1>
+            <h1>{tf('Welcome back, {name}', { name: firstName })}</h1>
             <p>
-              Lifetime revenue of{' '}
-              <strong>${Number(stats?.total_revenue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>{' '}
-              across {stats?.total_connectors || 0} chargers.
+              {tf('Lifetime revenue of {amount} across {count} chargers.', {
+                amount: `$${Number(stats?.total_revenue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`,
+                count: stats?.total_connectors || 0,
+              })}
             </p>
           </div>
 
@@ -130,7 +131,7 @@ export default function OwnerDashboardPage() {
                   <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'var(--vw-muted)' }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'var(--vw-muted)' }} />
                   <Tooltip
-                    formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Revenue']}
+                    formatter={(value) => [`$${Number(value).toFixed(2)}`, t('Revenue')]}
                     contentStyle={{ borderRadius: 10, border: '1px solid var(--vw-border)', boxShadow: 'var(--vw-shadow-sm)' }}
                   />
                   <Area type="monotone" dataKey="revenue" stroke="var(--vw-primary)" strokeWidth={2} fill="url(#revenueGradient)" />
@@ -196,11 +197,12 @@ export default function OwnerDashboardPage() {
 }
 
 function StatusRow({ label, count, color }) {
+  const { t } = useUi();
   return (
     <div className="vw-status-row">
       <div className="vw-status-row-label">
         <div className="vw-status-row-dot" style={{ backgroundColor: color }} />
-        <span>{label}</span>
+        <span>{t(label)}</span>
       </div>
       <span className="vw-status-row-count">{count}</span>
     </div>

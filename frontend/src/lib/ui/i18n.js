@@ -1705,6 +1705,71 @@ const AR = {
 
   'Workspace navigation': 'تنقل مساحة العمل',
 
+  /* Mixed sentences: text with a value inside. */
+  'Chargers ({n})': 'الشواحن ({n})',
+  'Chargers: {available}/{total} available': 'الشواحن: {available} من {total} متاح',
+  'Charging Session #{n}': 'جلسة الشحن #{n}',
+  'Filed by {email}': 'قدّمه {email}',
+  'Generated at: {time}': 'أُنشئ في {time}',
+  'Lifetime revenue of {amount} across {count} chargers.': 'إجمالي الإيرادات {amount} على {count} شاحنًا.',
+  'Live sessions: {n}': 'جلسات مباشرة: {n}',
+  'Maintenance: {n}': 'تحت الصيانة: {n}',
+  'No ratings yet': 'لا توجد تقييمات بعد',
+  'Offline: {n}': 'متوقف: {n}',
+  'Page {n}': 'صفحة {n}',
+  'Payment #{n}': 'الدفعة #{n}',
+  'Session #{n}': 'الجلسة #{n}',
+  'Station: {n}': 'المحطة: {n}',
+  'Stations ({n})': 'المحطات ({n})',
+  'Unknown driver': 'سائق غير معروف',
+  'Updated {time}': 'آخر تحديث {time}',
+  'Welcome back, {name}': 'أهلًا بعودتك، {name}',
+
+  /* Filters, days and status words. */
+  'Add': 'إضافة',
+  'Copy': 'نسخ',
+  'Disconnected': 'غير متصل',
+  'Live Operations': 'العمليات المباشرة',
+  'Paid': 'مدفوع',
+  'Request': 'طلب',
+  'Show': 'عرض',
+  'Staff': 'الفريق',
+  'Upcoming': 'قادمة',
+  'daily': 'يومي',
+  'friday': 'الجمعة',
+  'monday': 'الاثنين',
+  'monthly': 'شهري',
+  'saturday': 'السبت',
+  'sunday': 'الأحد',
+  'thursday': 'الخميس',
+  'tuesday': 'الثلاثاء',
+  'wednesday': 'الأربعاء',
+  'weekly': 'أسبوعي',
+
+  /* Profile and misc. */
+  'Change photo': 'تغيير الصورة',
+  'Create': 'إنشاء',
+  'Manage your identity and contact details.': 'أدر هويتك وبيانات التواصل.',
+  'Member since': 'عضو منذ',
+  'Personal information': 'المعلومات الشخصية',
+  'Phone number (optional)': 'رقم الهاتف (اختياري)',
+  'Profile updated successfully.': 'تم تحديث الحساب بنجاح.',
+  'Save Changes': 'حفظ التغييرات',
+  'Saving...': 'جارٍ الحفظ...',
+  'Update': 'تحديث',
+  'Upload photo': 'رفع صورة',
+  'Uploading…': 'جارٍ الرفع…',
+
+  /* Roles and small labels. */
+  'Books sessions and charges': 'يحجز الجلسات ويشحن',
+  'Full platform access': 'صلاحية كاملة على المنصة',
+  'New template': 'قالب جديد',
+  'Runs charging stations': 'يدير محطات الشحن',
+  'admin': 'مدير النظام',
+  'customer': 'عميل',
+  'owner': 'مالك',
+  'station_owner': 'مالك محطة',
+
 };
 
 /* Navigation and role labels live in roleNavigation.jsx as English strings.

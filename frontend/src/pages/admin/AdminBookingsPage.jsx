@@ -31,7 +31,7 @@ function formatWhen(iso) {
 }
 
 export default function AdminBookingsPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -106,7 +106,7 @@ export default function AdminBookingsPage() {
                     <td data-label={t('Status')}>
                       <span className={`vw-st-pill bk-${b.status}`}>
                         <i />
-                        {(STATUS_FILTERS.find((s) => s.value === b.status)?.label) || b.status}
+                        {t(STATUS_FILTERS.find((s) => s.value === b.status)?.label || b.status)}
                       </span>
                     </td>
                     <td data-label={t('Energy')}>

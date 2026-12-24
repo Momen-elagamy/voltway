@@ -17,7 +17,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function OwnerChargersPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
@@ -100,7 +100,7 @@ export default function OwnerChargersPage() {
               />
             </div>
             <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => { setShowForm(!showForm); setEditTarget(null); reset(); }}>
-              {showForm ? 'Cancel' : <><IconPlus size={14} /> {t('Add Charger')}</>}
+              {showForm ? t('Cancel') : <><IconPlus size={14} /> {t('Add Charger')}</>}
             </button>
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function OwnerChargersPage() {
       {(showForm || editTarget) && (
         <div className="vw-card" style={{ marginBottom: 24 }}>
           <div className="vw-card-body">
-            <h4 style={{ marginBottom: 16 }}>{editTarget ? 'Edit Charger' : 'Add Charger'}</h4>
+            <h4 style={{ marginBottom: 16 }}>{editTarget ? 'Edit Charger' : t('Add Charger')}</h4>
             <form onSubmit={handleSubmit(onSubmit)}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, alignItems: 'end' }}>
                 {!editTarget && (
@@ -168,9 +168,9 @@ export default function OwnerChargersPage() {
               <div className="vw-card-body">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
                   <h6 className="vw-card-title" style={{ margin: 0 }}>{c.connector_type?.toUpperCase()}</h6>
-                  <span className={`vw-st-pill cs-${c.status}`}><i />{c.status}</span>
+                  <span className={`vw-st-pill cs-${c.status}`}><i />{t('status.' + c.status)}</span>
                 </div>
-                <div style={{ color: 'var(--vw-text-muted)', fontSize: '0.85rem', marginBottom: 8 }}>Station: {c.station}</div>
+                <div style={{ color: 'var(--vw-text-muted)', fontSize: '0.85rem', marginBottom: 8 }}>{tf('Station: {n}', { n: c.station })}</div>
                 <div style={{ fontSize: '0.85rem', marginBottom: 12 }}>
                   <span style={{ marginRight: 12 }}>{c.power_kw} kW</span>
                   <span>${Number(c.price_per_kwh).toFixed(4)}/kWh</span>

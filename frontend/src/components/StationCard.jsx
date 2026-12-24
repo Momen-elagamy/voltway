@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
+import { useUi } from '../lib/ui/UiContext';
 import { motion } from 'framer-motion';
 import { IconClock, IconMapPin } from './icons';
 import { StarRating } from './StarRating';
 import { StatusBadge } from './ui';
 
 export default function StationCard({ station }) {
+  const { t, tf } = useUi();
   const hours = station.opening_time && station.closing_time
     ? `${station.opening_time} - ${station.closing_time}`
     : 'Hours not listed';
@@ -40,7 +42,7 @@ export default function StationCard({ station }) {
           <span className="vw-station-rating-text">
             {station.avg_rating != null
               ? `${Number(station.avg_rating).toFixed(1)}${station.review_count ? ` (${station.review_count})` : ''}`
-              : 'No ratings yet'}
+              : t('No ratings yet')}
           </span>
         </div>
 

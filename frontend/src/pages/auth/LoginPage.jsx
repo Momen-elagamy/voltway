@@ -24,7 +24,7 @@ const loginSchema = z.object({
 });
 
 export default function LoginPage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   usePageTitle(t('Sign in'));
   const { login } = useAuth();
   const location = useLocation();

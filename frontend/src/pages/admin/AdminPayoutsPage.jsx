@@ -124,7 +124,7 @@ export default function AdminPayoutsPage() {
                   <td data-label={t('Status')}>
                     <span className={`vw-st-pill po-${p.status}`}>
                       <i />
-                      {(STATUS_FILTERS.find((f) => f.value === p.status)?.label) || p.status}
+                      {t(STATUS_FILTERS.find((f) => f.value === p.status)?.label || p.status)}
                     </span>
                   </td>
                   <td data-label={t('Requested')}>{new Date(p.created_at).toLocaleDateString()}</td>

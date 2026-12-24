@@ -76,6 +76,7 @@ function RecenterMap({ position }) {
 }
 
 function LocationPicker({ latitude, longitude, onPick }) {
+  const { t, tf } = useUi();
   const [locating, setLocating] = useState(false);
   const selectedPosition = useMemo(() => {
     const lat = Number(latitude);

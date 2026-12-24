@@ -90,16 +90,16 @@ export default function OwnerSessionsPage() {
                   <div className="vw-session-card-title">
                     <span className="vw-session-card-icon"><IconSession size={18} /></span>
                     <div>
-                      <h2>Session #{s.id}</h2>
-                      <p>{s.driver_email || 'Unknown driver'}</p>
+                      <h2>{tf('Session #{n}', { n: s.id })}</h2>
+                      <p>{s.driver_email || t('Unknown driver')}</p>
                     </div>
                   </div>
-                  <span className={`vw-st-pill ss-${s.status}`}><i />{(STATUS_FILTERS.find((f) => f.value === s.status)?.label) || s.status}</span>
+                  <span className={`vw-st-pill ss-${s.status}`}><i />{t(STATUS_FILTERS.find((f) => f.value === s.status)?.label || s.status)}</span>
                 </div>
 
                 <div className="vw-session-driver">
                   <IconUser size={15} />
-                  <span>{s.driver_email || 'Unknown driver'}</span>
+                  <span>{s.driver_email || t('Unknown driver')}</span>
                 </div>
 
                 <div className="vw-session-metrics">
@@ -176,7 +176,7 @@ export default function OwnerSessionsPage() {
                         ? <span className="vw-price-value">{formatMoney(s.total_cost)}</span>
                         : <span className="vw-text-muted">—</span>}
                     </td>
-                    <td data-label={t('Status')}><span className={`vw-st-pill ss-${s.status}`}><i />{(STATUS_FILTERS.find((f) => f.value === s.status)?.label) || s.status}</span></td>
+                    <td data-label={t('Status')}><span className={`vw-st-pill ss-${s.status}`}><i />{t(STATUS_FILTERS.find((f) => f.value === s.status)?.label || s.status)}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -185,7 +185,7 @@ export default function OwnerSessionsPage() {
           {data?.count > 20 && (
             <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 12 }}>
               <button className="vw-btn vw-btn-outline vw-btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('Previous')}</button>
-              <span style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)', alignSelf: 'center' }}>Page {page}</span>
+              <span style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)', alignSelf: 'center' }}>{tf('Page {n}', { n: page })}</span>
               <button className="vw-btn vw-btn-outline vw-btn-sm" disabled={!data.next} onClick={() => setPage(page + 1)}>{t('Next')}</button>
             </div>
           )}

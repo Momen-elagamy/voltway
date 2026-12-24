@@ -22,7 +22,7 @@ const PRIORITY_FILTERS = [
   { value: 'critical', label: 'Critical', color: 'var(--vw-danger)' },
 ];
 
-const ISSUE_TYPES = [t('Hardware'), 'Software', 'Connectivity', 'Electrical', 'Other'];
+const ISSUE_TYPES = ['Hardware', 'Software', 'Connectivity', 'Electrical', 'Other'];
 
 const EMPTY_FORM = {
   station: '',
@@ -43,7 +43,7 @@ const CHARGER_TYPES = [
 ];
 
 export default function OwnerMaintenancePage() {
-  const { t, dir, lang } = useUi();
+  const { t, tf, dir, lang } = useUi();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
@@ -96,7 +96,7 @@ export default function OwnerMaintenancePage() {
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
         <button className="vw-btn vw-btn-primary vw-btn-sm" onClick={() => setShowForm(!showForm)}>
-          {showForm ? 'Cancel' : <><IconPlus size={14} /> {t('New Ticket')}</>}
+          {showForm ? t('Cancel') : <><IconPlus size={14} /> {t('New Ticket')}</>}
         </button>
       </div>
 
@@ -146,8 +146,8 @@ export default function OwnerMaintenancePage() {
                   value={form.charger_type}
                   onChange={(e) => setForm({ ...form, charger_type: e.target.value })}
                 >
-                  {CHARGER_TYPES.map((t) => (
-                    <option key={t.value} value={t.value}>{t.label}</option>
+                  {CHARGER_TYPES.map((ct) => (
+                    <option key={ct.value} value={ct.value}>{ct.label}</option>
                   ))}
                 </select>
               </div>
@@ -238,29 +238,29 @@ export default function OwnerMaintenancePage() {
         </div>
       ) : (
         <div className="vw-stations-grid">
-          {tickets.map((t) => (
-            <div key={t.id} className="vw-card">
+          {tickets.map((ticket) => (
+            <div key={ticket.id} className="vw-card">
               <div className="vw-card-body">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8, gap: 8 }}>
-                  <h6 className="vw-card-title" style={{ margin: 0 }}>{t.title}</h6>
-                  <span className={`vw-st-pill pr-${t.priority}`}>
+                  <h6 className="vw-card-title" style={{ margin: 0 }}>{ticket.title}</h6>
+                  <span className={`vw-st-pill pr-${ticket.priority}`}>
                     <i />
-                    {t.priority}
+                    {t('status.' + ticket.priority)}
                   </span>
                 </div>
                 <div style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)', marginBottom: 8 }}>
-                  {t.station_name} · Charger #{t.connector}
+                  {ticket.station_name} · {tf('Charger #{n}', { n: ticket.connector })}
                 </div>
-                {t.description && <p style={{ fontSize: '0.85rem', margin: '0 0 8px' }}>{t.description}</p>}
+                {ticket.description && <p style={{ fontSize: '0.85rem', margin: '0 0 8px' }}>{ticket.description}</p>}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className={`vw-st-pill mt-${t.status}`}>
+                  <span className={`vw-st-pill mt-${ticket.status}`}>
                     <i />
-                    {(STATUS_FILTERS.find((f) => f.value === t.status)?.label) || t.status}
+                    {t(STATUS_FILTERS.find((f) => f.value === ticket.status)?.label || ticket.status)}
                   </span>
-                  {t.status !== 'resolved' && t.status !== 'cancelled' && (
+                  {ticket.status !== 'resolved' && ticket.status !== 'cancelled' && (
                     <button
                       className="vw-action-circle is-success"
-                      onClick={() => resolveMutation.mutate(t.id)}
+                      onClick={() => resolveMutation.mutate(ticket.id)}
                       disabled={resolveMutation.isPending}
                       title={t('Mark as resolved')}
                     >
