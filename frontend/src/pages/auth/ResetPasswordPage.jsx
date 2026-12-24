@@ -22,7 +22,7 @@ const schema = z
   });
 
 export default function ResetPasswordPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t } = useUi();
   usePageTitle(t('Set a new password'));
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

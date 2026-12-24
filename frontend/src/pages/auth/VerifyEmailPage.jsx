@@ -8,7 +8,7 @@ import { IconZap } from '../../components/icons';
 import { useUi } from '../../lib/ui/UiContext';
 
 export default function VerifyEmailPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf } = useUi();
   usePageTitle(t('Verify email'));
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');

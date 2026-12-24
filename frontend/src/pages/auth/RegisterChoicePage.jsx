@@ -26,7 +26,7 @@ const CHOICES = [
 ];
 
 export default function RegisterChoicePage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t } = useUi();
   usePageTitle(t('Create your account'));
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();

@@ -87,7 +87,7 @@ const PREVIEW_CONTEXT = {
 };
 
 export default function AdminSettingsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [tab, setTab] = useState('templates');
 
   return (
@@ -113,7 +113,7 @@ export default function AdminSettingsPage() {
 /* ── System Overview (read-only from operations API) ── */
 
 function SystemOverview() {
-  const { t, tf } = useUi();
+  const { t } = useUi();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'operations-overview'],
     queryFn: () => getAdminOperations().then((r) => r.data),

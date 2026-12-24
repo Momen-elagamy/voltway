@@ -31,7 +31,7 @@ function formatWhen(iso) {
 }
 
 export default function AdminBookingsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
 
   const { data, isLoading, isError, refetch } = useQuery({

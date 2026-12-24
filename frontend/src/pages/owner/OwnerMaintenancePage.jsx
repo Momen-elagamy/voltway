@@ -43,7 +43,7 @@ const CHARGER_TYPES = [
 ];
 
 export default function OwnerMaintenancePage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');

@@ -100,7 +100,7 @@ function PaymentDetailModal({ payment, onClose }) {
 }
 
 export default function AdminPaymentsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [detailId, setDetailId] = useState(null);
   const [actionError, setActionError] = useState('');

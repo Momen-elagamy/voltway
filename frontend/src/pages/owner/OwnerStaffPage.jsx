@@ -22,7 +22,7 @@ function staffInitials(s) {
 }
 
 export default function OwnerStaffPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ station: '', user_email: '', role: 'Operator' });

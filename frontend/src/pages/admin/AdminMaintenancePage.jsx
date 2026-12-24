@@ -24,7 +24,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminMaintenancePage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const queryClient = useQueryClient();

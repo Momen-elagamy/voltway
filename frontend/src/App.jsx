@@ -8,7 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import OwnerRoute from './components/owner/OwnerRoute';
 import OwnerLayout from './components/owner/OwnerLayout';
 import ErrorBoundary from './components/ErrorBoundary';
-import { UiProvider } from './lib/ui/UiContext';
+import UiProvider from './lib/ui/UiProvider';
 import { ToastProvider } from './components/Toast';
 import { LoadingState } from './components/ui';
 

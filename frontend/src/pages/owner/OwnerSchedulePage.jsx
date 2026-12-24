@@ -14,7 +14,7 @@ const defaultSchedule = DAYS.reduce((acc, day) => {
 }, {});
 
 export default function OwnerSchedulePage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const queryClient = useQueryClient();
   const [stationId, setStationId] = useState('');
   const [schedule, setSchedule] = useState(defaultSchedule);

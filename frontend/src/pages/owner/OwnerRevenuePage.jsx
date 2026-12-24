@@ -6,7 +6,7 @@ import { IconRevenue } from '../../components/icons';
 import { useUi } from '../../lib/ui/UiContext';
 
 function RevenueTrendChart({ detail }) {
-  const { t, tf } = useUi();
+  const { t } = useUi();
   const maxRev = Math.max(...detail.map((d) => Number(d.revenue)), 0);
 
   return (
@@ -37,7 +37,7 @@ function RevenueTrendChart({ detail }) {
 }
 
 export default function OwnerRevenuePage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const [period, setPeriod] = useState('daily');
 
   const { data: summary, isLoading: summaryLoading } = useQuery({

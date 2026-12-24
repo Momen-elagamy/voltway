@@ -83,7 +83,7 @@ function ReplyModal({ review, onClose }) {
 }
 
 export default function AdminReviewsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [ratingFilter, setRatingFilter] = useState('');
   const [replyId, setReplyId] = useState(null);
 

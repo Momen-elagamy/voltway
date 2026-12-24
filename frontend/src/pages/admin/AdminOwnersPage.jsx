@@ -35,7 +35,7 @@ function ownerInitials(u) {
 }
 
 export default function AdminOwnersPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [sortBy, setSortBy] = useState('newest');

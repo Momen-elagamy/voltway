@@ -42,7 +42,7 @@ const ROLE_DEFS = [
 ];
 
 function UserEditDrawer({ user, onClose }) {
-  const { t, tf } = useUi();
+  const { t } = useUi();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     first_name: user.first_name || '',
@@ -163,7 +163,7 @@ function UserEditDrawer({ user, onClose }) {
 }
 
 export default function AdminUsersPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [roleFilter, setRoleFilter] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput, 350);

@@ -16,7 +16,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminStationsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
   const [actionError, setActionError] = useState('');

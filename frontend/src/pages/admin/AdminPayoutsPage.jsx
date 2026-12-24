@@ -17,7 +17,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminPayoutsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [actionError, setActionError] = useState('');
   const queryClient = useQueryClient();

@@ -24,7 +24,7 @@ const EMPTY_FORM = {
 };
 
 export default function OwnerPricingPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);

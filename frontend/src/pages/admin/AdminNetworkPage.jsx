@@ -16,7 +16,7 @@ function healthVariant(health, stationStatus) {
 }
 
 export default function AdminNetworkPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
 
   const { data, isLoading, isError, refetch } = useQuery({

@@ -14,7 +14,7 @@ const profileSchema = z.object({
 });
 
 export default function WorkspaceProfilePage() {
-  const { t, dir } = useUi();
+  const { t } = useUi();
   const { user, updateUser } = useAuth();
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);

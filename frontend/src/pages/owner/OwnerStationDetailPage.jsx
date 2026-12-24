@@ -9,7 +9,7 @@ import {
 import { useUi } from '../../lib/ui/UiContext';
 
 export default function OwnerStationDetailPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const { id } = useParams();
 
   const { data: station, isLoading, isError, refetch } = useQuery({

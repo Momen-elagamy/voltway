@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 import { useUi } from '../../lib/ui/UiContext';
 
 export default function AdminAuditLogsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [actionFilter, setActionFilter] = useState('');
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'audit-logs'],

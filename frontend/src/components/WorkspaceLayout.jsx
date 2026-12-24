@@ -8,7 +8,7 @@ import { useUi } from '../lib/ui/UiContext';
 
 export default function WorkspaceLayout({ role }) {
   const { user, logout } = useAuth();
-  const { t, tf, tl, dir } = useUi();
+  const { t, tl, dir } = useUi();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const location = useLocation();

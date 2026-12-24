@@ -19,7 +19,7 @@ const formatEnergy = (value) => `${Number(value || 0).toFixed(2)} kWh`;
 const formatDuration = (value, tr) => tr('{n} min', { n: Number(value || 0) });
 
 export default function OwnerSessionsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
 

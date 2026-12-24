@@ -25,7 +25,7 @@ function avatarColor(email) {
 }
 
 export default function OwnerReviewsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const queryClient = useQueryClient();
   const [ratingFilter, setRatingFilter] = useState('');
   const [respondingTo, setRespondingTo] = useState(null);

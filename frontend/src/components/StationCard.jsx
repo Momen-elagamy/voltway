@@ -6,7 +6,7 @@ import { StarRating } from './StarRating';
 import { StatusBadge } from './ui';
 
 export default function StationCard({ station }) {
-  const { t, tf } = useUi();
+  const { t } = useUi();
   const hours = station.opening_time && station.closing_time
     ? `${station.opening_time} - ${station.closing_time}`
     : 'Hours not listed';

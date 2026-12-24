@@ -28,7 +28,7 @@ const buildPasswordSchema = (t) => z
   });
 
 function ChangePasswordForm({ onRotated }) {
-  const { t, tf } = useUi();
+  const { t } = useUi();
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const {
@@ -100,7 +100,7 @@ function ChangePasswordForm({ onRotated }) {
 }
 
 function TwoFactorSection({ enabled, onChanged }) {
-  const { t, tf } = useUi();
+  const { t } = useUi();
   const toast = useToast();
   const [setup, setSetup] = useState(null);
   const [code, setCode] = useState('');

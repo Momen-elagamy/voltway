@@ -12,13 +12,13 @@ const STATUS_FILTERS = [
   { value: 'rejected', label: 'Rejected', color: 'var(--vw-danger)' },
 ];
 
-function formatDate(iso, lang) {
+function formatDate(iso) {
   if (!iso) return '-';
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export default function AdminOwnerApplicationsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
@@ -83,7 +83,7 @@ export default function AdminOwnerApplicationsPage() {
                 <div className="vw-app-meta">
                   {app.business_type && <span>{String(app.business_type).replace('_', ' ')}</span>}
                   {app.business_city && <span>{app.business_city}</span>}
-                  <em>{formatDate(app.created_at, lang)}</em>
+                  <em>{formatDate(app.created_at)}</em>
                 </div>
               </div>
 

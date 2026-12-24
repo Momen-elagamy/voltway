@@ -19,7 +19,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function OwnerStationsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [search, setSearch] = useState('');

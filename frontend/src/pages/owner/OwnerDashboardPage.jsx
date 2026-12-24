@@ -18,7 +18,7 @@ const STATUS_ROWS = [
 ];
 
 export default function OwnerDashboardPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const { user } = useAuth();
   const firstName = user?.first_name || user?.email?.split('@')[0] || t('Owner');
 

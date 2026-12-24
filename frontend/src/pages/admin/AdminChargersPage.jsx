@@ -31,7 +31,7 @@ const TYPE_LABELS = {
 };
 
 export default function AdminChargersPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
 

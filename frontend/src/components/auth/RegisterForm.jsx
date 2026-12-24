@@ -35,7 +35,7 @@ const COPY = {
  * routing adapt automatically.
  */
 export default function RegisterForm({ userType }) {
-  const { t, tf } = useUi();
+  const { t } = useUi();
   const copy = COPY[userType];
   if (!copy) throw new Error(`RegisterForm: unknown userType "${userType}"`);
 

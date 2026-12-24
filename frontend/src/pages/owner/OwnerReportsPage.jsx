@@ -12,7 +12,7 @@ const REPORT_TYPES = [
 ];
 
 export default function OwnerReportsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const [reportType, setReportType] = useState('revenue');
 
   const { data, isLoading, isError, refetch } = useQuery({

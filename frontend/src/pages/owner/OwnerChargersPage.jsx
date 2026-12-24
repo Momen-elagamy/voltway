@@ -17,7 +17,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function OwnerChargersPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState(null);

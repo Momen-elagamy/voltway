@@ -14,7 +14,7 @@ const STATUS_META = {
 };
 
 export default function OwnerLivePage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const [liveData, setLiveData] = useState({});
   const [isConnected, setIsConnected] = useState(false);
   const wsRef = useRef(null);

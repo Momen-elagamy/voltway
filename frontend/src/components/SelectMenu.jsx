@@ -26,7 +26,7 @@ export default function SelectMenu({
   disabled = false,
   id,
 }) {
-  const { t, tf } = useUi();
+  const { t } = useUi();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [highlight, setHighlight] = useState(0);

@@ -30,7 +30,7 @@ const STATUS_FILTERS = [
 
 const TYPE_LABELS = Object.fromEntries(TYPE_OPTIONS);
 
-function formatDate(iso, lang) {
+function formatDate(iso) {
   if (!iso) return '-';
   return new Date(iso).toLocaleString(undefined, {
     month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -38,7 +38,7 @@ function formatDate(iso, lang) {
 }
 
 function DisputeDetailModal({ dispute, onClose }) {
-  const { t, tf, lang } = useUi();
+  const { t, tf } = useUi();
   const queryClient = useQueryClient();
   const [assignee, setAssignee] = useState('');
   const [resolution, setResolution] = useState(dispute.resolution || '');
@@ -91,7 +91,7 @@ function DisputeDetailModal({ dispute, onClose }) {
           <div>
             <h3 id="dispute-detail-title" className="vw-modal-title">{dispute.subject}</h3>
             <p className="vw-cell-subtitle">
-              #{dispute.id} &middot; {tf('Filed by {email}', { email: dispute.user_email })} &middot; {formatDate(dispute.created_at, lang)}
+              #{dispute.id} &middot; {tf('Filed by {email}', { email: dispute.user_email })} &middot; {formatDate(dispute.created_at)}
             </p>
           </div>
           <span className={`vw-st-pill dp-${dispute.status}`}>
@@ -123,7 +123,7 @@ function DisputeDetailModal({ dispute, onClose }) {
           </div>
           <div className="vw-detail-item">
             <span className="vw-detail-label">{t('Last Updated')}</span>
-            <span>{formatDate(dispute.updated_at, lang)}</span>
+            <span>{formatDate(dispute.updated_at)}</span>
           </div>
         </div>
 
@@ -231,7 +231,7 @@ function DisputeDetailModal({ dispute, onClose }) {
 }
 
 export default function AdminDisputesPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, dir } = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [selectedId, setSelectedId] = useState(null);
@@ -319,7 +319,7 @@ export default function AdminDisputesPage() {
                   <td data-label={t('Assigned To')} className="vw-text-muted">
                     {d.assigned_to_email || <em>{t('Unassigned')}</em>}
                   </td>
-                  <td data-label={t('Created')}>{formatDate(d.created_at, lang)}</td>
+                  <td data-label={t('Created')}>{formatDate(d.created_at)}</td>
                 </tr>
               ))}
             </tbody>

@@ -42,7 +42,7 @@ function renderLoginAt(initialEntry = '/login') {
 async function submitCredentials(user, email, password) {
   await user.type(screen.getByLabelText('Email'), email);
   await user.type(screen.getByLabelText('Password'), password);
-  await user.click(screen.getByRole('button', { name: /sign in/i }));
+  await user.click(screen.getByRole('button', { name: 'Sign in' }));
 }
 
 beforeEach(() => {
@@ -101,7 +101,7 @@ describe('LoginPage failure handling', () => {
     const user = userEvent.setup();
     renderLoginAt();
 
-    await user.click(screen.getByRole('button', { name: /sign in/i }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(await screen.findByText('Email is required.')).toBeInTheDocument();
     expect(screen.getByText('Password is required.')).toBeInTheDocument();

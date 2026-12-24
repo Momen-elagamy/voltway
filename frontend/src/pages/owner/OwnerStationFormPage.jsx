@@ -76,7 +76,7 @@ function RecenterMap({ position }) {
 }
 
 function LocationPicker({ latitude, longitude, onPick }) {
-  const { t, tf } = useUi();
+  const { t } = useUi();
   const [locating, setLocating] = useState(false);
   const selectedPosition = useMemo(() => {
     const lat = Number(latitude);
@@ -137,7 +137,7 @@ const EMPTY_VALUES = {
 };
 
 export default function OwnerStationFormPage() {
-  const { t, tf, dir, lang } = useUi();
+  const { t, tf, dir } = useUi();
   const navigate = useNavigate();
   const { id } = useParams();
   const queryClient = useQueryClient();
