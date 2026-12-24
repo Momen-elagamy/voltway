@@ -77,7 +77,7 @@ export default function AdminOwnerApplicationsPage() {
 
               <div className="vw-app-main">
                 <strong>{app.business_name}</strong>
-                <small>{app.user_email || app.user?.email || 'â€”'}</small>
+                <small>{app.user_email || app.user?.email || '—'}</small>
                 <div className="vw-app-meta">
                   {app.business_type && <span>{String(app.business_type).replace('_', ' ')}</span>}
                   {app.business_city && <span>{app.business_city}</span>}
@@ -112,7 +112,7 @@ export default function AdminOwnerApplicationsPage() {
       {rejectTarget && (
         <Modal open={Boolean(rejectTarget)} onClose={() => { setRejectTarget(null); setRejectReason(''); }} title="Reject Application">
             <p className="vw-cell-subtitle" style={{ marginTop: 4 }}>
-              {rejectTarget.business_name} â€” {rejectTarget.user_email || ''}
+              {rejectTarget.business_name} — {rejectTarget.user_email || ''}
             </p>
             <div className="vw-form-group" style={{ marginTop: '1rem' }}>
               <label className="vw-label">Rejection Reason</label>

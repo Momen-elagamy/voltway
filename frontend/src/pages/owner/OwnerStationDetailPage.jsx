@@ -54,7 +54,7 @@ export default function OwnerStationDetailPage() {
           <div className="vw-station-hero-meta">
             <StatusBadge status={station.status} />
             {(station.opening_time && station.closing_time) ? (
-              <span className="vw-city-chip">{station.opening_time} â€“ {station.closing_time}</span>
+              <span className="vw-city-chip">{station.opening_time} – {station.closing_time}</span>
             ) : (
               <span className="vw-city-chip">Open 24/7</span>
             )}
@@ -131,7 +131,7 @@ export default function OwnerStationDetailPage() {
               <h3 className="vw-panel-title"><IconClock size={15} /> Operating hours</h3>
               <div className="vw-info-row">
                 <span className="vw-label">Opens</span>
-                <span className="vw-info-value">{station.opening_time || 'â€”'}</span>
+                <span className="vw-info-value">{station.opening_time || '—'}</span>
               </div>
               <div className="vw-info-row">
                 <span className="vw-label">Closes</span>

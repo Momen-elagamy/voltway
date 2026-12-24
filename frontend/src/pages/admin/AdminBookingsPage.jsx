@@ -110,12 +110,12 @@ export default function AdminBookingsPage() {
                     <td data-label="Energy">
                       {b.energy_delivered_kwh
                         ? <span className="vw-power-value"><strong>{parseFloat(b.energy_delivered_kwh).toFixed(1)}</strong> kWh</span>
-                        : <span className="vw-text-muted">â€”</span>}
+                        : <span className="vw-text-muted">—</span>}
                     </td>
                     <td data-label="Cost">
                       {Number(b.total_cost) > 0
                         ? <span className="vw-price-value">${Number(b.total_cost).toFixed(2)}</span>
-                        : <span className="vw-text-muted">â€”</span>}
+                        : <span className="vw-text-muted">—</span>}
                     </td>
                   </tr>
                 );

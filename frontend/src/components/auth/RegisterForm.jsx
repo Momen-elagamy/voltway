@@ -30,7 +30,7 @@ const COPY = {
 
 /**
  * Single registration form for every public user type.
- * Pass userType="driver" or "owner" â€” fields, endpoint and post-signup
+ * Pass userType="driver" or "owner" — fields, endpoint and post-signup
  * routing adapt automatically.
  */
 export default function RegisterForm({ userType }) {

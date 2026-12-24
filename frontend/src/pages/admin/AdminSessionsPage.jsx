@@ -159,7 +159,7 @@ export default function AdminSessionsPage() {
                   <td data-label="Energy (kWh)">
                     {s.energy_delivered_kwh
                       ? <span className="vw-power-value"><strong>{Number(s.energy_delivered_kwh).toFixed(2)}</strong> kWh</span>
-                      : <span className="vw-text-muted">â€”</span>}
+                      : <span className="vw-text-muted">—</span>}
                   </td>
                   <td data-label="Duration">{formatDuration(s.duration_minutes)}</td>
                   <td data-label="Cost">{formatMoney(s.total_cost)}</td>

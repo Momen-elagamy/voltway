@@ -14,10 +14,28 @@ export const DEMO_USER = {
 export const DEMO_OWNER = {
   id: 2,
   email: 'owner@voltway.demo',
-  first_name: 'Demo',
-  last_name: 'Owner',
+  first_name: 'Nour',
+  last_name: 'El-Sayed',
   role: 'station_owner',
   phone_number: '01000000001',
+  is_verified: true,
+  /* approved, so the owner workspace opens instead of the onboarding form */
+  n_status: 'approved',
+  onboarding_status: 'approved',
+  business_name: 'Nile Charge Partners',
+  business_type: 'llc',
+  tax_id: 'EG-2019-4471',
+  payout_method: 'bank_transfer',
+  payout_details: 'CIB **** 4471',
+};
+
+export const DEMO_ADMIN = {
+  id: 3,
+  email: 'admin@voltway.demo',
+  first_name: 'Mariam',
+  last_name: 'Fahmy',
+  role: 'admin',
+  phone_number: '01000000002',
   is_verified: true,
 };
 

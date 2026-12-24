@@ -295,7 +295,7 @@ export default function AdminDisputesPage() {
                     <div className="vw-user-cell-text">
                       <strong>{d.subject}</strong>
                       {d.description && (
-                        <small>{d.description.length > 60 ? `${d.description.slice(0, 60)}â€¦` : d.description}</small>
+                        <small>{d.description.length > 60 ? `${d.description.slice(0, 60)}…` : d.description}</small>
                       )}
                     </div>
                   </td>

@@ -66,7 +66,7 @@ export default function AdminAuditLogsPage() {
                   </td>
                   <td data-label="Target" className="vw-text-muted">{log.target_type}#{log.target_id}</td>
                   <td data-label="Details" className="vw-text-muted vw-truncate-cell">
-                    {log.details && log.details.note ? log.details.note : (log.details ? JSON.stringify(log.details) : 'â€”')}
+                    {log.details && log.details.note ? log.details.note : (log.details ? JSON.stringify(log.details) : '—')}
                   </td>
                   <td data-label="IP Address" className="vw-text-muted">{log.ip_address || '?'}</td>
                   <td data-label="Date">{new Date(log.created_at).toLocaleString()}</td>

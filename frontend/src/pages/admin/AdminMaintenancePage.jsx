@@ -109,12 +109,12 @@ export default function AdminMaintenancePage() {
                       {(STATUS_FILTERS.find((f) => f.value === t.status)?.label) || t.status}
                     </span>
                   </td>
-                  <td data-label="Reported By" className="vw-text-muted">{t.reported_by_email || 'â€”'}</td>
+                  <td data-label="Reported By" className="vw-text-muted">{t.reported_by_email || '—'}</td>
                   <td data-label="Assigned To" className="vw-text-muted">{t.assigned_to_email || <em>Unassigned</em>}</td>
                   <td data-label="Est. Cost">
                     {Number(t.estimated_cost) > 0
                       ? <span className="vw-price-value">${Number(t.estimated_cost).toFixed(2)}</span>
-                      : <span className="vw-text-muted">â€”</span>}
+                      : <span className="vw-text-muted">—</span>}
                   </td>
                   <td data-label="">
                     {t.status !== 'resolved' && t.status !== 'cancelled' && (

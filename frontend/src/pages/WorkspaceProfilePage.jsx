@@ -86,7 +86,7 @@ export default function WorkspaceProfilePage() {
             onClick={() => fileInputRef.current?.click()}
             disabled={avatarBusy}
           >
-            {avatarBusy ? 'Uploadingâ€¦' : avatarUrl ? 'Change photo' : 'Upload photo'}
+            {avatarBusy ? 'Uploading…' : avatarUrl ? 'Change photo' : 'Upload photo'}
           </button>
         )}
       />
@@ -125,7 +125,7 @@ export default function WorkspaceProfilePage() {
             {joined && (
               <span className="vw-profile-joined">
                 Member since {joined}
-                {avatarBusy ? ' â€¢ Uploading photoâ€¦' : ''}
+                {avatarBusy ? ' • Uploading photo…' : ''}
               </span>
             )}
           </div>

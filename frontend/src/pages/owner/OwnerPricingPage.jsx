@@ -258,7 +258,7 @@ export default function OwnerPricingPage() {
                 onClick={() => saveMutation.mutate()}
                 disabled={!canSave || saveMutation.isPending}
               >
-                {saveMutation.isPending ? 'Savingâ€¦' : editingId ? 'Save Changes' : 'Create Rule'}
+                {saveMutation.isPending ? 'Saving…' : editingId ? 'Save Changes' : 'Create Rule'}
               </button>
             </div>
           </div>

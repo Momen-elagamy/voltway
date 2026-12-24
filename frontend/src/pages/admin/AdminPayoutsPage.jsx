@@ -118,7 +118,7 @@ export default function AdminPayoutsPage() {
                   <td data-label="Method">
                     <span className="vw-city-chip">{String(p.payment_method || '').replace('_', ' ')}</span>
                   </td>
-                  <td data-label="Reference" className="vw-text-muted">{p.transaction_ref || 'â€”'}</td>
+                  <td data-label="Reference" className="vw-text-muted">{p.transaction_ref || '—'}</td>
                   <td data-label="Status">
                     <span className={`vw-st-pill po-${p.status}`}>
                       <i />
@@ -129,7 +129,7 @@ export default function AdminPayoutsPage() {
                   <td data-label="Processed">
                     {p.processed_at
                       ? new Date(p.processed_at).toLocaleDateString()
-                      : <span className="vw-text-muted">â€”</span>}
+                      : <span className="vw-text-muted">—</span>}
                   </td>
                   <td data-label="">
                     {p.status === 'requested' && (
