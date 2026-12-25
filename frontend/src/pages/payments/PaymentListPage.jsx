@@ -169,7 +169,7 @@ function TransactionsTab() {
 }
 
 function InvoiceModal({ paymentId, onClose }) {
-  const { t, lang } = useUi();
+  const {t, lang, tl} = useUi();
   const { data, isLoading, isError } = useQuery({
     queryKey: ['invoice', paymentId],
     queryFn: () => getInvoice(paymentId).then((r) => r.data),
@@ -226,8 +226,8 @@ function InvoiceModal({ paymentId, onClose }) {
               </thead>
               <tbody>
                 {data.lines.map((line) => (
-                  <tr key={line.description}>
-                    <td>{line.description}</td>
+                  <tr key={tl(line.description)}>
+                    <td>{tl(line.description)}</td>
                     <td className="vw-cell-strong vw-col-right">{formatMoney(line.amount)}</td>
                   </tr>
                 ))}
@@ -318,7 +318,7 @@ function PaymentDetailModal({ payment, onClose }) {
 const TOPUP_PRESETS = ['10', '25', '50', '100'];
 
 function WalletTab() {
-  const { t, lang } = useUi();
+  const {t, lang, tl} = useUi();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [topUpOpen, setTopUpOpen] = useState(false);
@@ -382,7 +382,7 @@ function WalletTab() {
                       </td>
                       <td className="vw-cell-strong">{formatMoney(tx.amount)}</td>
                       <td>{formatMoney(tx.balance_after)}</td>
-                      <td className="vw-cell-subtitle">{tx.description || '-'}</td>
+                      <td className="vw-cell-subtitle">{tl(tx.description) || '-'}</td>
                       <td>{formatDateTime(tx.created_at, lang)}</td>
                     </tr>
                   ))}

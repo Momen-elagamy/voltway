@@ -16,7 +16,7 @@ import { useUi } from '../../lib/ui/UiContext';
 const SEVERITY_VARIANT = { critical: 'danger', high: 'warning', medium: 'info' };
 
 export default function AdminOperationsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const {t, tf, dir, lang, tl} = useUi();
   const { data, isLoading, isError, refetch, dataUpdatedAt } = useQuery({
     queryKey: ['admin-operations'],
     queryFn: () => getAdminOperations().then((r) => r.data),
@@ -163,7 +163,7 @@ export default function AdminOperationsPage() {
                 <li key={`${alert.kind}-${index}`} className="vw-alert-row">
                   <Badge variant={SEVERITY_VARIANT[alert.severity] || 'default'}>{alert.severity}</Badge>
                   <div className="vw-alert-row-body">
-                    <strong>{alert.title}</strong>
+                    <strong>{tl(alert.title)}</strong>
                     <span className="vw-cell-subtitle">{alert.detail} · {formatDateTime(alert.created_at, lang)}</span>
                   </div>
                 </li>

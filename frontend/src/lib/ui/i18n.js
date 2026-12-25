@@ -1,3 +1,5 @@
+import { translateSeededContent } from './seededContent';
+
 /* Bilingual copy for the app. Arabic is written first-class, not a translation
    of the English; brand and technical terms stay Latin. */
 const EN = {
@@ -1818,7 +1820,7 @@ const LABELS_AR = {
 
 export function translateLabel(lang, label) {
   if (lang !== 'ar' || !label) return label;
-  return LABELS_AR[label] || label;
+  return LABELS_AR[label] || translateSeededContent(lang, label);
 }
 
 export const DICT = { en: EN, ar: AR };

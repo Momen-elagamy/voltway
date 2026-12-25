@@ -117,9 +117,9 @@ export default function Header() {
                 </button>
                 <Link to="/profile" className="vw-customer-nav-link vw-profile-link" onClick={() => setMobileOpen(false)}>
                   <div className="vw-customer-avatar">
-                    {(user.first_name?.[0] || user.email?.[0] || 'U').toUpperCase()}
+                    {(tl(user.first_name)?.[0] || user.email?.[0] || 'U').toUpperCase()}
                   </div>
-                  <span className="vw-profile-name">{user.first_name || user.email}</span>
+                  <span className="vw-profile-name">{tl(user.first_name) || user.email}</span>
                 </Link>
                 <button className="vw-btn-icon" onClick={logout} title="Sign out" aria-label="Sign out">
                   <IconLogout size={18} />
@@ -149,10 +149,10 @@ export default function Header() {
           <div className="vw-mobile-menu-head">
             <div className="vw-mobile-menu-user">
               <div className="vw-customer-avatar">
-                {(user.first_name?.[0] || user.email?.[0] || 'U').toUpperCase()}
+                {(tl(user.first_name)?.[0] || user.email?.[0] || 'U').toUpperCase()}
               </div>
               <div>
-                <strong>{user.first_name || user.email}</strong>
+                <strong>{tl(user.first_name) || user.email}</strong>
                 <span>{tl(roleLabel)}</span>
               </div>
             </div>

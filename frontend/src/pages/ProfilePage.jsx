@@ -120,7 +120,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="vw-profile-meta">
-          <h2>{[user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.email}</h2>
+          <h2>{[tl(user?.first_name), tl(user?.last_name)].filter(Boolean).join(' ') || user?.email}</h2>
           <p>{user?.email}</p>
           <div className="vw-profile-chips">
             {roleLabel && <span className="vw-profile-role">{roleLabel}</span>}

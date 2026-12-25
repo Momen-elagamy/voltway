@@ -17,7 +17,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function OwnerChargersPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
@@ -118,7 +118,7 @@ export default function OwnerChargersPage() {
                     <select className={`vw-input ${errors.station ? 'vw-input-error' : ''}`} {...register('station', { required: true })}>
                       <option value="">{t('Select station')}</option>
                       {stations.map((s) => (
-                        <option key={s.id} value={s.id}>{s.name}</option>
+                        <option key={s.id} value={s.id}>{tl(s.name)}</option>
                       ))}
                     </select>
                   </div>

@@ -51,7 +51,7 @@ function getRelatedPath(item) {
 }
 
 export default function AdminNotificationCenterPage() {
-  const { t, tf, dir, lang } = useUi();
+  const {t, tf, dir, lang, tl} = useUi();
   const toast = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -162,7 +162,7 @@ export default function AdminNotificationCenterPage() {
               className={typeFilter === f.key ? 'active' : ''}
               onClick={() => setTypeFilter(f.key)}
             >
-              {f.label}
+              {tl(f.label)}
             </button>
           ))}
         </div>
@@ -194,10 +194,10 @@ export default function AdminNotificationCenterPage() {
                 </div>
                 <div className="vw-feed-content">
                   <div className="vw-feed-head">
-                    <h2>{item.title}</h2>
+                    <h2>{tl(item.title)}</h2>
                     <Badge variant={item.is_read ? 'muted' : 'primary'}>{item.is_read ? 'Read' : 'New'}</Badge>
                   </div>
-                  <p>{item.message}</p>
+                  <p>{tl(item.message)}</p>
                   <div className="vw-feed-meta">
                     <code style={{ fontSize: '0.78rem' }}>{item.notification_type}</code>
                     <span>{timeAgo(item.created_at, lang)}</span>
@@ -228,7 +228,7 @@ export default function AdminNotificationCenterPage() {
                     className="vw-btn vw-btn-ghost vw-btn-sm"
                     onClick={() => setDeleting(item)}
                     title={t('Delete notification')}
-                    aria-label={tf('Delete notification {name}', { name: item.title })}
+                    aria-label={tf('Delete notification {name}', { name: tl(item.title) })}
                   >
                     <IconTrash size={14} />
                   </button>

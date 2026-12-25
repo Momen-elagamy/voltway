@@ -31,7 +31,7 @@ const formatEnergy = (value) => `${Number(value || 0).toFixed(2)} kWh`;
 const formatDuration = (value, tr) => (value ? tr('{n} min', { n: Number(value) }) : '-');
 
 export default function AdminSessionsPage() {
-  const { t, tf, dir, lang } = useUi();
+  const {t, tf, dir, lang, tl} = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [detailId, setDetailId] = useState(null);
 
@@ -79,7 +79,7 @@ export default function AdminSessionsPage() {
                   <div className="vw-session-card-title">
                     <span className="vw-session-card-icon"><IconSession size={18} /></span>
                     <div>
-                      <h2>{s.station_name || 'Charging station'}</h2>
+                      <h2>{tl(s.station_name) || 'Charging station'}</h2>
                       <p>{s.connector_type || t('Connector')} - #{s.id}</p>
                     </div>
                   </div>
@@ -88,7 +88,7 @@ export default function AdminSessionsPage() {
 
                 <div className="vw-session-detail-list">
                   <span><IconUser size={15} /> {s.driver_email || t('Unknown driver')}</span>
-                  <span><IconStation size={15} /> {s.station_name || 'No station'}</span>
+                  <span><IconStation size={15} /> {tl(s.station_name) || 'No station'}</span>
                   <span><IconClock size={15} /> {formatDate(s.start_time, lang)} to {formatDate(s.end_time, lang)}</span>
                 </div>
 
@@ -139,9 +139,9 @@ export default function AdminSessionsPage() {
                   </td>
                   <td data-label={t('Station')}>
                     <div className="vw-user-cell">
-                      <span className="vw-station-tile">{(s.station_name || '?').charAt(0).toUpperCase()}</span>
+                      <span className="vw-station-tile">{(tl(s.station_name) || '?').charAt(0).toUpperCase()}</span>
                       <div className="vw-user-cell-text">
-                        <strong>{s.station_name}</strong>
+                        <strong>{tl(s.station_name)}</strong>
                       </div>
                     </div>
                   </td>
@@ -187,14 +187,14 @@ export default function AdminSessionsPage() {
 }
 
 function SessionDetailModal({ session, onClose }) {
-  const { t, tf, lang } = useUi();
+  const {t, tf, lang, tl} = useUi();
   if (!session) return null;
 
   const rows = [
     [t('Session ID'), `#${session.id}`],
     [t('Status'), session.status],
     [t('Driver'), session.driver_email || '-'],
-    [t('Station'), `${session.station_name} (#${session.station})`],
+    [t('Station'), `${tl(session.station_name)} (#${session.station})`],
     [t('Connector'), `${session.connector_type || '-'} (#${session.connector})`],
     [t('Vehicle'), session.vehicle ? `#${session.vehicle}` : 'Not specified'],
     [t('Booking'), session.booking ? `#${session.booking}` : 'Walk-in'],

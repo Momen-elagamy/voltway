@@ -24,7 +24,7 @@ const EMPTY_FORM = {
 };
 
 export default function OwnerPricingPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -46,9 +46,9 @@ export default function OwnerPricingPage() {
   const stations = useMemo(() => stationsData?.results || [], [stationsData]);
   const stationNameById = useMemo(() => {
     const map = {};
-    stations.forEach((s) => { map[s.id] = s.name; });
+    stations.forEach((s) => { map[s.id] = tl(s.name); });
     return map;
-  }, [stations]);
+  }, [stations, tl]);
 
   const allRules = useMemo(() => data?.results || [], [data]);
 
@@ -63,10 +63,10 @@ export default function OwnerPricingPage() {
     [{ value: '', label: t('All stations') },
       ...stations.map((s) => ({
         value: String(s.id),
-        label: s.name,
-        hint: s.city,
+        label: tl(s.name),
+        hint: tl(s.city),
       }))]
-  ), [stations]);
+  ), [stations, t, tl]);
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['owner', 'pricing'] });
@@ -193,7 +193,7 @@ export default function OwnerPricingPage() {
                 >
                   <option value="">{t('Select station')}</option>
                   {stations.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
+                    <option key={s.id} value={s.id}>{tl(s.name)}</option>
                   ))}
                 </select>
               </div>
@@ -306,7 +306,7 @@ export default function OwnerPricingPage() {
                 const editingThis = editingId === rule.id;
                 return (
                   <tr key={rule.id} style={editingThis ? { background: 'rgba(15,123,75,0.05)' } : undefined}>
-                    <td data-label={t('Rule')}><strong>{rule.name}</strong></td>
+                    <td data-label={t('Rule')}><strong>{tl(rule.name)}</strong></td>
                     <td data-label={t('Station')}>
                       <span className="vw-owner-cell" title={stationNameById[rule.station]}>
                         {stationNameById[rule.station] || `#${rule.station}`}

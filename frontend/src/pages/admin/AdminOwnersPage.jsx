@@ -35,7 +35,7 @@ function ownerInitials(u) {
 }
 
 export default function AdminOwnersPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [sortBy, setSortBy] = useState('newest');
@@ -156,7 +156,7 @@ export default function AdminOwnersPage() {
                       </span>
                       <div className="vw-user-cell-text">
                         <strong>{u.email}</strong>
-                        <small>{[u.first_name, u.last_name].filter(Boolean).join(' ') || '—'}</small>
+                        <small>{[tl(u.first_name), tl(u.last_name)].filter(Boolean).join(' ') || '—'}</small>
                       </div>
                     </div>
                   </td>

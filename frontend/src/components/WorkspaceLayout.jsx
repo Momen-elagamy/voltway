@@ -40,7 +40,7 @@ export default function WorkspaceLayout({ role }) {
       .sort((a, b) => b.to.length - a.to.length);
 
     return tl(matchingItems[0]?.label || roleLabel);
-  }, [location.pathname, navSections, roleLabel]);
+  }, [location.pathname, navSections, roleLabel, tl]);
 
   const layoutClass = role === 'admin' ? 'vw-admin-layout' : 'vw-admin-layout vw-owner-layout';
 
@@ -91,7 +91,7 @@ export default function WorkspaceLayout({ role }) {
               {(user?.first_name?.[0] || user?.email?.[0] || roleLabel[0] || 'U').toUpperCase()}
             </div>
             <div className="vw-sidebar-user-info">
-              <div className="vw-sidebar-user-name">{user?.first_name || roleLabel}</div>
+              <div className="vw-sidebar-user-name">{tl(user?.first_name) || roleLabel}</div>
               <div className="vw-sidebar-user-email">{user?.email}</div>
             </div>
           </Link>

@@ -31,7 +31,7 @@ function formatWhen(iso) {
 }
 
 export default function AdminBookingsPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [statusFilter, setStatusFilter] = useState('');
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -91,9 +91,9 @@ export default function AdminBookingsPage() {
                     </td>
                     <td data-label={t('Station')}>
                       <div className="vw-user-cell">
-                        <span className="vw-station-tile">{(b.station_name || '?').charAt(0).toUpperCase()}</span>
+                        <span className="vw-station-tile">{(tl(b.station_name) || '?').charAt(0).toUpperCase()}</span>
                         <div className="vw-user-cell-text">
-                          <strong>{b.station_name}</strong>
+                          <strong>{tl(b.station_name)}</strong>
                         </div>
                       </div>
                     </td>

@@ -73,7 +73,7 @@ export default function StationDetailPage() {
 
   const isFavorite = Boolean(station?.is_favorite);
   const toast = useToast();
-  const { t, dir, lang } = useUi();
+  const {t, dir, lang, tl} = useUi();
   const favoriteMutation = useMutation({
     mutationFn: () => (isFavorite ? removeFavorite(id) : addFavorite(id)),
     onSuccess: ({ data }) => {
@@ -134,7 +134,7 @@ export default function StationDetailPage() {
 
       <div className="vw-station-hero-wrap">
         {station.image ? (
-          <img src={station.image} alt={station.name} className="vw-station-hero" />
+          <img src={station.image} alt={tl(station.name)} className="vw-station-hero" />
         ) : (
           <div className="vw-station-hero vw-station-hero-fallback">
             <svg viewBox="0 0 24 24" width="72" height="72"><path d="M13 2 4.5 13.5h5L10 22l8.5-11.5h-5L13 2z" fill="#fff" opacity="0.35" /></svg>
@@ -142,11 +142,11 @@ export default function StationDetailPage() {
         )}
         <div className="vw-station-hero-overlay">
           <div className="vw-station-hero-text">
-            <h1>{station.name}</h1>
+            <h1>{tl(station.name)}</h1>
             <p>
               <IconMapPin size={14} /> <span dir="ltr">{station.city && !String(station.address || '').includes(station.city)
-                ? `${station.address}, ${station.city}`
-                : station.address}</span>
+                ? `${tl(station.address)}, ${tl(station.city)}`
+                : tl(station.address)}</span>
             </p>
             <div className="vw-station-hero-meta">
               <StatusBadge status={station.status} />
@@ -163,7 +163,7 @@ export default function StationDetailPage() {
             onClick={() => favoriteMutation.mutate()}
             disabled={favoriteMutation.isPending}
             aria-pressed={isFavorite}
-            aria-label={isFavorite ? `${t('sd.favRemove')} - ${station.name}` : `${t('sd.favAdd')} - ${station.name}`}
+            aria-label={isFavorite ? `${t('sd.favRemove')} - ${tl(station.name)}` : `${t('sd.favAdd')} - ${tl(station.name)}`}
             title={isFavorite ? t('sd.favRemove') : t('sd.favAdd')}
           >
             <IconHeart size={18} />
@@ -173,12 +173,12 @@ export default function StationDetailPage() {
 
       <div className="vw-station-detail-grid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--vw-space-5)' }}>
-          {(station.description || station.description_ar) && (
+          {(tl(station.description) || tl(station.description_ar)) && (
             <div className="vw-card">
               <div className="vw-card-body">
                 <span className="vw-label">{t('sd.about')}</span>
                 <p style={{ margin: 'var(--vw-space-2) 0 0' }}>
-                  {lang === 'ar' && station.description_ar ? station.description_ar : station.description}
+                  {lang === 'ar' && tl(station.description_ar) ? tl(station.description_ar) : tl(station.description)}
                 </p>
               </div>
             </div>
@@ -289,10 +289,10 @@ export default function StationDetailPage() {
                         </span>
                       </div>
                       <div className="vw-review-author">{review.driver_email}</div>
-                      {review.comment && <p className="vw-review-comment">{review.comment}</p>}
+                      {review.comment && <p className="vw-review-comment">{tl(review.comment)}</p>}
                       {review.owner_response && (
                         <div className="vw-review-response">
-                          <strong>{t('sd.ownerResponse')}</strong> {review.owner_response}
+                          <strong>{t('sd.ownerResponse')}</strong> {tl(review.owner_response)}
                         </div>
                       )}
                     </div>
@@ -318,13 +318,13 @@ export default function StationDetailPage() {
                 <div>
                   <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconMapPin size={14} /> {t('sd.location')}</span>
                   <div dir="ltr" style={{ fontSize: '0.875rem', color: 'var(--vw-text-muted)', marginTop: 'var(--vw-space-1)', textAlign: 'start' }}>
-                    {station.address || station.city}
+                    {tl(station.address) || tl(station.city)}
                   </div>
                 </div>
                 <div>
                   <span className="vw-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IconUser size={14} /> {t('sd.owner')}</span>
                   <div style={{ fontSize: '0.875rem', color: 'var(--vw-text-muted)', marginTop: 'var(--vw-space-1)' }}>
-                    {station.owner_name || station.owner_email || t('sd.network')}
+                    {tl(station.owner_name) || station.owner_email || t('sd.network')}
                   </div>
                 </div>
               </div>
@@ -356,7 +356,7 @@ export default function StationDetailPage() {
                   placeholder={t('sd.noVehicle')}
                   options={vehicles.map((vehicle) => ({
                     value: String(vehicle.id),
-                    label: `${vehicle.make} ${vehicle.model}`,
+                    label: `${tl(vehicle.make)} ${vehicle.model}`,
                     hint: vehicle.license_plate || undefined,
                   }))}
                 />

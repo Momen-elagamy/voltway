@@ -19,7 +19,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function OwnerStationsPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [search, setSearch] = useState('');
@@ -124,18 +124,18 @@ export default function OwnerStationsPage() {
             <article key={s.id} className="vw-owner-row">
               <Link to={`/owner/stations/${s.id}`} className="vw-owner-row-thumb">
                 {s.image ? (
-                  <img src={s.image} alt={s.name} loading="lazy" />
+                  <img src={s.image} alt={tl(s.name)} loading="lazy" />
                 ) : (
-                  <span className="vw-owner-row-thumb-letter">{(s.name || '?').charAt(0).toUpperCase()}</span>
+                  <span className="vw-owner-row-thumb-letter">{(tl(s.name) || '?').charAt(0).toUpperCase()}</span>
                 )}
               </Link>
 
               <div className="vw-owner-row-main">
                 <div className="vw-owner-row-titlerow">
-                  <strong>{s.name}</strong>
+                  <strong>{tl(s.name)}</strong>
                   <StatusBadge status={s.status} />
                 </div>
-                <p>{s.address}, {s.city}</p>
+                <p>{tl(s.address)}, {tl(s.city)}</p>
                 <div className="vw-owner-row-chips">
                   <span className="vw-station-count-chip">{tf('{n} chargers', { n: s.connector_count || 0 })}</span>
                   {Number(s.avg_rating) > 0 && (
@@ -157,7 +157,7 @@ export default function OwnerStationsPage() {
                     <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(null)}>{t('Cancel')}</button>
                   </div>
                 ) : (
-                  <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(s.id)} aria-label={tf('Delete {name}', { name: s.name })}>
+                  <button className="vw-btn vw-btn-ghost vw-btn-sm" onClick={() => setConfirmDelete(s.id)} aria-label={tf('Delete {name}', { name: tl(s.name) })}>
                     <IconTrash size={14} />
                   </button>
                 )}

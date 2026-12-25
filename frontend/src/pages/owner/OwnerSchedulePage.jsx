@@ -14,7 +14,7 @@ const defaultSchedule = DAYS.reduce((acc, day) => {
 }, {});
 
 export default function OwnerSchedulePage() {
-  const { t, tf, dir } = useUi();
+  const { t, tf, dir, tl } = useUi();
   const queryClient = useQueryClient();
   const [stationId, setStationId] = useState('');
   const [schedule, setSchedule] = useState(defaultSchedule);
@@ -29,8 +29,8 @@ export default function OwnerSchedulePage() {
   const selectedId = stationId || String(stations[0]?.id || '');
 
   const stationOptions = useMemo(() => (
-    stations.map((s) => ({ value: String(s.id), label: s.name, hint: s.city }))
-  ), [stations]);
+    stations.map((s) => ({ value: String(s.id), label: tl(s.name), hint: tl(s.city) }))
+  ), [stations, tl]);
 
   const { isLoading } = useQuery({
     queryKey: ['owner', 'schedule', selectedId],

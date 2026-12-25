@@ -24,7 +24,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminMaintenancePage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const queryClient = useQueryClient();
@@ -95,10 +95,10 @@ export default function AdminMaintenancePage() {
                   <td data-label={t('ID')} className="vw-text-muted">#{ticket.id}</td>
                   <td data-label={t('Title')}>
                     <div className="vw-user-cell-text">
-                      <strong>{ticket.title}</strong>
+                      <strong>{tl(ticket.title)}</strong>
                     </div>
                   </td>
-                  <td data-label={t('Station')} className="vw-text-muted">{ticket.station_name}</td>
+                  <td data-label={t('Station')} className="vw-text-muted">{tl(ticket.station_name)}</td>
                   <td data-label={t('Priority')}>
                     <span className={`vw-st-pill pr-${ticket.priority}`}>
                       <i />

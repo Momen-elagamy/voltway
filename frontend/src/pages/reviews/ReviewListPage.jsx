@@ -22,7 +22,7 @@ function Stars({ value, onChange }) {
 }
 
 export default function ReviewListPage() {
-  const { t, dir, lang } = useUi();
+  const {t, dir, lang, tl} = useUi();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     charging_session: '',
@@ -125,7 +125,7 @@ export default function ReviewListPage() {
                     placeholder={t('rev.chooseSession')}
                     options={reviewableSessions.map((session) => ({
                       value: String(session.id),
-                      label: `#${session.id} - ${session.station_name || t('rev.station')}`,
+                      label: `#${session.id} - ${tl(session.station_name) || t('rev.station')}`,
                       hint: formatDate(session.start_time, lang),
                     }))}
                   />
@@ -220,13 +220,13 @@ export default function ReviewListPage() {
                 ) : (
                   <>
                     <div className="vw-feed-head">
-                      <h2>{review.title || review.station_name || t('rev.stationReview')}</h2>
+                      <h2>{tl(review.title) || tl(review.station_name) || t('rev.stationReview')}</h2>
                       <div className="vw-rating-pill">{review.rating}/5</div>
                     </div>
-                    <p>{review.comment || t('rev.noComment')}</p>
-                    {review.owner_response && <p className="vw-resolution">{t('rev.ownerResponse')} {review.owner_response}</p>}
+                    <p>{tl(review.comment) || t('rev.noComment')}</p>
+                    {review.owner_response && <p className="vw-resolution">{t('rev.ownerResponse')} {tl(review.owner_response)}</p>}
                     <div className="vw-feed-meta">
-                      <span>{review.station_name || `${t('rev.station')} #${review.station}`}</span>
+                      <span>{tl(review.station_name) || `${t('rev.station')} #${review.station}`}</span>
                       <span>{formatDate(review.created_at, lang)}</span>
                     </div>
                     <div className="vw-inline-actions">

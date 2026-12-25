@@ -14,7 +14,7 @@ const STATUS_META = {
 };
 
 export default function OwnerLivePage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const [liveData, setLiveData] = useState({});
   const [isConnected, setIsConnected] = useState(false);
   const wsRef = useRef(null);
@@ -133,7 +133,7 @@ export default function OwnerLivePage() {
                     <td data-label={t('Power')}>
                       <span className="vw-power-value"><strong>{c.power_kw}</strong> kW</span>
                     </td>
-                    <td data-label={t('Station')}>{c.station_name || tf('Station #{n}', { n: c.station })}</td>
+                    <td data-label={t('Station')}>{tl(c.station_name) || tf('Station #{n}', { n: c.station })}</td>
                     <td data-label={t('Status')}>
                       <span className={`vw-st-pill ${meta.cls}`}>
                         <i style={key === 'occupied' ? { animation: 'vw-pulse-dot 1.4s infinite' } : undefined} />

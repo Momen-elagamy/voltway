@@ -12,7 +12,7 @@ const REPORT_TYPES = [
 ];
 
 export default function OwnerReportsPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const [reportType, setReportType] = useState('revenue');
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -70,7 +70,7 @@ export default function OwnerReportsPage() {
                 <div className="vw-card-body">
                   {data.by_station.map((s) => (
                     <div key={s.station_id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--vw-border)' }}>
-                      <span>{tf('{name} ({n} sessions)', { name: s.station_name, n: s.sessions })}</span>
+                      <span>{tf('{name} ({n} sessions)', { name: tl(s.station_name), n: s.sessions })}</span>
                       <span style={{ fontWeight: 600 }}>${Number(s.revenue || 0).toFixed(2)}</span>
                     </div>
                   ))}

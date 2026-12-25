@@ -19,7 +19,7 @@ const formatEnergy = (value) => `${Number(value || 0).toFixed(2)} kWh`;
 const formatDuration = (value, tr) => tr('{n} min', { n: Number(value || 0) });
 
 export default function OwnerSessionsPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
 
@@ -146,11 +146,11 @@ export default function OwnerSessionsPage() {
                       <span className="vw-owner-cell" title={s.driver_email}>{s.driver_email}</span>
                     </td>
                     <td data-label={t('Station')}>
-                      {s.station_name ? (
+                      {tl(s.station_name) ? (
                         <div className="vw-user-cell">
-                          <span className="vw-station-tile">{(s.station_name || '?').charAt(0).toUpperCase()}</span>
+                          <span className="vw-station-tile">{(tl(s.station_name) || '?').charAt(0).toUpperCase()}</span>
                           <div className="vw-user-cell-text">
-                            <strong>{s.station_name}</strong>
+                            <strong>{tl(s.station_name)}</strong>
                           </div>
                         </div>
                       ) : '—'}

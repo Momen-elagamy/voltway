@@ -163,7 +163,7 @@ function UserEditDrawer({ user, onClose }) {
 }
 
 export default function AdminUsersPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [roleFilter, setRoleFilter] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput, 350);
@@ -233,7 +233,7 @@ export default function AdminUsersPage() {
                       </span>
                       <div className="vw-user-cell-text">
                         <strong>{u.email}</strong>
-                        <small>{[u.first_name, u.last_name].filter(Boolean).join(' ') || '—'}</small>
+                        <small>{[tl(u.first_name), tl(u.last_name)].filter(Boolean).join(' ') || '—'}</small>
                       </div>
                     </div>
                   </td>

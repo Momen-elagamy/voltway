@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getOwnerMaintenance, createMaintenanceTicket, resolveTicket, getOwnerStations } from '../../api/owner';
 import { LoadingState, EmptyState } from '../../components/ui';
@@ -43,7 +43,7 @@ const CHARGER_TYPES = [
 ];
 
 export default function OwnerMaintenancePage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
@@ -135,7 +135,7 @@ export default function OwnerMaintenancePage() {
                 >
                   <option value="">{t('Select station')}</option>
                   {stations.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
+                    <option key={s.id} value={s.id}>{tl(s.name)}</option>
                   ))}
                 </select>
               </div>
@@ -242,16 +242,16 @@ export default function OwnerMaintenancePage() {
             <div key={ticket.id} className="vw-card">
               <div className="vw-card-body">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8, gap: 8 }}>
-                  <h6 className="vw-card-title" style={{ margin: 0 }}>{ticket.title}</h6>
+                  <h6 className="vw-card-title" style={{ margin: 0 }}>{tl(ticket.title)}</h6>
                   <span className={`vw-st-pill pr-${ticket.priority}`}>
                     <i />
                     {t('status.' + ticket.priority)}
                   </span>
                 </div>
                 <div style={{ fontSize: '0.85rem', color: 'var(--vw-text-muted)', marginBottom: 8 }}>
-                  {ticket.station_name} · {tf('Charger #{n}', { n: ticket.connector })}
+                  {tl(ticket.station_name)} · {tf('Charger #{n}', { n: ticket.connector })}
                 </div>
-                {ticket.description && <p style={{ fontSize: '0.85rem', margin: '0 0 8px' }}>{ticket.description}</p>}
+                {tl(ticket.description) && <p style={{ fontSize: '0.85rem', margin: '0 0 8px' }}>{tl(ticket.description)}</p>}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className={`vw-st-pill mt-${ticket.status}`}>
                     <i />

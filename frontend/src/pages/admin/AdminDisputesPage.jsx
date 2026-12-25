@@ -38,7 +38,7 @@ function formatDate(iso) {
 }
 
 function DisputeDetailModal({ dispute, onClose }) {
-  const { t, tf } = useUi();
+  const {t, tf, tl} = useUi();
   const queryClient = useQueryClient();
   const [assignee, setAssignee] = useState('');
   const [resolution, setResolution] = useState(dispute.resolution || '');
@@ -89,7 +89,7 @@ function DisputeDetailModal({ dispute, onClose }) {
     <Modal open={Boolean(dispute)} onClose={onClose} labelledBy="dispute-detail-title" size="lg">
         <div className="vw-modal-header">
           <div>
-            <h3 id="dispute-detail-title" className="vw-modal-title">{dispute.subject}</h3>
+            <h3 id="dispute-detail-title" className="vw-modal-title">{tl(dispute.subject)}</h3>
             <p className="vw-cell-subtitle">
               #{dispute.id} &middot; {tf('Filed by {email}', { email: dispute.user_email })} &middot; {formatDate(dispute.created_at)}
             </p>
@@ -129,7 +129,7 @@ function DisputeDetailModal({ dispute, onClose }) {
 
         <div className="vw-form-group">
           <span className="vw-detail-label">{t('Description')}</span>
-          <p className="vw-dispute-description">{dispute.description}</p>
+          <p className="vw-dispute-description">{tl(dispute.description)}</p>
         </div>
 
         {actionable && (
@@ -194,10 +194,10 @@ function DisputeDetailModal({ dispute, onClose }) {
           </>
         )}
 
-        {!actionable && dispute.resolution && (
+        {!actionable && tl(dispute.resolution) && (
           <div className="vw-form-group">
             <span className="vw-detail-label">{t('Resolution')}</span>
-            <p className="vw-dispute-description">{dispute.resolution}</p>
+            <p className="vw-dispute-description">{tl(dispute.resolution)}</p>
           </div>
         )}
 
@@ -231,7 +231,7 @@ function DisputeDetailModal({ dispute, onClose }) {
 }
 
 export default function AdminDisputesPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [selectedId, setSelectedId] = useState(null);
@@ -296,9 +296,9 @@ export default function AdminDisputesPage() {
                   <td data-label={t('ID')} className="vw-text-muted">#{d.id}</td>
                   <td data-label={t('Subject')}>
                     <div className="vw-user-cell-text">
-                      <strong>{d.subject}</strong>
-                      {d.description && (
-                        <small>{d.description.length > 60 ? `${d.description.slice(0, 60)}…` : d.description}</small>
+                      <strong>{tl(d.subject)}</strong>
+                      {tl(d.description) && (
+                        <small>{tl(d.description).length > 60 ? `${tl(d.description).slice(0, 60)}…` : tl(d.description)}</small>
                       )}
                     </div>
                   </td>

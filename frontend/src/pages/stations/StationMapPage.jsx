@@ -98,7 +98,7 @@ function playChime() {
 }
 
 export default function StationMapPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [userPos, setUserPos] = useState(null);
   const [locating, setLocating] = useState(false);
   const [live, setLive] = useState(false);
@@ -430,9 +430,9 @@ export default function StationMapPage() {
               >
                 <span className="vw-near-status" style={{ background: STATUS_COLORS[s.status] || 'var(--vw-success)' }} />
                 <span className="vw-near-body">
-                  <span className="vw-near-name">{s.name}</span>
+                  <span className="vw-near-name">{tl(s.name)}</span>
                   <span className="vw-near-sub">
-                    {s.city}
+                    {tl(s.city)}
                     {s.avg_rating ? ` • ★ ${Number(s.avg_rating).toFixed(1)} (${s.review_count})` : ''}
                   </span>
                 </span>

@@ -31,7 +31,7 @@ const TYPE_LABELS = {
 };
 
 export default function AdminChargersPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
 
@@ -93,9 +93,9 @@ export default function AdminChargersPage() {
                   <tr key={c.id}>
                     <td data-label={t('Station')}>
                       <div className="vw-user-cell">
-                        <span className="vw-station-tile">{(c.station_name || '?').charAt(0).toUpperCase()}</span>
+                        <span className="vw-station-tile">{(tl(c.station_name) || '?').charAt(0).toUpperCase()}</span>
                         <div className="vw-user-cell-text">
-                          <strong>{c.station_name || tf('Station #{n}', { n: c.station })}</strong>
+                          <strong>{tl(c.station_name) || tf('Station #{n}', { n: c.station })}</strong>
                           <small>{tf('Connector #{n}', { n: c.id })}</small>
                         </div>
                       </div>

@@ -9,7 +9,7 @@ import {
 import { useUi } from '../../lib/ui/UiContext';
 
 export default function OwnerStationDetailPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const { id } = useParams();
 
   const { data: station, isLoading, isError, refetch } = useQuery({
@@ -44,15 +44,15 @@ export default function OwnerStationDetailPage() {
 
       <div className="vw-station-hero-wrap">
         {station.image ? (
-          <img src={station.image} alt={station.name} className="vw-station-hero" />
+          <img src={station.image} alt={tl(station.name)} className="vw-station-hero" />
         ) : (
           <div className="vw-station-hero vw-station-hero-fallback">
             <svg viewBox="0 0 24 24" width="64" height="64"><path d="M13 2 4.5 13.5h5L10 22l8.5-11.5h-5L13 2z" fill="#fff" opacity="0.35" /></svg>
           </div>
         )}
         <div className="vw-station-hero-overlay">
-          <h1>{station.name}</h1>
-          <p><IconMapPin size={14} /> {station.address}, {station.city}</p>
+          <h1>{tl(station.name)}</h1>
+          <p><IconMapPin size={14} /> {tl(station.address)}, {tl(station.city)}</p>
           <div className="vw-station-hero-meta">
             <StatusBadge status={station.status} />
             {(station.opening_time && station.closing_time) ? (
@@ -73,11 +73,11 @@ export default function OwnerStationDetailPage() {
       </section>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-        {station.description && (
+        {tl(station.description) && (
           <div className="vw-card">
             <div className="vw-card-body">
               <h3 className="vw-panel-title">{t('About this station')}</h3>
-              <p style={{ margin: '8px 0 0' }}>{station.description}</p>
+              <p style={{ margin: '8px 0 0' }}>{tl(station.description)}</p>
             </div>
           </div>
         )}

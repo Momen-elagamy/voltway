@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getOwnerStaff, addStaff, removeStaff, getOwnerStations } from '../../api/owner';
 import { LoadingState, EmptyState } from '../../components/ui';
@@ -22,7 +22,7 @@ function staffInitials(s) {
 }
 
 export default function OwnerStaffPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ station: '', user_email: '', role: 'Operator' });
@@ -83,7 +83,7 @@ export default function OwnerStaffPage() {
               >
                 <option value="">{t('Select station')}</option>
                 {stations.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
+                  <option key={s.id} value={s.id}>{tl(s.name)}</option>
                 ))}
               </select>
             </div>
@@ -169,7 +169,7 @@ export default function OwnerStaffPage() {
                       </div>
                     </div>
                   </td>
-                  <td data-label={t('Station')}>{s.station_name}</td>
+                  <td data-label={t('Station')}>{tl(s.station_name)}</td>
                   <td data-label={t('Role')}>
                     <span className="vw-role-chip is-customer">{s.role}</span>
                   </td>

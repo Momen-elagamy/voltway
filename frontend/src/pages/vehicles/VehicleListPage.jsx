@@ -15,7 +15,7 @@ const CONNECTOR_LABELS = {
 };
 
 export default function VehicleListPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(null);
 
@@ -70,7 +70,7 @@ export default function VehicleListPage() {
                 <div className="vw-vehicle-head">
                   <span className="vw-vehicle-glyph"><IconVehicle size={20} /></span>
                   <div className="vw-vehicle-id">
-                    <h3>{v.make} {v.model_name}</h3>
+                    <h3>{tl(v.make)} {tl(v.model_name)}</h3>
                     <p className="vw-vehicle-meta">{v.year}</p>
                   </div>
                   <Badge variant="default">{v.battery_capacity} kWh</Badge>
@@ -91,7 +91,7 @@ export default function VehicleListPage() {
                   </Link>
                   <button
                     className="vw-btn vw-btn-ghost"
-                    aria-label={`${t('veh.delete')} ${v.make} ${v.model_name}`}
+                    aria-label={`${t('veh.delete')} ${tl(v.make)} ${tl(v.model_name)}`}
                     onClick={() => setConfirmDelete(v.id)}
                   >
                     <IconTrash size={14} /> {t('veh.delete')}
