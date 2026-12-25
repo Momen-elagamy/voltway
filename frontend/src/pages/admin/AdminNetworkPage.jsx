@@ -16,7 +16,7 @@ function healthVariant(health, stationStatus) {
 }
 
 export default function AdminNetworkPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const [statusFilter, setStatusFilter] = useState('');
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -111,8 +111,8 @@ export default function AdminNetworkPage() {
                   <tbody>
                     {stations.map((s) => (
                       <tr key={s.id}>
-                        <td className="vw-cell-strong">{s.name}</td>
-                        <td>{s.city}</td>
+                        <td className="vw-cell-strong">{tl(s.name)}</td>
+                        <td>{tl(s.city)}</td>
                         <td>
                           <Badge variant={healthVariant(s.health, s.station_status)}>
                             {s.health}%

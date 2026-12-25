@@ -18,7 +18,7 @@ const STATUS_ROWS = [
 ];
 
 export default function OwnerDashboardPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const { user } = useAuth();
   const firstName = user?.first_name || user?.email?.split('@')[0] || t('Owner');
 
@@ -175,7 +175,7 @@ export default function OwnerDashboardPage() {
                   {STATUS_ROWS.map((row) => (
                     <StatusRow
                       key={row.key}
-                      label={row.label}
+                      label={tl(row.label)}
                       color={row.color}
                       count={
                         <CountUp

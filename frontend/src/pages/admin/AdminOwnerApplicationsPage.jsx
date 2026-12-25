@@ -18,7 +18,7 @@ function formatDate(iso) {
 }
 
 export default function AdminOwnerApplicationsPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
@@ -75,10 +75,10 @@ export default function AdminOwnerApplicationsPage() {
         <div className="vw-app-list">
           {applications.map((app) => (
             <article key={app.id} className="vw-app-card">
-              <span className="vw-app-avatar">{(app.business_name || '?').charAt(0).toUpperCase()}</span>
+              <span className="vw-app-avatar">{(tl(app.business_name) || '?').charAt(0).toUpperCase()}</span>
 
               <div className="vw-app-main">
-                <strong>{app.business_name}</strong>
+                <strong>{tl(app.business_name)}</strong>
                 <small>{app.user_email || app.user?.email || '—'}</small>
                 <div className="vw-app-meta">
                   {app.business_type && <span>{String(app.business_type).replace('_', ' ')}</span>}
@@ -114,7 +114,7 @@ export default function AdminOwnerApplicationsPage() {
       {rejectTarget && (
         <Modal open={Boolean(rejectTarget)} onClose={() => { setRejectTarget(null); setRejectReason(''); }} title={t('Reject Application')}>
             <p className="vw-cell-subtitle" style={{ marginTop: 4 }}>
-              {rejectTarget.business_name} — {rejectTarget.user_email || ''}
+              {tl(rejectTarget.business_name)} — {rejectTarget.user_email || ''}
             </p>
             <div className="vw-form-group" style={{ marginTop: '1rem' }}>
               <label className="vw-label">{t('Rejection Reason')}</label>

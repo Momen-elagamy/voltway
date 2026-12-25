@@ -37,7 +37,7 @@ function RevenueTrendChart({ detail }) {
 }
 
 export default function OwnerRevenuePage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const [period, setPeriod] = useState('daily');
 
   const { data: summary, isLoading: summaryLoading } = useQuery({
@@ -121,9 +121,9 @@ export default function OwnerRevenuePage() {
                 return (
                   <div key={s.station_id} className="vw-rev-station-row">
                     <div className="vw-rev-station-info">
-                      <span className="vw-station-tile">{(s.station_name || '?').charAt(0).toUpperCase()}</span>
+                      <span className="vw-station-tile">{(tl(s.station_name) || '?').charAt(0).toUpperCase()}</span>
                       <div className="vw-user-cell-text">
-                        <strong>{s.station_name}</strong>
+                        <strong>{tl(s.station_name)}</strong>
                         <div className="vw-rev-bar"><i style={{ width: `${pct}%` }} /></div>
                       </div>
                     </div>

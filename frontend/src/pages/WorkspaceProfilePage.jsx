@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,7 +14,7 @@ const profileSchema = z.object({
 });
 
 export default function WorkspaceProfilePage() {
-  const { t } = useUi();
+  const { t, tl } = useUi();
   const { user, updateUser } = useAuth();
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(null);
@@ -120,7 +120,7 @@ export default function WorkspaceProfilePage() {
         </div>
 
         <div className="vw-profile-meta">
-          <h2>{[user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.email}</h2>
+          <h2>{[tl(user?.first_name), tl(user?.last_name)].filter(Boolean).join(' ') || user?.email}</h2>
           <p>{user?.email}</p>
           <div className="vw-profile-chips">
             {roleLabel && <span className="vw-profile-role">{roleLabel}</span>}

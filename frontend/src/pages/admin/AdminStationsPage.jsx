@@ -16,7 +16,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminStationsPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
   const [actionError, setActionError] = useState('');
@@ -101,15 +101,15 @@ export default function AdminStationsPage() {
                 <tr key={s.id}>
                   <td data-label={t('Station')}>
                     <div className="vw-user-cell">
-                      <span className="vw-station-tile">{(s.name || '?').charAt(0).toUpperCase()}</span>
+                      <span className="vw-station-tile">{(tl(s.name) || '?').charAt(0).toUpperCase()}</span>
                       <div className="vw-user-cell-text">
-                        <strong>{s.name}</strong>
-                        <small>{s.address}</small>
+                        <strong>{tl(s.name)}</strong>
+                        <small>{tl(s.address)}</small>
                       </div>
                     </div>
                   </td>
                   <td data-label={t('City')}>
-                    <span className="vw-city-chip">{s.city}</span>
+                    <span className="vw-city-chip">{tl(s.city)}</span>
                   </td>
                   <td data-label={t('Status')}>
                     <span className={`vw-st-pill st-${s.status}`}>

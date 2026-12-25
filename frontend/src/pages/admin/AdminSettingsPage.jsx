@@ -173,7 +173,7 @@ function StatBlock({ label, value }) {
 /* ── Templates Manager ── */
 
 function TemplatesManager() {
-  const { t, tf, lang } = useUi();
+  const {t, tf, lang, tl} = useUi();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(null);
@@ -276,9 +276,9 @@ function TemplatesManager() {
                         <Badge variant={CATEGORY_COLORS[typeInfo.category] || 'muted'}>{typeInfo.category}</Badge>
                       )}
                     </td>
-                    <td>{template.title}</td>
+                    <td>{tl(template.title)}</td>
                     <td className="vw-cell-subtitle" style={{ maxWidth: 320 }}>
-                      {template.message.length > 90 ? `${template.message.slice(0, 90)}...` : template.message}
+                      {tl(template.message).length > 90 ? `${tl(template.message).slice(0, 90)}...` : tl(template.message)}
                     </td>
                     <td>
                       <Badge variant={template.is_active ? 'success' : 'muted'}>

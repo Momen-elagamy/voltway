@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { getFavoriteStations, getStations, getStationCities } from '../../api/stations';
 import StationCard from '../../components/StationCard';
@@ -9,7 +9,7 @@ import { useDebouncedValue } from '../../hooks/useDebounce';
 import { useUi } from '../../lib/ui/UiContext';
 
 export default function StationListPage() {
-  const { t, dir } = useUi();
+  const { t, dir, tl } = useUi();
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput, 350);
   const [city, setCity] = useState('');
@@ -45,8 +45,8 @@ export default function StationListPage() {
     { value: '', label: t('stations.allCities') },
     ...(citiesData || []).map((row) => ({
       value: row.city,
-      label: row.city,
-      hint: `${row.station_count} station${row.station_count === 1 ? '' : 's'}`,
+      label: tl(row.city),
+      hint: `${row.station_count} ${row.station_count === 1 ? t('stations.countOne') : t('stations.count')}`,
     })),
   ];
 
@@ -125,7 +125,7 @@ export default function StationListPage() {
               )}
               {city && (
                 <span className="vw-chip">
-                  {city}
+                  {tl(city)}
                   <button type="button" onClick={() => setCity('')} aria-label="Clear city">&#10005;</button>
                 </span>
               )}

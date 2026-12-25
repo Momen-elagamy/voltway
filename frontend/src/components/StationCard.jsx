@@ -6,7 +6,7 @@ import { StarRating } from './StarRating';
 import { StatusBadge } from './ui';
 
 export default function StationCard({ station }) {
-  const { t } = useUi();
+  const {t, tl} = useUi();
   const hours = station.opening_time && station.closing_time
     ? `${station.opening_time} - ${station.closing_time}`
     : 'Hours not listed';
@@ -19,7 +19,7 @@ export default function StationCard({ station }) {
     >
       <div className="vw-station-card-media">
         {station.image ? (
-          <img src={station.image} alt={station.name} loading="lazy" />
+          <img src={station.image} alt={tl(station.name)} loading="lazy" />
         ) : (
           <div className="vw-station-card-bg-fallback">
             <svg viewBox="0 0 24 24" width="34" height="34"><path d="M13 2 4.5 13.5h5L10 22l8.5-11.5h-5L13 2z" fill="#fff" opacity="0.4" /></svg>
@@ -30,11 +30,11 @@ export default function StationCard({ station }) {
 
       <div className="vw-station-card-body">
         <h3 className="vw-station-card-title">
-          <Link to={`/stations/${station.id}`}>{station.name}</Link>
+          <Link to={`/stations/${station.id}`}>{tl(station.name)}</Link>
         </h3>
         <p className="vw-station-card-city">
           <IconMapPin size={14} />
-          {station.city || 'Charging station'}
+          {tl(station.city) || 'Charging station'}
         </p>
 
         <div className="vw-station-rating">
@@ -51,7 +51,7 @@ export default function StationCard({ station }) {
             <IconClock size={14} />
             {hours}
           </span>
-          <Link to={`/stations/${station.id}`} className="vw-station-card-arrow" aria-label={`Open ${station.name}`}>
+          <Link to={`/stations/${station.id}`} className="vw-station-card-arrow" aria-label={`Open ${tl(station.name)}`}>
             →
           </Link>
         </div>

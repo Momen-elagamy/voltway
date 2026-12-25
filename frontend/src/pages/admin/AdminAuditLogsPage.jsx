@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 import { useUi } from '../../lib/ui/UiContext';
 
 export default function AdminAuditLogsPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [actionFilter, setActionFilter] = useState('');
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin', 'audit-logs'],
@@ -64,11 +64,11 @@ export default function AdminAuditLogsPage() {
                 <tr key={log.id}>
                   <td data-label={t('Actor')} className="vw-text-primary">{log.actor_email}</td>
                   <td data-label={t('Action')}>
-                    <span className="vw-conn-chip t-type2">{log.action.replace(/[._]/g, ' ')}</span>
+                    <span className="vw-conn-chip t-type2">{tl(log.action).replace(/[._]/g, ' ')}</span>
                   </td>
                   <td data-label={t('Target')} className="vw-text-muted">{log.target_type}#{log.target_id}</td>
                   <td data-label={t('Details')} className="vw-text-muted vw-truncate-cell">
-                    {log.details && log.details.note ? log.details.note : (log.details ? JSON.stringify(log.details) : '—')}
+                    {log.details && tl(log.details.note) ? tl(log.details.note) : (log.details ? JSON.stringify(log.details) : '—')}
                   </td>
                   <td data-label={t('IP Address')} className="vw-text-muted">{log.ip_address || '?'}</td>
                   <td data-label={t('Date')}>{new Date(log.created_at).toLocaleString()}</td>

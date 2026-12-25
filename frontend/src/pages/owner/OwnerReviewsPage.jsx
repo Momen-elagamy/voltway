@@ -25,7 +25,7 @@ function avatarColor(email) {
 }
 
 export default function OwnerReviewsPage() {
-  const { t, tf, dir } = useUi();
+  const {t, tf, dir, tl} = useUi();
   const queryClient = useQueryClient();
   const [ratingFilter, setRatingFilter] = useState('');
   const [respondingTo, setRespondingTo] = useState(null);
@@ -123,19 +123,19 @@ export default function OwnerReviewsPage() {
 
               <div className="vw-app-main">
                 <div className="vw-owner-row-titlerow">
-                  <strong>{r.title || tf('{n}/5 review', { n: r.rating })}</strong>
+                  <strong>{tl(r.title) || tf('{n}/5 review', { n: r.rating })}</strong>
                   <StarRating value={r.rating} size={13} />
                   <small>{new Date(r.created_at).toLocaleDateString()}</small>
                 </div>
                 <div className="vw-app-meta">
                   <small>{r.driver_email}</small>
-                  {r.station_name && <span>{r.station_name}</span>}
+                  {tl(r.station_name) && <span>{tl(r.station_name)}</span>}
                 </div>
-                {r.comment && <p className="vw-review-comment">{r.comment}</p>}
+                {tl(r.comment) && <p className="vw-review-comment">{tl(r.comment)}</p>}
 
-                {r.owner_response ? (
+                {tl(r.owner_response) ? (
                   <div className="vw-owner-response-box">
-                    <strong>{t('Your response:')}</strong> {r.owner_response}
+                    <strong>{t('Your response:')}</strong> {tl(r.owner_response)}
                   </div>
                 ) : respondingTo === r.id ? (
                   <div className="vw-response-inline">

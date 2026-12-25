@@ -34,7 +34,7 @@ function FitBounds({ stations }) {
 }
 
 export default function NetworkMapCanvas({ stations }) {
-  const { t, tf } = useUi();
+  const {t, tf, tl} = useUi();
   // Keep markers stable across refetches.
   const markers = useMemo(
     () =>
@@ -74,8 +74,8 @@ export default function NetworkMapCanvas({ stations }) {
           >
             <Popup>
               <div className="vw-map-popup">
-                <strong>{s.name}</strong>
-                <div>{s.city}</div>
+                <strong>{tl(s.name)}</strong>
+                <div>{tl(s.city)}</div>
                 <ul>
                   <li>{t('Health')}: <strong style={{ color: healthColor(s.health, s.station_status) }}>{s.health}%</strong></li>
                   <li>{tf('Chargers: {available}/{total} available', { available: s.available, total: s.total_connectors })}</li>

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getBookings, cancelBooking, confirmBooking } from '../../api/bookings';
@@ -27,7 +27,7 @@ const STATUS_KEYS = {
 };
 
 export default function BookingListPage() {
-  const { t, dir, lang } = useUi();
+  const {t, dir, lang, tl} = useUi();
   const statusLabel = (s) => (STATUS_KEYS[s] ? t(STATUS_KEYS[s]) : s);
   const queryClient = useQueryClient();
   const [cancelId, setCancelId] = useState(null);
@@ -103,7 +103,7 @@ export default function BookingListPage() {
                 <div className="vw-booking-row">
                   <div className="vw-booking-main">
                     <div className="vw-inline-title">
-                      <strong>{b.station_name}</strong>
+                      <strong>{tl(b.station_name)}</strong>
                       <Badge variant={STATUS_VARIANTS[b.status] || 'default'}>
                         {statusLabel(b.status)}
                       </Badge>
@@ -194,7 +194,7 @@ export default function BookingListPage() {
 }
 
 function BookingDetailModal({ booking, onClose }) {
-  const { t, dir, lang } = useUi();
+  const {t, dir, lang, tl} = useUi();
   if (!booking) return null;
 
   const rows = [
@@ -229,7 +229,7 @@ function BookingDetailModal({ booking, onClose }) {
       {booking.notes && (
         <div className="vw-form-group" style={{ marginTop: '1rem' }}>
           <span className="vw-detail-label">{t('bookings.notes')}</span>
-          <p className="vw-dispute-description">{booking.notes}</p>
+          <p className="vw-dispute-description">{tl(booking.notes)}</p>
         </div>
       )}
       <div className="vw-modal-actions">

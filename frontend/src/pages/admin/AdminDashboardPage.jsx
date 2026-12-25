@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   getAdminStations, getAdminSessions,
@@ -26,7 +26,7 @@ const QUICK_LINKS = [
 ];
 
 export default function AdminDashboardPage() {
-  const { t, dir, lang } = useUi();
+  const {t, dir, lang, tl} = useUi();
   usePageTitle('Admin dashboard');
   const { data: applications, isLoading: appsLoading, isError } = useQuery({
     queryKey: ['admin', 'dashboard', 'applications'],
@@ -144,7 +144,7 @@ export default function AdminDashboardPage() {
                 <div key={app.id} className="vw-queue-row">
                   <span className="vw-queue-main">
                     <strong>{app.user_email}</strong>
-                    <small>{app.business_name}</small>
+                    <small>{tl(app.business_name)}</small>
                   </span>
                   <span className="vw-queue-date">{formatDate(app.created_at, lang)}</span>
                 </div>
@@ -165,8 +165,8 @@ export default function AdminDashboardPage() {
               pendingStations.slice(0, 5).map((st) => (
                 <div key={st.id} className="vw-queue-row">
                   <span className="vw-queue-main">
-                    <strong>{st.name}</strong>
-                    <small>{st.city}</small>
+                    <strong>{tl(st.name)}</strong>
+                    <small>{tl(st.city)}</small>
                   </span>
                   <span className="vw-queue-date">{formatDate(st.created_at, lang)}</span>
                 </div>
@@ -192,7 +192,7 @@ export default function AdminDashboardPage() {
           return (
             <Link key={item.to} to={item.to} className="vw-action-tile">
               <Icon size={18} />
-              <span>{item.label}</span>
+              <span>{tl(item.label)}</span>
             </Link>
           );
         })}

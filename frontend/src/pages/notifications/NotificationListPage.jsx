@@ -16,7 +16,7 @@ const TYPE_KEYS = {
 };
 
 export default function NotificationListPage() {
-  const { t, dir, lang } = useUi();
+  const {t, dir, lang, tl} = useUi();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState('all');
 
@@ -83,10 +83,10 @@ export default function NotificationListPage() {
               <div className="vw-feed-icon"><IconInfo size={18} /></div>
               <div className="vw-feed-content">
                 <div className="vw-feed-head">
-                  <h2>{item.title}</h2>
+                  <h2>{tl(item.title)}</h2>
                   <Badge variant={item.is_read ? 'muted' : 'primary'}>{item.is_read ? t('ntf.read') : t('ntf.new')}</Badge>
                 </div>
-                <p>{item.message}</p>
+                <p>{tl(item.message)}</p>
                 <div className="vw-feed-meta">
                   <span>{TYPE_KEYS[item.notification_type] ? t(TYPE_KEYS[item.notification_type]) : t('ntf.update')}</span>
                   <span>{timeAgo(item.created_at, lang)}</span>

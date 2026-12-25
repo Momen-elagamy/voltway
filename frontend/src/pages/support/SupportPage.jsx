@@ -52,7 +52,7 @@ export default function SupportPage() {
 /* ---------------- Tickets ---------------- */
 
 function TicketsTab() {
-  const { t, lang } = useUi();
+  const {t, lang, tl} = useUi();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     dispute_type: 'payment',
@@ -170,7 +170,7 @@ function TicketsTab() {
                     placeholder={t('sup.none')}
                     options={[{ value: '', label: t('sup.none') }, ...bookings.map((booking) => ({
                       value: String(booking.id),
-                      label: `#${booking.id} - ${booking.station_name || t('sup.station')}`,
+                      label: `#${booking.id} - ${tl(booking.station_name) || t('sup.station')}`,
                     }))]}
                   />
                 </label>
@@ -182,7 +182,7 @@ function TicketsTab() {
                     placeholder={t('sup.none')}
                     options={[{ value: '', label: t('sup.none') }, ...sessions.map((session) => ({
                       value: String(session.id),
-                      label: `#${session.id} - ${session.station_name || t('sup.session')}`,
+                      label: `#${session.id} - ${tl(session.station_name) || t('sup.session')}`,
                     }))]}
                   />
                 </label>
@@ -224,15 +224,15 @@ function TicketsTab() {
                 type="button"
                 className="vw-ticket-open"
                 onClick={() => setOpenTicketId(dispute.id)}
-                aria-label={`${t('sup.openConversationAria')} ${dispute.subject}`}
+                aria-label={`${t('sup.openConversationAria')} ${tl(dispute.subject)}`}
               >
               <div className="vw-feed-content">
                 <div className="vw-feed-head">
-                  <h2>{dispute.subject}</h2>
+                  <h2>{tl(dispute.subject)}</h2>
                   <StatusBadge status={dispute.status} />
                 </div>
-                <p>{dispute.description}</p>
-                {dispute.resolution && <p className="vw-resolution">{t('sup.resolution')} {dispute.resolution}</p>}
+                <p>{tl(dispute.description)}</p>
+                {tl(dispute.resolution) && <p className="vw-resolution">{t('sup.resolution')} {tl(dispute.resolution)}</p>}
                 <div className="vw-feed-meta">
                   <span>{t(`sup.type.${dispute.dispute_type}`)}</span>
                   <span>{formatDate(dispute.created_at, lang)}</span>

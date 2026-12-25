@@ -9,7 +9,7 @@ import { IconBattery, IconCancel, IconCheck, IconClock, IconPayment, IconSession
 const formatEnergy = (value) => `${Number(value || 0).toFixed(2)} kWh`;
 
 export default function SessionListPage() {
-  const { t, dir, lang } = useUi();
+  const {t, dir, lang, tl} = useUi();
   const formatDuration = (value) => `${Number(value || 0)} ${t('ses.min')}`;
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
@@ -70,7 +70,7 @@ export default function SessionListPage() {
                   <div className="vw-session-card-title">
                     <span className="vw-session-card-icon"><IconZap size={18} /></span>
                     <div>
-                      <h2>{s.station_name || t('ses.stationFallback')}</h2>
+                      <h2>{tl(s.station_name) || t('ses.stationFallback')}</h2>
                       <p>{s.connector_type || t('ses.connectorFallback')} - #{s.id}</p>
                     </div>
                   </div>
@@ -137,7 +137,7 @@ export default function SessionListPage() {
               <tbody>
                 {sessions.map((s) => (
                   <tr key={s.id}>
-                    <td>{s.station_name || '-'}</td>
+                    <td>{tl(s.station_name) || '-'}</td>
                     <td>{s.connector_type}</td>
                     <td>{formatEnergy(s.energy_delivered_kwh)}</td>
                     <td>{formatDuration(s.duration_minutes)}</td>
@@ -210,12 +210,12 @@ export default function SessionListPage() {
 }
 
 function SessionDetailModal({ session, onClose }) {
-  const { t, lang } = useUi();
+  const {t, lang, tl} = useUi();
   if (!session) return null;
 
   const rows = [
     [t('ses.sessionId'), `#${session.id}`],
-    [t('ses.station'), `${session.station_name || '-'} (#${session.station})`],
+    [t('ses.station'), `${tl(session.station_name) || '-'} (#${session.station})`],
     [t('ses.connector'), `${session.connector_type || '-'} (#${session.connector})`],
     [t('ses.vehicle'), session.vehicle ? `#${session.vehicle}` : t('ses.notSpecified')],
     [t('ses.booking'), session.booking ? `#${session.booking}` : t('ses.walkIn')],

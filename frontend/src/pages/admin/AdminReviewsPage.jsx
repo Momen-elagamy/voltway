@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAdminReviews, adminReviewRespond } from '../../api/admin';
 import { EmptyState, LoadingState, Modal } from '../../components/ui';
@@ -23,7 +23,7 @@ function StarRating({ rating }) {
 }
 
 function ReplyModal({ review, onClose }) {
-  const { t, tf } = useUi();
+  const {t, tf, tl} = useUi();
   const queryClient = useQueryClient();
   const [text, setText] = useState('');
 
@@ -44,10 +44,10 @@ function ReplyModal({ review, onClose }) {
       title={tf('Reply to Review #{n}', { n: review.id })}
     >
         <p className="vw-modal-message">
-          {review.station_name} &middot; <StarRating rating={review.rating} />
-          {review.title ? ` &middot; "${review.title}"` : ''}
+          {tl(review.station_name)} &middot; <StarRating rating={review.rating} />
+          {review.title ? ` &middot; "${tl(review.title)}"` : ''}
         </p>
-        <p className="vw-cell-subtitle">{review.comment}</p>
+        <p className="vw-cell-subtitle">{tl(review.comment)}</p>
 
         <label className="vw-form-group" style={{ display: 'block' }}>
           <span className="vw-label">{t('Official response')}</span>
@@ -83,7 +83,7 @@ function ReplyModal({ review, onClose }) {
 }
 
 export default function AdminReviewsPage() {
-  const { t, dir } = useUi();
+  const {t, dir, tl} = useUi();
   const [ratingFilter, setRatingFilter] = useState('');
   const [replyId, setReplyId] = useState(null);
 
@@ -135,15 +135,15 @@ export default function AdminReviewsPage() {
             <tbody>
               {reviews.map((r) => (
                 <tr key={r.id}>
-                  <td data-label={t('Station')} className="vw-text-primary">{r.station_name}</td>
+                  <td data-label={t('Station')} className="vw-text-primary">{tl(r.station_name)}</td>
                   <td data-label={t('Driver')} className="vw-text-muted">{r.driver_email}</td>
                   <td data-label={t('Rating')}><StarRating rating={r.rating} /></td>
-                  <td data-label={t('Title')}>{r.title || '?'}</td>
+                  <td data-label={t('Title')}>{tl(r.title) || '?'}</td>
                   <td data-label={t('Comment')} className="vw-text-muted" style={{ maxWidth: 250, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {r.comment || '—'}
+                    {tl(r.comment) || '—'}
                   </td>
                   <td data-label={t('Owner Response')} className="vw-text-muted" style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {r.owner_response || '—'}
+                    {tl(r.owner_response) || '—'}
                   </td>
                   <td data-label={t('Date')}>{new Date(r.created_at).toLocaleDateString()}</td>
                   <td data-label="">
@@ -151,7 +151,7 @@ export default function AdminReviewsPage() {
                       className="vw-btn vw-btn-sm vw-btn-outline"
                       onClick={() => setReplyId(r.id)}
                     >
-                      {r.owner_response ? 'Edit Reply' : 'Reply'}
+                      {tl(r.owner_response) ? 'Edit Reply' : 'Reply'}
                     </button>
                   </td>
                 </tr>

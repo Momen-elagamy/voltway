@@ -27,7 +27,7 @@ const formatNumber = (value, fallback = '-') => {
 };
 
 export default function DashboardPage() {
-  const { t, dir, lang } = useUi();
+  const {t, dir, lang, tl} = useUi();
   usePageTitle(t('dash.title'));
   const { user } = useAuth();
 
@@ -120,7 +120,7 @@ export default function DashboardPage() {
         <section className="vw-dashboard-hero">
           <div className="vw-dashboard-hero-copy">
             <p className="vw-dashboard-eyebrow">{t('dash.eyebrow')}</p>
-            <h1>{t('dash.welcome')}{lang === 'ar' ? '،' : ','} {firstName}</h1>
+            <h1>{t('dash.welcome')}{lang === 'ar' ? '،' : ','} {tl(firstName)}</h1>
             <p>{t('dash.subtitle')}</p>
             {co2Saved != null && (
               <div className="vw-hero-impact">
@@ -145,7 +145,7 @@ export default function DashboardPage() {
               <span className="vw-live-pulse" aria-hidden="true" />
               <div className="vw-live-copy">
                 <strong>{t('dash.chargingNow')}</strong>
-                <p>{liveSession.station_name}</p>
+                <p>{tl(liveSession.station_name)}</p>
               </div>
               <div className="vw-live-metrics">
                 {liveSession.energy_delivered_kwh && (
@@ -163,7 +163,7 @@ export default function DashboardPage() {
               <span className="vw-upcoming-when">{formatWhen(upcomingBooking.start_time)}</span>
               <div className="vw-live-copy">
                 <strong>{t('dash.upcoming')}</strong>
-                <p>{upcomingBooking.station_name}</p>
+                <p>{tl(upcomingBooking.station_name)}</p>
               </div>
               <span className="vw-station-card-arrow">→</span>
             </Link>
@@ -302,8 +302,8 @@ export default function DashboardPage() {
               </>
             ) : notifications.map((item) => (
               <Link key={item.id} to="/notifications" className={item.is_read ? '' : 'is-unread'}>
-                <strong>{item.title}</strong>
-                <small>{item.message}</small>
+                <strong>{tl(item.title)}</strong>
+                <small>{tl(item.message)}</small>
               </Link>
             ))}
           </div>

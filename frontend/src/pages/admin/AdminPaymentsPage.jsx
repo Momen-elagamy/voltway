@@ -29,7 +29,7 @@ const formatDate = (iso) => {
 };
 
 function PaymentDetailModal({ payment, onClose }) {
-  const { t, tf, lang } = useUi();
+  const {t, tf, lang, tl} = useUi();
   if (!payment) return null;
 
   const rows = [
@@ -83,7 +83,7 @@ function PaymentDetailModal({ payment, onClose }) {
                     <tr key={tx.id}>
                   <td data-label={t('Type')}>{tx.type}</td>
                   <td data-label={t('Amount')}>${Number(tx.amount).toFixed(2)}</td>
-                  <td data-label={t('Description')} className="vw-text-muted">{tx.description || '-'}</td>
+                  <td data-label={t('Description')} className="vw-text-muted">{tl(tx.description) || '-'}</td>
                   <td data-label={t('Date')}>{formatDate(tx.created_at, lang)}</td>
                     </tr>
                   ))}
